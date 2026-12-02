@@ -1,0 +1,63 @@
+/* Film Serileri hareket katmanı — yalnızca transform + opacity.
+   Üç konsept, hepsi .fso (FilmSeriesOrbitGallery) altında kapsamlı.
+   Klavye/odak mantığına dokunmaz: sadece mevcut sınıf ve attribute'ları okur. */
+
+/* ── Konsept 1 · Projeksiyon Işığı ─────────────────────────────
+   Seçili kartın arkasında, serinin kendi vurgu renginde bir ışık hüzmesi açılır;
+   odak değişince eski kartta söner, yenisinde büyüyerek yanar. */
+.fso .fse-art { position: relative; isolation: isolate; }
+.fso .fse-art::before {
+  content: ""; position: absolute; inset: -6% -10%; z-index: -1; pointer-events: none;
+  opacity: 0; transform: scale(.82);
+  background: radial-gradient(ellipse 60% 55% at 50% 52%,
+    color-mix(in srgb, var(--fse-accent, #98f3ce) 38%, transparent), transparent 70%);
+  transition: opacity 320ms ease-out, transform 480ms cubic-bezier(.2, .7, .2, 1);
+}
+.fso.is-focused:not(:has(.series-filters :focus, [data-film-series-controls] :focus)) .fse-card.is-selected .fse-art::before {
+  opacity: 1; transform: scale(1);
+}
+
+/* ── Konsept 2 · Film Şeridi Geçişi ────────────────────────────
+   Sayfa değişince kartlar şeridin kareleri gibi, sayfa yönünde sırayla içeri kayar. */
+.fso { --fse-dx: 28px; }
+.fso[data-dir="prev"] { --fse-dx: -28px; }
+.fso .fse-card { animation: fse-frame-in 380ms cubic-bezier(.2, .7, .2, 1) backwards; }
+.fso .fse-card:nth-child(2) { animation-delay: 45ms; }
+.fso .fse-card:nth-child(3) { animation-delay: 90ms; }
+.fso .fse-card:nth-child(4) { animation-delay: 135ms; }
+.fso .fse-card:nth-child(5) { animation-delay: 180ms; }
+.fso .fse-card:nth-child(6) { animation-delay: 225ms; }
+@keyframes fse-frame-in {
+  from { opacity: 0; transform: translate3d(var(--fse-dx), 0, 0) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Konsept 3 · Nefes Alan Arşiv ──────────────────────────────
+   İzlenen bölümler soldan sağa tek tek dolar, seçim köşeleri içeri kapanır,
+   seçili amblem hafifçe yükselir, diğerleri geri çekilir. */
+.fse-segments .is-watched {
+  transform-origin: left center;
+  animation: fse-seg-fill 360ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 55ms + 120ms);
+}
+@keyframes fse-seg-fill { from { transform: scaleX(0); opacity: .2; } }
+.fso .fse-card::after {
+  transform: scale(1.06);
+  transition: opacity 180ms ease-out, transform 280ms cubic-bezier(.2, .7, .2, 1);
+}
+.fso .fse-card.is-selected::after { transform: none; }
+.fso .fse-art, .fso .fse-title { transition: opacity 260ms ease-out; }
+.fso.is-focused:not(:has(.series-filters :focus, [data-film-series-controls] :focus)) .fse-card:not(.is-selected) :is(.fse-art, .fse-title) {
+  opacity: .66;
+}
+.fso.is-focused .fse-card.is-selected .fse-art img {
+  transform: translate3d(0, -1.5%, 0) scale(1.035);
+  transition: transform 420ms cubic-bezier(.2, .7, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fso .fse-card, .fse-segments .is-watched { animation: none; }
+  .fso .fse-art::before, .fso .fse-card::after, .fso .fse-art, .fso .fse-title,
+  .fso .fse-card.is-selected .fse-art img { transition: none; }
+  .fso .fse-card::after, .fso .fse-art::before { transform: none; }
+}
