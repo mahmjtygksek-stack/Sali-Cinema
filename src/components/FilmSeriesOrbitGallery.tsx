@@ -6,6 +6,7 @@ import { SeriesFilters } from "./SeriesFilters";
 import { SeriesEmblemCard } from "./SeriesEmblemCard";
 import { seriesEmptyMessage, type SeriesFilter, type SeriesProgress } from "../services/seriesProgress";
 import "./FilmSeriesOrbitGallery.css";
+import "./FilmSeriesMotion.css";
 
 type Props = {
   items: Collection[];
@@ -39,6 +40,7 @@ export const FilmSeriesOrbitGallery: React.FC<Props> = ({
   const page = Math.floor(index / pageSize);
   const pages = Math.ceil(total / pageSize);
   const start = page * pageSize;
+  const prevPage = useRef(page);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -73,6 +75,18 @@ export const FilmSeriesOrbitGallery: React.FC<Props> = ({
       gridRef.current?.querySelector<HTMLButtonElement>(`[data-film-series-card="${index}"]`)?.focus({ preventScroll: true });
     }
   }, [isRowFocused, index, filter, pageSize]);
+
+  // Motion only: tells the CSS which way the page turned (film-strip direction).
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const before = prevPage.current;
+    prevPage.current = page;
+    if (!root || before === page) return;
+    let forward = page > before;
+    if (pages > 2 && before === pages - 1 && page === 0) forward = true;
+    if (pages > 2 && before === 0 && page === pages - 1) forward = false;
+    root.dataset.dir = forward ? "next" : "prev";
+  }, [page, pages]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -153,9 +167,8 @@ export const FilmSeriesOrbitGallery: React.FC<Props> = ({
               onSelect={() => onSelectCollection(collection, cardIndex)} />
           );
         })}
-        {!total && <p className="fse-empty" role="status">{counts.all ? seriesEmptyMessage(filter) : "Seriler yükleniyor…"}</p>}
+        {!total && <p className="fse-empty" role="status" >{counts.all ? seriesEmptyMessage(filter) : "Seriler yükleniyor…"}</p>}
       </div>
     </section>
   );
 };
-
