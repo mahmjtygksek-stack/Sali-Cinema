@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { Collection } from "../types";
 import type { SeriesProgress } from "../services/seriesProgress";
+import { FILM_SERIES_ACCENTS } from "../filmSeriesAccents";
 import "./SeriesEmblemCard.css";
 
 type Props = {
@@ -21,6 +22,7 @@ export const SeriesEmblemCard: React.FC<Props> = ({ collection, progress, index,
   const title = displayTitle(collection.title);
   const tmdbId = collection.tmdbId || /^tmdb-collection-(\d+)$/.exec(collection.id)?.[1];
   const emblem = tmdbId ? `/film-series/emblems/${tmdbId}.webp` : undefined;
+  const accentHex = tmdbId ? FILM_SERIES_ACCENTS[Number(tmdbId)] : undefined;
   const fallback = [collection.backdropUrl, collection.posterUrl, collection.mediaItems?.[0]?.posterUrl]
     .find(source => source?.startsWith("/film-series/"));
   const [failedSources, setFailedSources] = useState<string[]>([]);
@@ -33,6 +35,7 @@ export const SeriesEmblemCard: React.FC<Props> = ({ collection, progress, index,
       type="button"
       id={id}
       className={`fse-card focused-card-index-${index}${selected ? " is-selected" : ""}`}
+      style={accentHex ? ({ "--fse-accent": `#${accentHex}` } as React.CSSProperties) : undefined}
       data-film-series-card={index}
       data-film-series-selected={selected ? "true" : undefined}
       aria-label={`${title} serisini aç${meta ? `, ${meta}` : ""}`}
@@ -61,7 +64,10 @@ export const SeriesEmblemCard: React.FC<Props> = ({ collection, progress, index,
           {progress && total > 0 && (
             <span aria-hidden="true" className={`fse-segments${total > 10 ? " is-dense" : ""}`}
               style={{ "--fse-films": total } as React.CSSProperties}>
-              {Array.from({ length: total }, (_, i) => <i key={i} className={i < progress.watched ? "is-watched" : undefined} />)}
+              {Array.from({ length: total }, (_, i) => (
+                <i key={i} className={i < progress.watched ? "is-watched" : undefined}
+                  style={{ "--i": i } as React.CSSProperties} />
+              ))}
             </span>
           )}
           <span>{meta}</span>
