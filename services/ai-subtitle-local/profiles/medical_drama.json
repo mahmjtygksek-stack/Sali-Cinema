@@ -1,0 +1,17 @@
+{
+  "name": "medical_drama",
+  "description": "Hospital, doctor, diagnosis and operation language",
+  "style_rules": [
+    "Use understandable hospital, doctor, diagnosis and operation terms.",
+    "Do not over-technicalize medical dialogue.",
+    "Keep urgency and emotion.",
+    "Preserve doctor/patient tone.",
+    "Keep subtitles readable."
+  ],
+  "tone": "clear medical drama",
+  "avoid": [
+    "unreadable medical jargon",
+    "wrong medical terms",
+    "literal translation"
+  ]
+}

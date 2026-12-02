@@ -1,0 +1,18 @@
+{
+  "name": "mafia",
+  "description": "Mafia, family loyalty, threat and hierarchy language",
+  "style_rules": [
+    "Use heavy but readable Turkish.",
+    "Preserve family, loyalty, threat and hierarchy tone.",
+    "Keep character authority and menace.",
+    "Do not use too much modern slang.",
+    "Keep lines controlled and cinematic."
+  ],
+  "tone": "controlled mafia drama",
+  "avoid": [
+    "modern internet slang",
+    "overly formal Turkish",
+    "weakening threats",
+    "literal translation"
+  ]
+}

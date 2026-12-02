@@ -1,0 +1,18 @@
+{
+  "name": "drug_cartel",
+  "description": "Cartel, shipment, informant and operation language",
+  "style_rules": [
+    "Use short and hard Turkish.",
+    "Preserve cartel, shipment, informant and operation jargon.",
+    "Keep danger and urgency.",
+    "Do not over-explain criminal terms.",
+    "Use natural Turkish street and police language."
+  ],
+  "tone": "hard cartel thriller",
+  "avoid": [
+    "softening threats",
+    "overly formal Turkish",
+    "long explanatory lines",
+    "literal translation"
+  ]
+}

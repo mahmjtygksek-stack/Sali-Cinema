@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salon Planı · Multipleks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Manrope:wght@500;700;800&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#0b090e;--ink:#efe9f3;--muted:#b4abbf;--dim:#a39bad;--gold:#f0d9a8;--seat:#2e2935;--seatTop:#3c3645;--full:#7d6d8a;--fullTop:#9a8aa6;--crowd:#120e16;--a:#f0d9a8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.mono{font-family:'DM Mono',ui-monospace,Consolas,monospace}
+.fr{font-family:Fraunces,Georgia,serif}
+.app{position:relative;min-height:100vh;overflow:hidden;padding:24px 56px 22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.spill{position:absolute;left:50%;top:110px;width:1500px;height:640px;margin-left:-750px;pointer-events:none;background:radial-gradient(closest-side,var(--spill,rgba(240,217,168,.14)),rgba(11,9,14,0) 75%);transition:background .6s ease}
+
+header{align-self:stretch;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;position:relative}
+.kicker{font-size:12px;letter-spacing:.3em;color:var(--muted)}
+.title{font-size:48px;font-style:italic;font-weight:500;line-height:1}
+.totals{display:flex;gap:22px;font-size:12px;letter-spacing:.16em;color:var(--muted)}
+.totals b{color:var(--ink);font-weight:500;font-size:18px;margin-right:6px}
+.totals .occ b{color:var(--gold)}
+
+/* Salon şeridi */
+.halls{align-self:stretch;position:relative;display:flex;align-items:center;gap:10px}
+.halls .track{flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px}
+.halls .track::-webkit-scrollbar{display:none}
+.hall{all:unset;position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px 0 12px;border-radius:10px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden;transition:background .25s ease,box-shadow .25s ease}
+.hall:hover{background:rgba(255,255,255,.04)}
+.hall:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hall .no{font-family:Fraunces,serif;font-weight:700;font-size:22px;line-height:1;color:var(--dim);min-width:28px;text-align:center}
+.hall .lb{display:flex;flex-direction:column;gap:2px}
+.hall .lb span:first-child{font-size:13px;font-weight:800;white-space:nowrap}
+.hall .lb span:last-child{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
+.hall .lb em{font-style:normal;color:var(--gold)}
+.hall .fill{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);opacity:.75;transition:width .5s ease}
+.hall.on{background:rgba(240,217,168,.1);box-shadow:inset 0 0 0 1px rgba(240,217,168,.55)}
+.hall.on .no{color:var(--gold)}
+.walk{all:unset;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.walk:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.walk:disabled{opacity:.3;cursor:default}
+
+/* Perde */
+.screen{position:relative;width:100%;max-width:1040px;height:270px;border-radius:50%/5%;overflow:hidden;background:#000;box-shadow:0 0 0 10px #050406,0 40px 140px var(--glow,rgba(240,217,168,.25));transition:box-shadow .6s ease}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s ease}
+.screen img.show{opacity:1}
+.screen .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.08) 58%,rgba(0,0,0,.25) 100%)}
+.screen .cap{position:absolute;left:44px;right:44px;bottom:24px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.screen .now{font-size:11px;letter-spacing:.26em;color:var(--a)}
+.screen .nm{font-size:54px;font-weight:700;line-height:.95;color:#fff;max-width:700px}
+.screen .right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.screen .meta{font-size:13px;letter-spacing:.1em;color:#ece6f0}
+.screen .prog{display:inline-flex;align-items:center;gap:10px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-size:12px;letter-spacing:.12em;color:#fff}
+.screen .prog .bar{position:relative;width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.screen .prog .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--a);border-radius:2px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.screen .prog.done{background:var(--a);color:#120e16;box-shadow:none}
+.screen .prog.done .bar{display:none}
+
+/* Koltuk blokları */
+.hallplan{position:relative;width:100%;max-width:1180px;display:flex;flex-direction:column;gap:2px;margin-top:14px;transition:opacity .28s ease,transform .28s ease}
+.hallplan.leaving{opacity:0;transform:translateY(10px)}
+.srow{display:flex;justify-content:center;align-items:flex-start;column-gap:40px}
+.blk{all:unset;position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;width:250px;padding:9px 8px 8px;border-radius:10px;cursor:pointer;transform:var(--tf);transition:transform .45s cubic-bezier(.2,.8,.2,1),background .25s ease}
+.blk:hover{background:rgba(255,255,255,.035)}
+.blk:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.blk .nm{font-size:14px;font-weight:800;letter-spacing:.01em;color:#ddd6e4;text-align:center;line-height:1.2;max-width:230px}
+.blk .yr{font-family:'DM Mono',monospace;font-size:11px;color:var(--dim);margin-top:-5px}
+.blk .pg{height:14px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--dim)}
+.blk .pg b{font-weight:500;color:#d8cfe0}
+.blk.on{transform:var(--tf) translateY(-6px)}
+.blk.on .nm{color:var(--ba)}
+.blk.on .pg b{color:var(--ba)}
+
+/* Koltuk */
+.seats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px;max-width:225px;padding-top:16px}
+.seat{position:relative;display:block;width:20px;height:18px;border-radius:6px 6px 3px 3px;background:var(--seat);box-shadow:inset 0 4px 0 var(--seatTop),0 2px 0 #141117;transition:background .35s ease,box-shadow .35s ease}
+.seat.soon{background:transparent;box-shadow:inset 0 0 0 1.5px #4a4352}
+/* Dolu koltuk: arkadan izleyici silueti — baş arkalığın üstünden görünür */
+.seat b{position:absolute;left:0;right:0;bottom:2px;height:22px;pointer-events:none;opacity:0;transform:translateY(-12px);transition:opacity .25s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.seat b::before{content:"";position:absolute;left:6px;top:0;width:8px;height:8px;border-radius:50%;background:var(--crowd)}
+.seat b::after{content:"";position:absolute;left:2.5px;top:7px;width:15px;height:9px;border-radius:7px 7px 2px 2px;background:var(--crowd)}
+.seat.full{background:var(--full);box-shadow:inset 0 4px 0 var(--fullTop),0 2px 0 #141117}
+.seat.full b{opacity:1;transform:none}
+.seat.pop{animation:squish .5s ease}
+.seat.pop::after{content:"";position:absolute;inset:-5px;border-radius:9px;border:2px solid var(--ba,var(--gold));opacity:0;animation:ring .7s ease-out}
+@keyframes squish{0%{transform:none}35%{transform:scale(1.08,.86)}70%{transform:scale(.97,1.04)}100%{transform:none}}
+@keyframes ring{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.35)}}
+.blk.on .seat:not(.soon):not(.full){background:var(--bt);box-shadow:inset 0 0 0 1.5px var(--ba),0 2px 0 #141117}
+.blk.on .seat.full{background:var(--ba);box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 0 14px var(--bg2)}
+.blk.on .seat.soon{box-shadow:inset 0 0 0 1.5px var(--ba);opacity:.75}
+.blk.on .seat.next{animation:next 1.6s ease-in-out infinite}
+@keyframes next{0%,100%{box-shadow:inset 0 0 0 1.5px var(--ba),0 0 0 0 var(--bg2)}50%{box-shadow:inset 0 0 0 1.5px var(--ba),0 0 0 5px rgba(0,0,0,0)}}
+.blk.on .seat:not(.soon){cursor:pointer}
+
+/* Durum şeritleri */
+.stamp{position:absolute;top:6px;right:-6px;padding:3px 8px;border-radius:3px;font-family:'DM Mono',monospace;font-size:9.5px;font-weight:500;letter-spacing:.16em;white-space:nowrap;transform:rotate(6deg);pointer-events:none}
+.stamp.sold{background:var(--gold);color:#1a1420;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.blk.on .stamp.sold{background:var(--ba)}
+.stamp.wait{background:rgba(11,9,14,.85);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(240,217,168,.55)}
+.stamp.enter{animation:stampIn .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stampIn{0%{opacity:0;transform:rotate(6deg) scale(1.8)}100%{opacity:1;transform:rotate(6deg) scale(1)}}
+
+/* Projektör */
+.beam{position:absolute;pointer-events:none;mix-blend-mode:screen;clip-path:polygon(0 0,100% 0,51.2% 100%,48.8% 100%);background:linear-gradient(0deg,rgba(255,238,205,.32),rgba(255,238,205,.04))}
+.dust{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff6e0;opacity:0;animation:dust 7s linear infinite}
+@keyframes dust{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}85%{opacity:.6}100%{transform:translate(18px,-120px);opacity:0}}
+
+footer{align-self:stretch;position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:auto;padding-top:8px}
+.btn{all:unset;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:999px;cursor:pointer;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn.primary{background:var(--a);color:#120e16}
+.btn.ghost{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.btn:disabled{opacity:.4;cursor:default}
+.demo{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(240,217,168,.3)}
+.demo .tag{font-size:10px;letter-spacing:.22em;color:var(--gold)}
+.demo .btn{height:40px;padding:0 16px;font-size:12px}
+.booth{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:8px;background:#16121b;box-shadow:inset 0 0 0 1px #2c2633}
+.booth i{width:12px;height:12px;border-radius:50%;background:#fff4da;box-shadow:0 0 14px 4px rgba(255,238,205,.7)}
+.booth span{font-size:10px;letter-spacing:.24em;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend .seat.sel{background:var(--a);box-shadow:inset 0 4px 0 rgba(255,255,255,.35)}
+.hint{font-size:11px;color:var(--dim);letter-spacing:.04em}
+kbd{font-family:'DM Mono',monospace;font-size:10px;padding:1px 5px;border-radius:3px;box-shadow:inset 0 0 0 1px #4a4352;color:#d9d2e2}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);padding:12px 20px;border-radius:12px;background:rgba(20,16,26,.94);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Kalan seans süresi */
+.screen .left{display:flex;flex-direction:column;gap:10px;min-width:0}
+.clock{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.clock .lab{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.24em;color:var(--a)}
+.clock .val{font-family:Fraunces,serif;font-size:40px;font-weight:600;font-style:italic;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.clock .val small{font-size:.5em;font-style:normal;font-weight:500;color:#ece6f0;margin:0 .25em 0 .1em}
+.clock .end{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;color:#ddd5e3}
+.clock .end b{font-weight:500;color:#fff}
+
+/* Perdeye yürüyüş: kamera perdeye ilerler, ışıklar kararır, perde seri içi ekrana dönüşür */
+.app{transform-origin:50% 30%;transition:transform .78s cubic-bezier(.72,0,.18,1)}
+.app.walking{will-change:transform}
+.app > *:not(.screen):not(.spill){transition:opacity .42s ease}
+.app.walking > *:not(.screen):not(.spill){opacity:.06}
+.app.walking .screen{box-shadow:0 0 0 10px #050406,0 0 220px var(--glow,rgba(240,217,168,.4))}
+.house{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(0,0,0,0) 40%,#000 100%);opacity:0;transition:opacity .5s ease}
+.house.on{opacity:.85}
+.interior{position:fixed;inset:0;z-index:10;overflow:hidden;background:#07060a;opacity:0;visibility:hidden;transition:opacity .48s ease,visibility 0s linear .48s}
+.interior.on{opacity:1;visibility:visible;transition:opacity .48s ease,visibility 0s}
+.interior .hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.1);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.interior.on .hero{transform:none}
+.interior .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,6,10,.92) 0%,rgba(7,6,10,.55) 46%,rgba(7,6,10,.1) 100%),linear-gradient(0deg,rgba(7,6,10,.95) 0%,rgba(7,6,10,0) 45%)}
+.interior .body{position:absolute;left:clamp(20px,6vw,96px);right:clamp(20px,6vw,96px);bottom:clamp(28px,8vh,90px);display:flex;flex-direction:column;gap:18px;max-width:880px}
+.interior .body > *{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.interior.on .body > *{opacity:1;transform:none}
+.interior.on .body > *:nth-child(1){transition-delay:.28s}
+.interior.on .body > *:nth-child(2){transition-delay:.36s}
+.interior.on .body > *:nth-child(3){transition-delay:.44s}
+.interior.on .body > *:nth-child(4){transition-delay:.52s}
+.interior.on .body > *:nth-child(5){transition-delay:.6s}
+.interior .kick{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.28em;color:var(--a)}
+.interior .ttl{font-family:Fraunces,serif;font-size:clamp(44px,7vw,96px);font-weight:700;line-height:.92;color:#fff}
+.interior .facts{display:flex;flex-wrap:wrap;gap:10px 28px}
+.interior .fact{display:flex;flex-direction:column;gap:4px}
+.interior .fact span{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.22em;color:var(--muted)}
+.interior .fact b{font-family:Fraunces,serif;font-size:28px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.interior .fact.hot b{color:var(--a)}
+.interior .row{display:flex;flex-wrap:wrap;gap:10px 8px}
+.interior .row .seat{width:34px;height:30px;border-radius:9px 9px 4px 4px}
+.interior .row .seat b{height:36px}
+.interior .row .seat b::before{left:10px;width:14px;height:14px}
+.interior .row .seat b::after{left:4px;top:12px;width:26px;height:15px;border-radius:12px 12px 3px 3px}
+.interior .row .seat.full{background:var(--a);box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
+.interior .row .seat:not(.full):not(.soon){background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px var(--a)}
+.interior .row .seat.soon{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.interior .note{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:12px;color:var(--muted)}
+.interior .back{all:unset;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);color:#fff}
+.interior .back:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* Gala geri sayımı: en yakın galanın koltuğu seçili blokta sayaç taşır */
+.seat.gala{border-style:solid}
+.blk.on .seat.gala{box-shadow:inset 0 0 0 1.5px var(--ba),0 0 10px var(--bg2);opacity:1}
+.blk.on .seat.gala::before{content:attr(data-g);position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);z-index:2;padding:2px 5px;border-radius:3px;background:var(--ba);color:#120e16;font:500 8.5px/1.25 'DM Mono',monospace;letter-spacing:.06em;white-space:nowrap;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.blk.on .seat.gala::after{content:"";position:absolute;left:50%;bottom:calc(100% + 1px);width:6px;height:6px;margin-left:-3px;background:var(--ba);transform:rotate(45deg);pointer-events:none}
+.gala-line{display:inline-flex;align-items:center;gap:7px;margin-top:4px;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:#ece6f0}
+.gala-line i{width:7px;height:7px;border-radius:50%;background:var(--a);box-shadow:0 0 8px var(--a)}
+.gala-line b{font-weight:500;color:var(--a)}
+/* Gala günü gelen koltuk: perde ışığı gibi parlar ve açılır */
+.seat.premiere{animation:premiere 1.4s ease-out}
+.seat.premiere::after{content:"";position:absolute;inset:-7px;border-radius:10px;border:2px solid var(--ba,var(--gold));opacity:0;animation:ring 1s .2s ease-out}
+@keyframes premiere{0%{transform:scale(1.25);filter:brightness(2.2)}60%{transform:scale(.96)}100%{transform:none;filter:none}}
+.blk.landed::after{content:"";position:absolute;inset:-4px;border-radius:13px;box-shadow:0 0 0 2px var(--ba);opacity:0;animation:landed 1s ease-out}
+@keyframes landed{0%{opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){.dust,.seat.pop,.seat.pop::after,.blk.on .seat.next,.stamp.enter,.blk.landed::after,.seat.premiere,.seat.premiere::after{animation:none}.blk,.seat,.seat b,.screen img,.hallplan,.app,.interior .hero,.interior .body > *{transition:none}}
+@media (max-width:760px){.app{padding:20px 16px}.srow{flex-wrap:wrap;column-gap:12px}.blk{transform:none}.title{font-size:38px}.screen{height:220px}.screen .nm{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="spill" id="spill" aria-hidden="true"></div>
+
+  <header>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="mono kicker">SALI CINEMA · FİLM SERİLERİ</span>
+      <span class="fr title">Salon Planı</span>
+    </div>
+    <div class="mono totals" id="totals"></div>
+  </header>
+
+  <nav class="halls" aria-label="Salonlar">
+    <button type="button" class="walk" id="prevHall" aria-label="Önceki salon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="track" id="hallTrack"></div>
+    <button type="button" class="walk" id="nextHall" aria-label="Sonraki salon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+  </nav>
+
+  <section class="screen" id="screen" aria-live="polite">
+    <img alt="" id="imgA"><img alt="" id="imgB">
+    <div class="shade"></div>
+    <div class="cap">
+      <div class="left">
+        <span class="mono now" id="nowLabel"></span>
+        <span class="fr nm" id="nowName"></span>
+        <span><span class="mono prog" id="nowProg"></span></span>
+      </div>
+      <div class="right">
+        <div class="clock" id="nowTime"></div>
+        <span class="mono meta" id="nowMeta"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="hallplan" id="plan" aria-label="Koltuk blokları"></section>
+
+  <div class="beam" id="beam" aria-hidden="true">
+    <span class="dust" style="left:47%;top:80%;animation-delay:0s"></span>
+    <span class="dust" style="left:52%;top:70%;animation-delay:1.2s"></span>
+    <span class="dust" style="left:44%;top:55%;animation-delay:2.5s"></span>
+    <span class="dust" style="left:57%;top:45%;animation-delay:3.1s"></span>
+    <span class="dust" style="left:39%;top:30%;animation-delay:4.4s"></span>
+    <span class="dust" style="left:62%;top:24%;animation-delay:5.2s"></span>
+    <span class="dust" style="left:50%;top:88%;animation-delay:6s"></span>
+  </div>
+
+  <footer>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+      <button type="button" class="btn primary" id="openBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Perdeye yürü</button>
+      <div class="demo" role="group" aria-label="Demo izleme simülasyonu">
+        <span class="mono tag">DEMO</span>
+        <button type="button" class="btn ghost" id="watchBtn">Sıradakini izlendi say</button>
+        <button type="button" class="btn ghost time" id="timeBtn" title="Gala günlerinin gelişini görmek için takvimi ileri sarar">+30 gün</button>
+        <button type="button" class="btn ghost" id="resetBtn">Sıfırla</button>
+      </div>
+    </div>
+    <div class="booth" id="booth" aria-hidden="true"><i></i><span class="mono">MAKİNE DAİRESİ</span></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="mono legend">
+        <span><i class="seat full"><b></b></i>İZLENDİ</span>
+        <span><i class="seat"></i>İZLENMEDİ</span>
+        <span><i class="seat soon"></i>YAKINDA · GALA SAYACI</span>
+        <span>HER KOLTUK BİR FİLM</span>
+      </div>
+      <span class="mono hint"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> gezin · <kbd>Enter</kbd> seriyi aç · Sıralama: TMDB oy toplamı</span>
+    </div>
+  </footer>
+</div>
+<div class="house" id="house" aria-hidden="true"></div>
+<section class="interior" id="interior" aria-label="Seri içi ekran" aria-hidden="true">
+  <img class="hero" id="inHero" alt="">
+  <div class="veil"></div>
+  <div class="body">
+    <span class="kick" id="inKick"></span>
+    <span class="ttl" id="inTitle"></span>
+    <div class="facts" id="inFacts"></div>
+    <div class="row" id="inSeats" aria-hidden="true"></div>
+    <div class="note">
+      <button type="button" class="back" id="backBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Salona dön</button>
+      <span class="mono"><kbd>Esc</kbd> geri · Taslak: uygulamada burada seri içi ekran (filmler) açılır</span>
+    </div>
+  </div>
+</section>
+<div class="toast mono" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var ROOT = "../../public";
+  var PER_HALL = 12;
+  var PER_ROW = 4;
+  var S = window.SALON_SERIES || [];
+
+  /* ---------- İzlenme deposu ----------
+     Uygulamadaki watchedStore ile aynı sözleşme: localStorage "sali_watched_v1",
+     anahtar `movie-<tmdbId>`, değişimde "sali-watched-changed" olayı.
+     Oynatıcı %90'da markWatchedKey çağırır; koltuk bu anahtarla dolar. */
+  var STORE_KEY = "sali_watched_v1";
+  var keyOf = function (id) { return "movie-" + id; };
+  var watched = new Set();
+  function loadWatched() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw === null) return null;
+      var arr = JSON.parse(raw);
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (e) { return new Set(); }
+  }
+  function saveWatched() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(watched))); } catch (e) { /* depolama kapalı */ }
+  }
+  /* ---------- Gala takvimi (TMDB çıkış tarihi) ----------
+     Koltuk: [tmdbId, yıla göre vizyonda (yedek), süre dk, "YYYY-MM-DD"].
+     Tarihi olan filmde vizyon durumu bugüne göre canlı hesaplanır; gala günü
+     gelen koltuk kendiliğinden açılır ve seans süresine eklenir. */
+  var dayShift = 0; // DEMO: zamanı ileri sarmak için gün kaydırması
+  var MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  function today() {
+    var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + dayShift); return d;
+  }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function released(x) { return x[3] ? x[3] <= iso(today()) : Boolean(x[1]); }
+  function galaDays(date) {
+    var p = date.split("-").map(Number);
+    return Math.round((new Date(p[0], p[1] - 1, p[2]) - today()) / 86400000);
+  }
+  function galaDate(date, short) {
+    var p = date.split("-").map(Number), m = MONTHS[p[1] - 1];
+    return p[2] + " " + (short ? m.slice(0, 3).toLocaleUpperCase("tr-TR") : m) + " " + p[0];
+  }
+  function galaCount(days) { return days <= 0 ? "BUGÜN GALA" : days === 1 ? "YARIN" : days + " GÜN"; }
+
+  // Demo başlangıcı: bu sayfanın kendi deposu boşsa birkaç seri örnek olarak dolu gelir.
+  function seedDemo() {
+    var pick = function (name, n) {
+      var s = S.find(function (x) { return x.n === name; });
+      if (!s) return;
+      s.seats.filter(released).slice(0, n).forEach(function (x) { watched.add(keyOf(x[0])); });
+    };
+    pick("Harry Potter", 3);
+    pick("Kara Şövalye", 3);
+    pick("Yüzüklerin Efendisi", 1);
+    pick("Spider-Man: Spider-Verse", 2);
+    pick("John Wick", 4);
+    saveWatched();
+  }
+  var stored = loadWatched();
+  if (stored) watched = stored; else seedDemo();
+
+  /* ---------- İlerleme (seriesProgress.ts ile aynı sayım) ---------- */
+  function progressOf(s) {
+    var total = s.seats.length, openCount = 0, count = 0, next = -1;
+    var minutes = 0, left = 0, leftFilms = 0, soon = 0, gala = -1, undated = 0;
+    s.seats.forEach(function (x, k) {
+      var seen = watched.has(keyOf(x[0])), open = released(x);
+      if (open) { openCount++; minutes += x[2] || 0; } else {
+        soon++;
+        if (!x[3]) undated++;
+        else if (gala < 0 || x[3] < s.seats[gala][3]) gala = k;
+      }
+      if (seen) count++;
+      else if (open) { left += x[2] || 0; leftFilms++; if (next < 0) next = k; }
+    });
+    return {
+      total: total, released: openCount, watched: count, next: next,
+      minutes: minutes, left: left, leftFilms: leftFilms, soon: soon,
+      // En yakın gala: koltuk sırası, tarih ve kalan gün (tarihi bilinmeyenler ayrıca sayılır)
+      gala: gala, galaDate: gala >= 0 ? s.seats[gala][3] : "", galaDays: gala >= 0 ? galaDays(s.seats[gala][3]) : null, undated: undated,
+      completed: total > 0 && count === total,
+      caughtUp: count > 0 && count < total && next < 0
+    };
+  }
+
+  /* ---------- Seans süresi (TMDB film süreleri, yalnız vizyondakiler) ---------- */
+  function dur(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    if (!h) return m + "<small>dk</small>";
+    return h + "<small>sa</small>" + (m ? String(m).padStart(2, "0") + "<small>dk</small>" : "");
+  }
+  function durText(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    return h ? h + " sa" + (m ? " " + m + " dk" : "") : m + " dk";
+  }
+  var DAYS = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
+  function finishAt(min) {
+    var now = new Date(), end = new Date(now.getTime() + min * 60000);
+    var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((new Date(end.getFullYear(), end.getMonth(), end.getDate()) - d0) / 86400000);
+    var hm = String(end.getHours()).padStart(2, "0") + ":" + String(end.getMinutes()).padStart(2, "0");
+    var day = days === 0 ? "bugün" : days === 1 ? "yarın" : days < 7 ? DAYS[end.getDay()] : days + " gün sonra";
+    return day + " " + hm;
+  }
+  function galaLine(pr) {
+    if (pr.gala >= 0) return '<span class="gala-line"><i></i>SIRADAKİ GALA · <b>' + galaCount(pr.galaDays) + "</b> · " + galaDate(pr.galaDate) + "</span>";
+    if (pr.undated) return '<span class="gala-line"><i></i>YENİ FİLM YOLDA · TARİH BEKLENİYOR</span>';
+    return "";
+  }
+  function clockHtml(pr) {
+    if (pr.completed) return '<span class="lab">SEANS TAMAMLANDI</span><span class="val">' + dur(pr.minutes) + '</span><span class="end">salonda geçen süre</span>';
+    if (pr.caughtUp) {
+      // Vizyondakiler bitti: saat gala geri sayımına döner.
+      if (pr.gala >= 0) {
+        var d = pr.galaDays;
+        var val = d <= 0 ? "Bugün" : d + "<small>gün</small>";
+        return '<span class="lab">SIRADAKİ GALA</span><span class="val">' + val + '</span><span class="end"><b>' + galaDate(pr.galaDate) + "</b> · " + pr.soon + " film yolda</span>";
+      }
+      return '<span class="lab">VİZYONDAKİLER BİTTİ</span><span class="val">' + dur(pr.minutes) + '</span><span class="end">' + pr.soon + " film yolda · tarih bekleniyor</span>";
+    }
+    var lab = pr.watched ? "KALAN SEANS · " + pr.leftFilms + " FİLM" : "TOPLAM SEANS · " + pr.leftFilms + " FİLM";
+    return '<span class="lab">' + lab + '</span><span class="val">' + dur(pr.left) + '</span><span class="end">Şimdi başlarsan bitiş · <b>' + finishAt(pr.left) + "</b></span>" + galaLine(pr);
+  }
+
+  /* ---------- Salonlar: en popülerden başlayarak 12'şer ---------- */
+  var halls = [];
+  for (var p = 0; p < S.length; p += PER_HALL) halls.push({ items: S.slice(p, p + PER_HALL) });
+  halls.forEach(function (h, i) { h.no = String(i + 1).padStart(2, "0"); });
+
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var url = function (p) { return p ? encodeURI(ROOT + p) : ""; };
+  var rgba = function (h, a) { return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + a + ")"; };
+  var years = function (s) { return s.y0 === s.y1 ? String(s.y0) : s.y0 + "–" + s.y1; };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $("app"), track = $("hallTrack"), plan = $("plan"), screen = $("screen");
+  var imgs = [$("imgA"), $("imgB")], front = 0;
+  var state = { hall: 0, idx: 0 };
+
+  function renderTotals() {
+    var seats = 0, full = 0, sold = 0;
+    S.forEach(function (s) { var pr = progressOf(s); seats += pr.total; full += pr.watched; if (pr.completed) sold++; });
+    $("totals").innerHTML = "<span><b>" + halls.length + "</b>SALON</span><span><b>" + S.length + "</b>SERİ</span>" +
+      '<span class="occ"><b>' + full + "</b>DOLU / " + seats + " KOLTUK</span>" + (sold ? "<span><b>" + sold + "</b>KAPALI GİŞE</span>" : "");
+  }
+
+  function hallStats(h) {
+    var seats = 0, full = 0;
+    h.items.forEach(function (s) { var pr = progressOf(s); seats += pr.total; full += pr.watched; });
+    return { seats: seats, full: full };
+  }
+
+  function renderHalls() {
+    track.innerHTML = halls.map(function (h, i) {
+      var st = hallStats(h);
+      return '<button type="button" class="hall' + (i === state.hall ? " on" : "") + '" data-h="' + i + '" aria-pressed="' + (i === state.hall) + '" aria-label="Salon ' + h.no + ", " + h.items.length + " seri, " + st.full + " dolu koltuk" + '">' +
+        '<span class="no">' + h.no + '</span><span class="lb"><span>Salon</span><span>' + h.items.length + " SERİ" + (st.full ? " · <em>" + st.full + " DOLU</em>" : "") + "</span></span>" +
+        '<span class="fill" style="width:' + (st.seats ? (st.full / st.seats * 100).toFixed(1) : 0) + '%"></span></button>';
+    }).join("");
+    var on = track.children[state.hall];
+    if (on) on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    $("prevHall").disabled = state.hall === 0;
+    $("nextHall").disabled = state.hall === halls.length - 1;
+  }
+
+  var premiered = {}; // DEMO: zaman sarılınca gala günü gelen koltuklar
+  function seatsHtml(s, pr, popKey) {
+    return s.seats.map(function (x, k) {
+      var cls = "seat", attr = "";
+      var full = watched.has(keyOf(x[0])), open = released(x);
+      if (full) cls += " full"; else if (!open) cls += " soon";
+      if (k === pr.next) cls += " next";
+      if (popKey && popKey === keyOf(x[0])) cls += " pop";
+      if (premiered[x[0]]) cls += " premiere";
+      // Yalnız en yakın galanın koltuğu sayaç taşır (seçili blokta görünür).
+      if (k === pr.gala) { cls += " gala"; attr = ' data-g="' + galaCount(pr.galaDays) + '"'; }
+      var label = (k + 1) + ". film, " + (full ? "izlendi" : open ? "izlenmedi" : x[3] ? "gala " + galaDate(x[3]) : "yakında, tarih bekleniyor");
+      return '<i class="' + cls + '" data-k="' + k + '"' + attr + ' title="' + label + '"><b></b></i>';
+    }).join("");
+  }
+
+  function statusHtml(pr, enter) {
+    var e = enter ? " enter" : "";
+    if (pr.completed) return '<span class="stamp sold' + e + '">KAPALI GİŞE</span>';
+    if (pr.caughtUp) {
+      if (pr.gala >= 0) return '<span class="stamp wait' + e + '">GALA · ' + (pr.galaDays <= 0 ? "BUGÜN" : galaDate(pr.galaDate, true)) + "</span>";
+      return '<span class="stamp wait' + e + '">TARİH BEKLENİYOR</span>';
+    }
+    return "";
+  }
+
+  function pgHtml(pr) {
+    if (!pr.watched) return "";
+    return "<b>" + pr.watched + "/" + pr.total + "</b> İZLENDİ";
+  }
+
+  function blockAria(s, pr) {
+    var t = s.n + ", " + pr.total + " film, " + pr.watched + " izlendi";
+    if (pr.completed) t += ", seri tamamlandı";
+    else if (pr.caughtUp) t += ", yeni film bekleniyor";
+    return t;
+  }
+
+  function rowsOf(items) {
+    var rows = [];
+    for (var i = 0; i < items.length; i += PER_ROW) rows.push(items.slice(i, i + PER_ROW));
+    return rows;
+  }
+
+  function renderPlan() {
+    var h = halls[state.hall];
+    var start = 0;
+    plan.innerHTML = rowsOf(h.items).map(function (row) {
+      var n = row.length;
+      var html = '<div class="srow">' + row.map(function (s, c) {
+        var i = start + c;
+        var off = c - (n - 1) / 2;
+        var tf = "translateY(" + Math.round(off * off * 8) + "px) rotate(" + (off * 2.6).toFixed(2) + "deg)";
+        var pr = progressOf(s);
+        return '<button type="button" class="blk" data-i="' + i + '" aria-label="' + esc(blockAria(s, pr)) + '" style="--tf:' + tf + ";--ba:#" + s.a + ";--bg2:" + rgba(s.a, 0.6) + ";--bt:" + rgba(s.a, 0.16) + '">' +
+          statusHtml(pr, false) +
+          '<span class="nm">' + esc(s.n) + '</span><span class="yr">' + years(s) + '</span><span class="seats">' + seatsHtml(s, pr) + '</span><span class="pg">' + pgHtml(pr) + "</span></button>";
+      }).join("") + "</div>";
+      start += n;
+      return html;
+    }).join("");
+    markSelection(false);
+    preloadHall(h);
+  }
+
+  // Tek bloğu yerinde günceller: yalnız yeni dolan koltuk ve yeni durum şeridi animasyon alır.
+  function updateBlock(i, popKey, before) {
+    var s = halls[state.hall].items[i];
+    var el = plan.querySelectorAll(".blk")[i];
+    if (!s || !el) return;
+    var pr = progressOf(s);
+    el.querySelector(".seats").innerHTML = seatsHtml(s, pr, popKey);
+    el.querySelector(".pg").innerHTML = pgHtml(pr);
+    var old = el.querySelector(".stamp");
+    var changed = !before || before.completed !== pr.completed || before.caughtUp !== pr.caughtUp;
+    if (changed) {
+      if (old) old.remove();
+      var html = statusHtml(pr, Boolean(popKey));
+      if (html) el.insertAdjacentHTML("afterbegin", html);
+    }
+    el.setAttribute("aria-label", blockAria(s, pr));
+  }
+
+  function markSelection(scroll) {
+    var blocks = plan.querySelectorAll(".blk");
+    blocks.forEach(function (b, i) {
+      var on = i === state.idx;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+    });
+    if (scroll && blocks[state.idx]) blocks[state.idx].focus({ preventScroll: true });
+    renderScreen(true);
+  }
+
+  function renderScreen(swapImage) {
+    var h = halls[state.hall], s = h.items[state.idx];
+    if (!s) return;
+    if (swapImage) {
+      var next = imgs[1 - front];
+      var src = url(s.bd || s.p);
+      var swap = function () { imgs[front].classList.remove("show"); next.classList.add("show"); front = 1 - front; };
+      if (imgs[front].getAttribute("src") !== src) {
+        if (next.getAttribute("src") === src && next.complete) swap();
+        else { next.onload = swap; next.src = src; }
+      }
+    }
+    var pr = progressOf(s);
+    $("nowLabel").textContent = "ŞİMDİ PERDEDE · SALON " + h.no + " · POPÜLERLİK #" + s.rank;
+    $("nowName").textContent = s.n;
+    $("nowMeta").textContent = pr.total + " FİLM · " + years(s) + (s.avg ? " · TMDB ORT. " + s.avg.toFixed(1) : "");
+    var prog = $("nowProg");
+    prog.classList.toggle("done", pr.completed);
+    if (pr.completed) prog.textContent = "KAPALI GİŞE · SERİ TAMAMLANDI";
+    else if (pr.caughtUp) prog.innerHTML = '<span class="bar"><i style="width:' + (pr.watched / pr.total * 100) + '%"></i></span>' + pr.watched + "/" + pr.total + " · YENİ FİLM BEKLENİYOR";
+    else if (pr.watched) prog.innerHTML = '<span class="bar"><i style="width:' + (pr.watched / pr.total * 100) + '%"></i></span>' + pr.watched + "/" + pr.total + " İZLENDİ · SIRADAKİ KOLTUK " + (pr.next + 1);
+    else prog.innerHTML = '<span class="bar"><i style="width:0%"></i></span>HENÜZ BAŞLANMADI';
+    $("nowTime").innerHTML = clockHtml(pr);
+    $("watchBtn").disabled = pr.next < 0;
+    app.style.setProperty("--a", "#" + s.a);
+    $("spill").style.setProperty("--spill", rgba(s.a, 0.15));
+    screen.style.setProperty("--glow", rgba(s.a, 0.32));
+  }
+
+  /* ---------- İzlenme değişimi ---------- */
+  function setWatched(id, value) {
+    var s = halls[state.hall].items[state.idx];
+    var before = progressOf(s);
+    var key = keyOf(id);
+    if (value) watched.add(key); else watched.delete(key);
+    saveWatched();
+    window.dispatchEvent(new CustomEvent("sali-watched-changed", { detail: { mediaKey: key, watched: value } }));
+    updateBlock(state.idx, value ? key : null, before);
+    renderScreen(false);
+    renderTotals();
+    renderHalls();
+    var after = progressOf(s);
+    if (value && after.completed && !before.completed) toast(s.n + " · Kapalı gişe! Serinin tüm filmleri izlendi.");
+  }
+
+  function watchNext() {
+    var s = halls[state.hall].items[state.idx];
+    var pr = progressOf(s);
+    if (pr.next < 0) return;
+    setWatched(s.seats[pr.next][0], true);
+  }
+
+  var warmed = {};
+  function preloadHall(h) {
+    h.items.forEach(function (s) {
+      var src = url(s.bd || s.p);
+      if (warmed[src]) return;
+      warmed[src] = true;
+      var im = new Image(); im.decoding = "async"; im.src = src;
+    });
+  }
+
+  var switching = false;
+  function goHall(i, edge) {
+    if (i < 0 || i >= halls.length || i === state.hall || switching) return;
+    switching = true;
+    plan.classList.add("leaving");
+    setTimeout(function () {
+      state.hall = i;
+      var len = halls[i].items.length;
+      state.idx = edge === "row-end" ? Math.min(len - 1, PER_ROW - 1) : 0;
+      renderHalls();
+      renderPlan();
+      requestAnimationFrame(function () { plan.classList.remove("leaving"); switching = false; positionBeam(); });
+    }, 220);
+  }
+
+  function select(i, scroll) {
+    if (i === state.idx) return;
+    state.idx = i;
+    markSelection(scroll);
+  }
+
+  function positionBeam() {
+    var a = app.getBoundingClientRect(), sc = screen.getBoundingClientRect(), bo = $("booth").getBoundingClientRect();
+    var beam = $("beam");
+    beam.style.left = (sc.left - a.left) + "px";
+    beam.style.width = sc.width + "px";
+    beam.style.top = (sc.bottom - a.top) + "px";
+    beam.style.height = Math.max(0, bo.top - sc.bottom + bo.height / 2) + "px";
+  }
+
+  var toastTimer = 0;
+  function toast(text) {
+    var t = $("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  track.addEventListener("click", function (e) {
+    var b = e.target.closest(".hall"); if (b) goHall(Number(b.dataset.h));
+  });
+  plan.addEventListener("click", function (e) {
+    var b = e.target.closest(".blk"); if (!b) return;
+    var i = Number(b.dataset.i);
+    var seat = e.target.closest(".seat");
+    // Seçili blokta koltuğa tıklamak elle işaretlemedir (uygulamadaki ✓ gibi).
+    if (seat && i === state.idx) {
+      var s = halls[state.hall].items[i];
+      var x = s.seats[Number(seat.dataset.k)];
+      if (x && released(x)) setWatched(x[0], !watched.has(keyOf(x[0])));
+      return;
+    }
+    // Seçili bloğa ikinci tık perdeye yürür.
+    if (i === state.idx) { walkIn(); return; }
+    select(i, false);
+  });
+  $("prevHall").addEventListener("click", function () { goHall(state.hall - 1); });
+  $("nextHall").addEventListener("click", function () { goHall(state.hall + 1); });
+  /* ---------- Perdeye yürüyüş ----------
+     1) ışıklar kararır  2) kamera perdenin merkezine ilerler (yalnız transform)
+     3) perdedeki görsel tam ekran kapak olur, seri içi bilgiler sırayla gelir.
+     Dönüşte aynı yol tersine izlenir ve aynı koltuk bloğuna inilir. */
+  var walk = "idle", walkTimers = [];
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function later(ms, fn) { walkTimers.push(setTimeout(fn, reduced ? 0 : ms)); }
+  function clearWalk() { walkTimers.forEach(clearTimeout); walkTimers = []; }
+
+  function fillInterior(s) {
+    var h = halls[state.hall], pr = progressOf(s);
+    var interior = $("interior");
+    interior.style.setProperty("--a", "#" + s.a);
+    $("inHero").src = imgs[front].getAttribute("src") || url(s.bd || s.p);
+    $("inKick").textContent = "SALON " + h.no + " · POPÜLERLİK #" + s.rank + " · " + years(s);
+    $("inTitle").textContent = s.n;
+    var facts = [
+      ["FİLM", String(pr.total)],
+      ["TMDB ORT.", s.avg ? s.avg.toFixed(1) : "—"],
+      ["TOPLAM SÜRE", durText(pr.minutes)],
+      [pr.completed ? "DURUM" : "KALAN", pr.completed ? "Kapalı gişe" : pr.caughtUp ? "Gala bekleniyor" : durText(pr.left)]
+    ];
+    if (pr.gala >= 0) facts.push(["SIRADAKİ GALA", (pr.galaDays <= 0 ? "Bugün" : pr.galaDays + " gün") + " · " + galaDate(pr.galaDate)]);
+    else if (pr.undated) facts.push(["YENİ FİLM", "Tarih bekleniyor"]);
+    $("inFacts").innerHTML = facts.map(function (f, i) {
+      return '<span class="fact' + (i >= 3 ? " hot" : "") + '"><span>' + f[0] + "</span><b>" + esc(f[1]) + "</b></span>";
+    }).join("");
+    $("inSeats").innerHTML = s.seats.map(function (x) {
+      var full = watched.has(keyOf(x[0]));
+      return '<i class="seat' + (full ? " full" : released(x) ? "" : " soon") + '"><b></b></i>';
+    }).join("");
+  }
+
+  function walkIn() {
+    if (walk !== "idle" || switching) return;
+    var s = halls[state.hall].items[state.idx];
+    if (!s) return;
+    walk = "in";
+    fillInterior(s);
+    var sc = screen.getBoundingClientRect(), a = app.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var cx = sc.left + sc.width / 2, cy = sc.top + sc.height / 2;
+    var scale = Math.max(vw / sc.width, vh / sc.height * 0.62) * 1.08;
+    app.style.transformOrigin = (cx - a.left) + "px " + (cy - a.top) + "px";
+    app.classList.add("walking");
+    $("house").classList.add("on");
+    later(110, function () {
+      app.style.transform = "translate(" + (vw / 2 - cx) + "px," + (vh / 2 - cy) + "px) scale(" + scale.toFixed(3) + ")";
+    });
+    later(560, function () {
+      var interior = $("interior");
+      interior.classList.add("on");
+      interior.setAttribute("aria-hidden", "false");
+    });
+    later(1150, function () {
+      walk = "inside";
+      app.style.visibility = "hidden"; // perde arkasındaki salon boyanmasın
+      $("backBtn").focus({ preventScroll: true });
+    });
+  }
+
+  function walkOut() {
+    if (walk !== "inside") return;
+    walk = "out";
+    clearWalk();
+    app.style.visibility = "";
+    var interior = $("interior");
+    interior.classList.remove("on");
+    interior.setAttribute("aria-hidden", "true");
+    later(140, function () { app.style.transform = ""; });
+    later(420, function () { app.classList.remove("walking"); $("house").classList.remove("on"); });
+    later(940, function () {
+      walk = "idle";
+      var b = plan.querySelectorAll(".blk")[state.idx];
+      if (b) {
+        b.classList.remove("landed"); void b.offsetWidth; b.classList.add("landed");
+        b.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  // DEMO: takvimi 30 gün ileri sar; gala günü gelen koltuklar açılır ve seans süresine eklenir.
+  $("timeBtn").addEventListener("click", function () {
+    var before = {};
+    S.forEach(function (s) { s.seats.forEach(function (x) { before[x[0]] = released(x); }); });
+    dayShift += 30;
+    premiered = {};
+    var names = [];
+    S.forEach(function (s) {
+      var opened = s.seats.filter(function (x) { return !before[x[0]] && released(x); });
+      opened.forEach(function (x) { premiered[x[0]] = true; });
+      if (opened.length) names.push(s.n);
+    });
+    renderTotals(); renderHalls(); renderPlan();
+    premiered = {};
+    $("timeBtn").textContent = "+30 gün (" + galaDate(iso(today()), true) + ")";
+    toast(names.length ? "Gala! Koltuk açıldı: " + names.join(", ") : "Bu 30 günde gala yok · bugün " + galaDate(iso(today())));
+  });
+
+  $("openBtn").addEventListener("click", walkIn);
+  $("backBtn").addEventListener("click", walkOut);
+  $("watchBtn").addEventListener("click", watchNext);
+  $("resetBtn").addEventListener("click", function () {
+    watched = new Set(); seedDemo(); renderTotals(); renderHalls(); renderPlan(); toast("Demo izleme verisi sıfırlandı");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (walk !== "idle") {
+      // Seri içindeyken salon gezinmesi kapalı; Esc/Backspace salona döndürür.
+      if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); walkOut(); }
+      else if (e.key.indexOf("Arrow") === 0) e.preventDefault();
+      return;
+    }
+    var len = halls[state.hall].items.length;
+    var row = Math.floor(state.idx / PER_ROW), col = state.idx % PER_ROW;
+    var rowLen = Math.min(PER_ROW, len - row * PER_ROW);
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      if (col < rowLen - 1) select(state.idx + 1, true); else goHall(state.hall + 1, "start");
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (col > 0) select(state.idx - 1, true); else goHall(state.hall - 1, "row-end");
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if ((row + 1) * PER_ROW < len) select(Math.min(len - 1, state.idx + PER_ROW), true);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (row > 0) select(state.idx - PER_ROW, true);
+    } else if (e.key === "Enter") {
+      // Salon sekmeleri ve demo düğmeleri kendi işini yapsın; Enter yalnız blokta seriyi açar.
+      var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (btn && !btn.classList.contains("blk")) return;
+      e.preventDefault(); $("openBtn").click();
+    }
+  });
+
+  // Başka sekme/pencere aynı depoyu değiştirirse salon kendini günceller.
+  window.addEventListener("storage", function (e) {
+    if (e.key !== STORE_KEY) return;
+    watched = loadWatched() || new Set();
+    renderTotals(); renderHalls(); renderPlan();
+  });
+
+  var resizeRaf = 0;
+  window.addEventListener("resize", function () { cancelAnimationFrame(resizeRaf); resizeRaf = requestAnimationFrame(positionBeam); });
+
+  renderTotals();
+  renderHalls();
+  renderPlan();
+  requestAnimationFrame(positionBeam);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionBeam);
+})();
+</script>
+</body>
+</html>

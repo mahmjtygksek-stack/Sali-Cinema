@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konsept A — Akordeon Sahne | Sali Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root { --ac: 226,184,92; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #07070a; color: #f4f1ea; overflow: hidden;
+    font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+  }
+
+  /* Sahne arka planı: aktif serinin backdrop'u yumuşakça değişir */
+  .bg { position: fixed; inset: 0; z-index: 0; }
+  .bg img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transform: scale(1.07); filter: blur(2px) saturate(1.1);
+    transition: opacity .9s ease, transform 7s ease-out;
+  }
+  .bg img.on { opacity: .5; transform: scale(1); }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(7,7,10,.82) 0%, rgba(7,7,10,.3) 38%, rgba(7,7,10,.96) 100%),
+      radial-gradient(70% 55% at 18% 28%, rgba(var(--ac), .2), transparent 70%);
+    transition: background .8s;
+  }
+
+  .stage {
+    position: relative; z-index: 1; height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 28px clamp(20px, 3.2vw, 56px) 32px;
+  }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: .34em; text-transform: uppercase;
+    color: rgb(var(--ac)); transition: color .6s;
+  }
+  header h1 { font-size: clamp(30px, 3.4vw, 52px); font-weight: 900; letter-spacing: -.02em; margin-top: 6px; }
+  .counter { font-size: 13px; font-weight: 600; letter-spacing: .18em; color: rgba(255,255,255,.55); }
+  .counter b { color: #fff; font-size: 22px; font-weight: 800; margin-right: 4px; }
+
+  .rail {
+    flex: 1; display: flex; gap: 12px; margin-top: 26px; min-height: 0;
+  }
+
+  .panel {
+    position: relative; flex: 1; min-width: 0; overflow: hidden; cursor: pointer;
+    border-radius: 22px; border: 1px solid rgba(255,255,255,.08);
+    background: #101015;
+    transition: flex .75s cubic-bezier(.22,.9,.24,1), border-color .5s, box-shadow .6s;
+  }
+  .panel:hover { border-color: rgba(255,255,255,.2); }
+  .panel.active {
+    flex: 7; cursor: default;
+    border-color: rgba(var(--ac), .55);
+    box-shadow: 0 30px 80px -20px rgba(var(--ac), .35), 0 0 0 1px rgba(var(--ac), .2) inset;
+  }
+
+  .panel .poster, .panel .wide {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: opacity .6s ease, transform 1.2s ease;
+  }
+  .panel .poster { opacity: .9; filter: saturate(.9) brightness(.75); }
+  .panel:hover .poster { transform: scale(1.04); filter: saturate(1.05) brightness(.9); }
+  .panel .wide { opacity: 0; }
+  .panel.active .poster { opacity: 0; }
+  .panel.active .wide { opacity: 1; transform: scale(1.02); }
+
+  .shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(5,5,8,.95) 0%, rgba(5,5,8,.35) 55%, rgba(5,5,8,.2) 100%);
+  }
+  .panel.active .shade {
+    background:
+      linear-gradient(90deg, rgba(5,5,8,.92) 0%, rgba(5,5,8,.55) 48%, rgba(5,5,8,.15) 100%),
+      linear-gradient(0deg, rgba(5,5,8,.85) 0%, transparent 55%);
+  }
+
+  /* Kapalı şerit: numara + dikey başlık */
+  .strip {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; padding: 22px 0 26px;
+    transition: opacity .35s;
+  }
+  .panel.active .strip { opacity: 0; pointer-events: none; }
+  .strip .num { font-size: 13px; font-weight: 700; letter-spacing: .2em; color: rgba(255,255,255,.7); }
+  .strip .vt {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: clamp(16px, 1.5vw, 24px); font-weight: 800; letter-spacing: .04em; white-space: nowrap;
+    text-shadow: 0 2px 14px rgba(0,0,0,.8);
+  }
+
+  /* Açık gövde */
+  .body {
+    position: absolute; left: 0; bottom: 0; width: min(780px, 58vw);
+    padding: clamp(22px, 2.6vw, 44px); opacity: 0; transform: translateY(18px);
+    transition: opacity .5s ease, transform .6s ease;
+  }
+  .panel.active .body { opacity: 1; transform: none; transition-delay: .28s; }
+  .tag {
+    display: inline-block; padding: 6px 14px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--ac));
+    background: rgba(var(--ac), .12); border: 1px solid rgba(var(--ac), .4);
+  }
+  .body h2 {
+    font-size: clamp(34px, 4.6vw, 76px); line-height: .98; font-weight: 900; letter-spacing: -.03em;
+    margin: 16px 0 14px; text-shadow: 0 6px 40px rgba(0,0,0,.6);
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.78); }
+  .meta .star { color: rgb(var(--ac)); font-weight: 800; }
+  .desc { max-width: 560px; margin-top: 14px; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,.72); }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
+  .btn-play {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 14px; border: 0;
+    font: 800 15px "Outfit", sans-serif; letter-spacing: .02em; cursor: pointer; color: #0b0b0f;
+    background: rgb(var(--ac)); box-shadow: 0 12px 34px -8px rgba(var(--ac), .7);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-play:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -8px rgba(var(--ac), .85); }
+  .btn-ghost {
+    padding: 14px 22px; border-radius: 14px; font: 700 15px "Outfit", sans-serif; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px);
+  }
+
+  /* Film afişleri sağ üstte */
+  .films {
+    position: absolute; right: clamp(18px, 2.2vw, 36px); top: clamp(18px, 2.2vw, 36px);
+    display: flex; gap: 12px; opacity: 0; transform: translateY(-14px);
+    transition: opacity .5s ease, transform .6s ease;
+  }
+  .panel.active .films { opacity: 1; transform: none; transition-delay: .4s; }
+  .film { width: clamp(78px, 8.2vw, 138px); }
+  .film .pic {
+    aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 16px 36px -10px rgba(0,0,0,.8); transition: transform .3s, border-color .3s;
+  }
+  .film:hover .pic { transform: translateY(-6px) scale(1.04); border-color: rgba(var(--ac), .8); }
+  .film img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .film .cap { margin-top: 8px; font-size: 11px; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,.8); }
+  .film .cap i { display: block; font-style: normal; color: rgba(255,255,255,.45); font-weight: 500; }
+
+  .hint {
+    margin-top: 16px; text-align: center; font-size: 11px; letter-spacing: .22em;
+    color: rgba(255,255,255,.35); text-transform: uppercase;
+  }
+  kbd { padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); font: inherit; margin: 0 2px; }
+
+  @media (max-width: 900px) {
+    .films { display: none; }
+    .body { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg" id="bg"></div>
+
+  <main class="stage">
+    <header>
+      <div>
+        <div class="kicker" id="kicker">Sinematik Evrenler</div>
+        <h1>Film Serileri</h1>
+      </div>
+      <div class="counter"><b id="cur">01</b> / <span id="tot">05</span></div>
+    </header>
+
+    <section class="rail" id="rail" aria-label="Film serileri"></section>
+
+    <div class="hint"><kbd>←</kbd><kbd>→</kbd> seri değiştir · <kbd>Enter</kbd> aç</div>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    const pad = (n) => String(n).padStart(2, "0");
+    const bg = document.getElementById("bg");
+    const rail = document.getElementById("rail");
+    const kicker = document.getElementById("kicker");
+    let active = 0;
+
+    // Arka plan katmanları
+    COLLECTIONS.forEach((c) => {
+      const im = document.createElement("img");
+      im.src = c.backdrop; im.alt = "";
+      bg.appendChild(im);
+    });
+    const bgImgs = Array.from(bg.querySelectorAll("img"));
+
+    // Paneller
+    COLLECTIONS.forEach((c, i) => {
+      const el = document.createElement("article");
+      el.className = "panel";
+      el.tabIndex = 0;
+      el.setAttribute("aria-label", c.title);
+      el.innerHTML = `
+        <img class="poster" src="${c.poster}" alt="" />
+        <img class="wide" src="${c.backdrop}" alt="" />
+        <div class="shade"></div>
+        <div class="strip"><span class="num">${pad(i + 1)}</span><span class="vt">${c.title}</span><span></span></div>
+        <div class="films">
+          ${c.films.map((f) => `
+            <div class="film"><div class="pic"><img src="${f.poster}" alt="" /></div>
+              <div class="cap">${f.title}<i>${f.year} · ★ ${f.rating}</i></div></div>`).join("")}
+        </div>
+        <div class="body">
+          <span class="tag">${c.tag}</span>
+          <h2>${c.title}</h2>
+          <div class="meta"><span>${c.years}</span><span>${c.filmCount} Film</span><span class="star">★ ${c.rating}</span></div>
+          <p class="desc">${c.description}</p>
+          <div class="actions">
+            <button class="btn-play" type="button">▶ Seriyi Aç</button>
+            <button class="btn-ghost" type="button">+ Listeme Ekle</button>
+          </div>
+        </div>`;
+      el.addEventListener("click", () => { if (active !== i) setActive(i); });
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" && active !== i) setActive(i); });
+      rail.appendChild(el);
+    });
+    const panels = Array.from(rail.children);
+
+    function setActive(i) {
+      active = (i + COLLECTIONS.length) % COLLECTIONS.length;
+      const c = COLLECTIONS[active];
+      document.documentElement.style.setProperty("--ac", c.accent);
+      panels.forEach((p, k) => p.classList.toggle("active", k === active));
+      bgImgs.forEach((im, k) => im.classList.toggle("on", k === active));
+      document.getElementById("cur").textContent = pad(active + 1);
+      document.getElementById("tot").textContent = pad(COLLECTIONS.length);
+      kicker.textContent = c.tag;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") setActive(active + 1);
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") setActive(active - 1);
+    });
+
+    setActive(0);
+  </script>
+</body>
+</html>

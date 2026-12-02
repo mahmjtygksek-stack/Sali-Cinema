@@ -1,0 +1,12 @@
+{
+  "case": "dosya / dava",
+  "homicide": "cinayet büro / cinayet",
+  "wire": "dinleme / teknik takip",
+  "warrant": "arama emri / tutuklama emri",
+  "precinct": "karakol / şube",
+  "suspect": "şüpheli",
+  "witness": "tanık",
+  "evidence": "kanıt / delil",
+  "detective": "dedektif / komiser",
+  "detail": "takip ekibi / özel ekip"
+}

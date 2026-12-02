@@ -1,0 +1,5 @@
+ctranslate2
+sentencepiece
+pysubs2
+huggingface_hub
+tqdm

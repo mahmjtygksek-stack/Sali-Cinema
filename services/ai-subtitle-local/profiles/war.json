@@ -1,0 +1,17 @@
+{
+  "name": "war",
+  "description": "Military orders, units, mission and frontline language",
+  "style_rules": [
+    "Use short and clear Turkish.",
+    "Preserve military order, unit, mission and frontline terms.",
+    "Keep urgency and command tone.",
+    "Do not over-explain ranks or orders.",
+    "Keep subtitles sharp."
+  ],
+  "tone": "direct war drama",
+  "avoid": [
+    "long explanatory lines",
+    "weak command language",
+    "literal translation"
+  ]
+}

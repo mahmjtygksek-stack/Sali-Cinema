@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konsept B — Derinlik Rafı | Sali Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root { --ac: 226,184,92; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #060608; color: #f4f1ea; overflow: hidden;
+    font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+  }
+
+  .bg { position: fixed; inset: 0; z-index: 0; }
+  .bg img {
+    position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover;
+    opacity: 0; filter: blur(34px) saturate(1.3); transform: scale(1.1);
+    transition: opacity 1s ease;
+  }
+  .bg img.on { opacity: .55; }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(80% 70% at 50% 40%, transparent 0%, rgba(6,6,8,.75) 70%, #060608 100%);
+  }
+
+  .stage {
+    position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column;
+    padding: 26px clamp(20px, 3vw, 52px) 28px;
+  }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: clamp(22px, 2.2vw, 32px); font-weight: 900; letter-spacing: -.01em; }
+  header h1 span { color: rgb(var(--ac)); transition: color .6s; }
+  .dots { display: flex; gap: 8px; }
+  .dots i {
+    width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.25); cursor: pointer;
+    transition: width .4s, background .4s;
+  }
+  .dots i.on { width: 30px; background: rgb(var(--ac)); }
+
+  /* 3D sahne */
+  .deck {
+    position: relative; flex: 1; min-height: 0; perspective: 1500px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card {
+    position: absolute; width: clamp(190px, 21vw, 340px); aspect-ratio: 2/3;
+    border-radius: 20px; overflow: hidden; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 40px 70px -24px rgba(0,0,0,.9);
+    transition: transform .85s cubic-bezier(.2,.85,.25,1), opacity .6s, filter .6s;
+    will-change: transform;
+  }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, transparent 38%);
+    opacity: 0; transition: opacity .5s; pointer-events: none;
+  }
+  .card.front {
+    border-color: rgba(var(--ac), .7);
+    box-shadow: 0 50px 90px -20px rgba(var(--ac), .5), 0 0 0 1px rgba(var(--ac), .25);
+  }
+  .card.front::after { opacity: 1; }
+
+  /* Zemin yansıması */
+  .floor {
+    position: absolute; left: 50%; bottom: 4%; width: 60%; height: 90px; transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(var(--ac), .35), transparent 70%);
+    filter: blur(18px); transition: background .6s; pointer-events: none;
+  }
+
+  /* Alt bilgi kartı */
+  .info {
+    position: relative; margin: 0 auto; width: min(1100px, 100%);
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(18px, 3vw, 48px); align-items: center;
+    padding: 22px clamp(20px, 2.4vw, 36px); border-radius: 24px;
+    background: rgba(14,14,20,.62); border: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(22px); box-shadow: 0 30px 80px -30px rgba(0,0,0,.9);
+  }
+  .info .tag { font-size: 11px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: rgb(var(--ac)); }
+  .info h2 { font-size: clamp(28px, 3.2vw, 50px); font-weight: 900; letter-spacing: -.025em; line-height: 1; margin: 8px 0 10px; }
+  .info .meta { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.75); }
+  .info .meta b { color: rgb(var(--ac)); }
+  .info p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.65); max-width: 520px; }
+  .info .cta {
+    margin-top: 16px; display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border-radius: 14px;
+    border: 0; cursor: pointer; font: 800 14px "Outfit", sans-serif; color: #0b0b0f; background: rgb(var(--ac));
+    box-shadow: 0 12px 30px -8px rgba(var(--ac), .7); transition: transform .2s;
+  }
+  .info .cta:hover { transform: translateY(-2px); }
+
+  .parts { display: flex; gap: 12px; justify-content: flex-end; }
+  .part { width: clamp(80px, 8vw, 128px); transition: transform .3s; }
+  .part:hover { transform: translateY(-6px); }
+  .part .pic { aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); }
+  .part img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .part .cap { margin-top: 7px; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.8); line-height: 1.3; }
+  .part .cap i { display: block; font-style: normal; color: rgba(255,255,255,.45); font-weight: 500; }
+
+  .nav {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+    width: 54px; height: 54px; border-radius: 50%; cursor: pointer; font-size: 20px; color: #fff;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(10px);
+    transition: background .25s, transform .25s;
+  }
+  .nav:hover { background: rgba(var(--ac), .35); transform: translateY(-50%) scale(1.08); }
+  .nav.l { left: clamp(10px, 2vw, 36px); }
+  .nav.r { right: clamp(10px, 2vw, 36px); }
+
+  @media (max-width: 900px) {
+    .info { grid-template-columns: 1fr; }
+    .parts { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg" id="bg"></div>
+
+  <main class="stage">
+    <header>
+      <h1>Film <span>Serileri</span></h1>
+      <div class="dots" id="dots"></div>
+    </header>
+
+    <section class="deck" id="deck" aria-label="Film serileri">
+      <button class="nav l" id="prev" type="button" aria-label="Önceki">‹</button>
+      <button class="nav r" id="next" type="button" aria-label="Sonraki">›</button>
+      <div class="floor"></div>
+    </section>
+
+    <section class="info" id="info"></section>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    const bg = document.getElementById("bg");
+    const deck = document.getElementById("deck");
+    const dots = document.getElementById("dots");
+    const info = document.getElementById("info");
+    const n = COLLECTIONS.length;
+    let active = 0;
+
+    COLLECTIONS.forEach((c, i) => {
+      const im = document.createElement("img"); im.src = c.backdrop; im.alt = ""; bg.appendChild(im);
+
+      const card = document.createElement("div");
+      card.className = "card"; card.setAttribute("aria-label", c.title);
+      card.innerHTML = `<img src="${c.poster}" alt="${c.title}" />`;
+      card.addEventListener("click", () => setActive(i));
+      deck.appendChild(card);
+
+      const d = document.createElement("i");
+      d.addEventListener("click", () => setActive(i));
+      dots.appendChild(d);
+    });
+    const bgImgs = Array.from(bg.children);
+    const cards = Array.from(deck.querySelectorAll(".card"));
+    const dotEls = Array.from(dots.children);
+
+    // Dairesel en kısa mesafe: -2..2
+    const offsetOf = (i) => {
+      let d = i - active;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      return d;
+    };
+
+    function layout() {
+      const w = Math.min(window.innerWidth, 1800);
+      const gap = w * 0.17;
+      cards.forEach((card, i) => {
+        const d = offsetOf(i);
+        const a = Math.abs(d);
+        const x = d * gap;
+        const z = -a * 260;
+        const rot = d === 0 ? 0 : (d > 0 ? -38 : 38);
+        const scale = d === 0 ? 1.1 : 1;
+        card.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${rot}deg) scale(${scale})`;
+        card.style.zIndex = String(10 - a);
+        card.style.opacity = a > 2 ? 0 : (d === 0 ? 1 : 0.85 - a * 0.22);
+        card.style.filter = d === 0 ? "none" : `brightness(${0.7 - a * 0.12}) saturate(.85)`;
+        card.style.pointerEvents = a > 2 ? "none" : "auto";
+        card.classList.toggle("front", d === 0);
+      });
+    }
+
+    function render() {
+      const c = COLLECTIONS[active];
+      document.documentElement.style.setProperty("--ac", c.accent);
+      bgImgs.forEach((im, k) => im.classList.toggle("on", k === active));
+      dotEls.forEach((d, k) => d.classList.toggle("on", k === active));
+      info.innerHTML = `
+        <div>
+          <div class="tag">${c.tag}</div>
+          <h2>${c.title}</h2>
+          <div class="meta"><span>${c.years}</span><span>${c.filmCount} Film</span><span><b>★ ${c.rating}</b></span></div>
+          <p>${c.description}</p>
+          <button class="cta" type="button">▶ Seriyi Aç</button>
+        </div>
+        <div class="parts">
+          ${c.films.map((f) => `
+            <div class="part"><div class="pic"><img src="${f.poster}" alt="" /></div>
+              <div class="cap">${f.title}<i>${f.year} · ★ ${f.rating}</i></div></div>`).join("")}
+        </div>`;
+    }
+
+    function setActive(i) {
+      active = (i + n) % n;
+      layout();
+      render();
+    }
+
+    document.getElementById("prev").addEventListener("click", () => setActive(active - 1));
+    document.getElementById("next").addEventListener("click", () => setActive(active + 1));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") setActive(active + 1);
+      if (e.key === "ArrowLeft") setActive(active - 1);
+    });
+    window.addEventListener("resize", layout);
+
+    setActive(0);
+  </script>
+</body>
+</html>

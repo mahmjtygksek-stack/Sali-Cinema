@@ -1,0 +1,31 @@
+{
+  "name": "crime_slang",
+  "description": "Crime drama, street slang and police language",
+  "style_rules": [
+    "Use natural Turkish subtitle language.",
+    "Do not translate word by word.",
+    "Use the English source line as the source of truth.",
+    "Treat raw Turkish as a helper; it may be wrong or too literal.",
+    "Rewrite awkward machine translation boldly.",
+    "Do not translate idioms literally.",
+    "Do not leave common English commands untranslated.",
+    "Preserve slang tone and character attitude.",
+    "Preserve street crime and police jargon.",
+    "Translate police and military commands naturally.",
+    "Translate deal, split, payment and package language by context.",
+    "Keep short answers short and natural.",
+    "Avoid over-formal Turkish.",
+    "Keep lines short and readable.",
+    "Do not invent excessive slang; keep it believable."
+  ],
+  "tone": "street crime drama",
+  "avoid": [
+    "literal translation",
+    "overly formal Turkish",
+    "long explanatory lines",
+    "softening hard street language too much",
+    "untranslated English commands",
+    "machine-translation phrasing",
+    "literal idiom translation"
+  ]
+}

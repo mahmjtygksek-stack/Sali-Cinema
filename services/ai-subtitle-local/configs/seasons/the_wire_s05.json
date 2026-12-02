@@ -1,0 +1,11 @@
+{
+  "preset_id": "the_wire_s05",
+  "title_config": "configs/titles/the_wire.json",
+  "season": 5,
+  "input_dir": "input_subtitles/the_wire_s05",
+  "expected_episodes": null,
+  "cache": true,
+  "export_library": true,
+  "only_missing": false,
+  "force": false
+}

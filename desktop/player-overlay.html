@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: http://127.0.0.1:* https://image.tmdb.org;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sali Cinema Oynatıcı</title>
+    <link rel="stylesheet" href="./player-overlay.css" />
+    <link rel="stylesheet" href="./player-ice-glass.css" />
+  </head>
+  <body>
+    <main id="player-shell" class="controls-visible ice-glass reference-player">
+      <div class="shade shade-top"></div>
+      <div class="shade shade-bottom"></div>
+
+      <header class="player-header control-layer">
+        <button id="pip-button" class="utility-button header-button" type="button" aria-label="Küçük oynatıcı" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="1"></rect>
+            <path d="M12 12h7v6h-7Z"></path>
+          </svg>
+        </button>
+        <button id="fullscreen-button" class="utility-button header-button" type="button" aria-label="Tam ekran">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path>
+          </svg>
+        </button>
+        <button id="close-button" class="icon-button close-button" type="button" aria-label="Oynatıcıyı kapat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </header>
+
+      <button id="center-play" class="center-play control-layer is-hidden" type="button" aria-label="Oynat">
+        <span class="play-glyph">▶</span>
+      </button>
+
+      <button id="skip-intro-button" class="skip-intro-button" type="button" hidden>
+        <span>INTROYU ATLA</span>
+        <span aria-hidden="true">→</span>
+      </button>
+
+      <div id="toast" class="toast"></div>
+
+      <section class="player-controls control-layer">
+        <div class="reference-control-heading">
+          <div class="title-stack">
+            <div id="media-year" class="media-year sr-only"></div>
+            <h1 id="media-title">Film hazırlanıyor</h1>
+            <div id="media-meta" class="media-meta sr-only" hidden></div>
+            <div class="reference-metadata" aria-label="Kaynak biçimi">
+              <span id="quality-label"></span>
+              <span id="codec-label"></span>
+              <span id="source-provider-label"></span>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-wrap">
+          <span class="timeline-start" aria-hidden="true">0:00</span>
+          <div id="timeline-hover" class="timeline-hover" role="status" aria-hidden="true">
+            <div class="timeline-preview-frame">
+              <img id="timeline-preview-fallback" class="timeline-preview-fallback" alt="" aria-hidden="true" draggable="false" />
+              <img id="timeline-preview-sprite-a" class="timeline-preview-sprite is-active" alt="" aria-hidden="true" draggable="false" />
+              <img id="timeline-preview-sprite-b" class="timeline-preview-sprite" alt="" aria-hidden="true" draggable="false" />
+            </div>
+            <span id="timeline-hover-time" class="timeline-hover-time">0:00</span>
+          </div>
+          <input
+            id="timeline"
+            class="timeline"
+            type="range"
+            min="0"
+            max="1"
+            value="0"
+            step="0.05"
+            aria-label="Oynatma konumu"
+          />
+        </div>
+
+        <div class="controls-row">
+          <div class="controls-group controls-primary control-pill">
+            <button id="play-button" class="main-play-button" type="button" aria-label="Duraklat">
+              <span id="play-icon" class="transport-icon" aria-hidden="true"></span>
+            </button>
+            <button id="fit-button" class="utility-button" type="button" aria-label="Görüntüyü sığdır" title="Görüntüyü sığdır">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="1"/><path d="M6 10V8h3M18 14v2h-3"/></svg>
+            </button>
+            <button id="speed-button" class="utility-button speed-button" type="button" aria-label="Oynatma hızı">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 16.5a8.5 8.5 0 1 1-3.3-12.3M12 12l7-7M5 18h14"/><circle cx="12" cy="12" r="1"/></svg>
+              <span id="speed-label" class="sr-only">1×</span>
+            </button>
+            <div class="track-menu-anchor">
+              <button id="subtitle-button" class="utility-button subtitle-utility" type="button" aria-label="Altyazı" aria-haspopup="menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="1"/><path d="M10 9H6v6h4M18 9h-4v6h4"/></svg>
+                <span class="utility-prefix sr-only" aria-hidden="true">Altyazı</span>
+                <span id="subtitle-label" class="utility-value sr-only">Kapalı</span>
+              </button>
+              <div id="subtitle-menu" class="track-menu" role="menu" aria-label="Altyazı seçenekleri" hidden>
+                <div class="track-menu-header">ALTYAZI</div>
+                <button id="subtitle-import-button" class="subtitle-import-button" type="button" role="menuitem">
+                  <span class="subtitle-import-icon" aria-hidden="true">+</span>
+                  <span class="subtitle-import-copy">
+                    <strong>DIŞARIDAN ALTYAZI EKLE</strong>
+                    <small>SRT · VTT · ASS · SSA</small>
+                  </span>
+                  <span class="subtitle-import-arrow" aria-hidden="true">↗</span>
+                </button>
+                <div id="subtitle-import-status" class="subtitle-import-status" role="status" aria-live="polite"></div>
+                <div id="subtitle-sync" class="subtitle-sync" role="group" aria-labelledby="subtitle-sync-title">
+                  <div id="subtitle-sync-title" class="subtitle-sync-title">ALTYAZI SENKRONU</div>
+                  <div class="subtitle-sync-controls">
+                    <button id="subtitle-earlier-button" class="subtitle-sync-button" type="button" role="menuitem" aria-label="Altyazıyı 0,5 saniye erkene al" disabled>Erkene al</button>
+                    <output id="subtitle-delay-label" class="subtitle-delay-label" aria-live="polite" aria-atomic="true">— sn</output>
+                    <button id="subtitle-later-button" class="subtitle-sync-button" type="button" role="menuitem" aria-label="Altyazıyı 0,5 saniye geçe al" disabled>Geçe al</button>
+                    <button id="subtitle-reset-button" class="subtitle-sync-button" type="button" role="menuitem" aria-label="Altyazı senkronunu sıfırla" disabled>Sıfırla</button>
+                  </div>
+                  <div class="subtitle-sync-hint">Geç geliyorsa erkene al.</div>
+                </div>
+                <div id="subtitle-options" class="track-menu-options"></div>
+              </div>
+            </div>
+            <div class="track-menu-anchor">
+              <button id="audio-button" class="utility-button" type="button" aria-label="Ses ayarları" title="Ses ayarları" aria-haspopup="menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="6" y="2" width="12" height="20" rx="1.5"></rect>
+                  <circle cx="12" cy="7" r="1.5"></circle>
+                  <circle cx="12" cy="15" r="3"></circle>
+                </svg>
+                <span class="utility-prefix sr-only" aria-hidden="true">Ses</span>
+                <span id="audio-label" class="utility-value sr-only">Otomatik</span>
+              </button>
+              <div id="audio-menu" class="track-menu" role="menu" aria-label="Ses seçenekleri" hidden>
+                <div class="track-menu-header">SES</div>
+                <div id="audio-options" class="track-menu-options"></div>
+              </div>
+            </div>
+            <div class="track-menu-anchor">
+              <button id="video-color-button" class="utility-button" type="button" aria-label="Görüntü ayarları" title="Görüntü ayarları" aria-haspopup="dialog" aria-expanded="false" aria-controls="video-color-menu" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M15 7h5M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+              </button>
+              <div id="video-color-menu" class="track-menu video-color-menu" role="dialog" aria-labelledby="video-color-title" aria-describedby="video-color-hint" hidden>
+                <div id="video-color-title" class="track-menu-header">GÖRÜNTÜ AYARLARI</div>
+                <div class="video-color-panel-body">
+                  <label class="video-color-control" for="video-color-saturation">
+                    <span class="video-color-label">Doygunluk <output id="video-color-saturation-value" for="video-color-saturation">0</output></span>
+                    <input id="video-color-saturation" class="video-color-slider" type="range" min="-100" max="100" step="1" value="0" disabled />
+                  </label>
+                  <label class="video-color-control" for="video-color-hue">
+                    <span class="video-color-label">Renk tonu <output id="video-color-hue-value" for="video-color-hue">0</output></span>
+                    <input id="video-color-hue" class="video-color-slider" type="range" min="-100" max="100" step="1" value="0" disabled />
+                  </label>
+                  <label class="video-color-control" for="video-color-brightness">
+                    <span class="video-color-label">Parlaklık <output id="video-color-brightness-value" for="video-color-brightness">0</output></span>
+                    <input id="video-color-brightness" class="video-color-slider" type="range" min="-100" max="100" step="1" value="0" disabled />
+                  </label>
+                  <label class="video-color-control" for="video-color-contrast">
+                    <span class="video-color-label">Kontrast <output id="video-color-contrast-value" for="video-color-contrast">0</output></span>
+                    <input id="video-color-contrast" class="video-color-slider" type="range" min="-100" max="100" step="1" value="0" disabled />
+                  </label>
+                  <p id="video-color-hint" class="video-color-hint">Ayarlar tüm film ve bölümler için hatırlanır.</p>
+                  <button id="video-color-reset-button" class="video-color-reset-button" type="button" disabled>Sıfırla</button>
+                  <div id="video-color-status" class="video-color-status" role="status" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+            <div class="track-menu-anchor">
+              <button id="source-button" class="utility-button" type="button" aria-label="Kaynak ve ek kontroller" title="Kaynak ve ek kontroller" aria-haspopup="dialog" aria-expanded="false" aria-controls="source-menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h11a4 4 0 0 0 .7-7.9A6 6 0 0 0 7.3 8.4 4.8 4.8 0 0 0 7 18Z"/></svg>
+              </button>
+              <div id="source-menu" class="track-menu source-menu" role="dialog" aria-label="Kaynak ve ek kontroller" hidden>
+                <div class="track-menu-header">KAYNAK</div>
+                <div class="source-panel-body">
+                  <div id="source-filename-label" class="source-filename"></div>
+                  <div class="source-transport" aria-label="Sarma kontrolleri">
+                    <button id="rewind-button" class="round-button" type="button" aria-label="10 saniye geri">
+                      <svg class="seek-symbol" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 7H4V1M4 7a13 13 0 1 1-1 17"/><text x="16" y="22">10</text></svg>
+                      <span aria-hidden="true">10 sn geri</span>
+                    </button>
+                    <button id="forward-button" class="round-button" type="button" aria-label="10 saniye ileri">
+                      <svg class="seek-symbol" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 7h6V1M28 7a13 13 0 1 0 1 17"/><text x="16" y="22">10</text></svg>
+                      <span aria-hidden="true">10 sn ileri</span>
+                    </button>
+                  </div>
+                  <div class="controls-console-center">
+                    <div id="control-title" class="control-title sr-only"></div>
+                    <nav class="legacy-navigation" aria-label="İçerik bölümleri">
+                      <button id="info-button" class="navigation-button is-active" type="button">Bilgi</button>
+                      <button id="episodes-button" class="navigation-button" type="button">Bölümler</button>
+                      <button id="cast-button" class="navigation-button" type="button">Oyuncular ve Ekip</button>
+                    </nav>
+                  </div>
+                  <button id="settings-button" class="utility-button" type="button" hidden aria-label="Oynatıcı ayarları">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9 3h6l1 4 4 2v6l-4 2-1 4H9l-1-4-4-2V9l4-2Z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="playback-status">
+            <div class="volume-control">
+              <button id="mute-button" class="utility-button volume-button" type="button" aria-label="Sesi kapat" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+                  <path class="speaker-waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>
+                  <path class="mute-slash" d="m4 4 16 16"/>
+                </svg>
+              </button>
+              <input id="volume-slider" class="volume-slider" type="range" min="0" max="200" value="100" step="1" aria-label="Ses düzeyi" aria-valuetext="100%" />
+            </div>
+            <div class="timeline-times">
+              <span id="current-time">0:00</span><span aria-hidden="true"> / </span><span id="duration-time" aria-label="Toplam süre">0:00</span>
+              <span id="remaining-time" class="sr-only">-0:00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./player-overlay.js"></script>
+  </body>
+</html>

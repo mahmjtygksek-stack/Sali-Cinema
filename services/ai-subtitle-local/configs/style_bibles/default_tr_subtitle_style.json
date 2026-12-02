@@ -1,0 +1,35 @@
+{
+  "name": "default_tr_subtitle_style",
+  "genre": "general",
+  "tone": "natural Turkish subtitle dialogue",
+  "slang_level": "medium",
+  "profanity_intensity": "contextual",
+  "tags": ["subtitle", "turkish", "natural"],
+  "rules": [
+    "Use the English source as the source of truth.",
+    "The raw Turkish draft is only a helper and may be wrong.",
+    "Preserve meaning, timing, cue ids and cue count.",
+    "Use natural spoken Turkish, not English sentence structure.",
+    "Prefer short subtitle-friendly phrasing.",
+    "Use maximum two lines when possible.",
+    "Do not explain the scene or joke.",
+    "Do not add new plot information.",
+    "Keep proper names unchanged unless a title-specific rule says otherwise."
+  ],
+  "avoid": [
+    "word-for-word English translation",
+    "unnecessary formal Turkish",
+    "long explanatory subtitles",
+    "reasoning text in output",
+    "English leftovers"
+  ],
+  "preferred_turkish_equivalents": {
+    "Yeah.": "Evet.",
+    "Nah.": "Yok.",
+    "Okay.": "Tamam.",
+    "All right.": "Tamam.",
+    "Come on.": "Hadi.",
+    "You know": "hani"
+  },
+  "do_not_translate": []
+}

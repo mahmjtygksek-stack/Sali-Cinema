@@ -1,0 +1,13 @@
+{
+  "title": "key_and_peele",
+  "display_name": "Key & Peele",
+  "default_profile": "comedy",
+  "default_language": "tr",
+  "title_glossary": "",
+  "polish_model": "qwen3:8b",
+  "device": "cuda",
+  "source": "ai-local",
+  "quality_pipeline": true,
+  "risk_threshold": 55,
+  "skip_backtranslation": false
+}

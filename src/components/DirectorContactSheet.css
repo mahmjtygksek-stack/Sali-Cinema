@@ -1,0 +1,86 @@
+/* Yönetmenler · Kontakt Baskı. Animasyonlar yalnız opaklık/çizgi; filtreler durağan (geçişsiz). */
+.dcs,.dcs-strip{
+  --dcs-paper:#e8e1d2;
+  --dcs-film:#121110;
+  --dcs-hole:#2a2621;
+  --dcs-amber:232,162,74;
+  --dcs-grease:229,66,47;
+  --dcs-type:"Special Elite","Courier New",monospace;
+  --dcs-hand:"Permanent Marker","Comic Sans MS",cursive;
+  --dcs-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color:#efe9dc
+}
+.dcs{max-width:1560px;margin:0 auto;padding:32px 64px 96px 144px}
+
+/* Ana sayfa rafı: kareler yan yana tek şerit; halka taşabilsin diye üstte/altta pay. */
+.dcs-strip{display:flex;align-items:flex-start}
+.dcs-cell--strip{width:clamp(150px,10.5vw,196px);flex:none}
+.dcs-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 40px;margin-bottom:34px}
+.dcs-headtext{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dcs-kick{font:600 12px/1 var(--dcs-mono);letter-spacing:.16em;color:rgb(var(--dcs-amber))}
+.dcs-title{margin:0;font:400 46px/1.02 var(--dcs-type);letter-spacing:.01em;color:#ece6d8}
+.dcs-sub{margin:0;max-width:62ch;font-size:14px;line-height:1.55;color:rgba(239,233,220,.58)}
+.dcs-search{position:relative;width:min(420px,100%);display:flex;flex-direction:column;gap:8px}
+.dcs-search input{width:100%;height:48px;padding:0 42px 0 44px;border-radius:12px;border:1px solid rgba(239,233,220,.14);background:rgba(239,233,220,.04);color:#fff;font-size:14px;outline:none;transition:border-color .2s,background-color .2s}
+.dcs-search input::placeholder{color:rgba(239,233,220,.4)}
+.dcs-search input:focus{border-color:rgba(var(--dcs-amber),.6);background:rgba(239,233,220,.07)}
+.dcs-search-icon{position:absolute;left:15px;top:15px;color:rgba(239,233,220,.45);pointer-events:none}
+.dcs-search button{position:absolute;right:10px;top:9px;width:30px;height:30px;border:0;border-radius:8px;background:none;color:rgba(239,233,220,.5);font-size:20px;line-height:1;cursor:pointer}
+.dcs-search button:hover{color:#fff}
+.dcs-count{font:500 11.5px/1 var(--dcs-mono);letter-spacing:.06em;color:rgba(239,233,220,.42);padding-left:4px}
+
+.dcs-body{display:flex;align-items:flex-start;gap:44px}
+.dcs-sheet{flex:1 1 auto;min-width:0}
+.dcs-empty{margin:40px 0;font:400 18px/1.5 var(--dcs-type);color:rgba(239,233,220,.6)}
+.dcs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));column-gap:0;row-gap:26px}
+
+/* Şerit parçası */
+.dcs-cell{position:relative;display:flex;flex-direction:column;background:var(--dcs-film);padding:0 7px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.dcs-cell.is-start{border-radius:3px 0 0 3px;z-index:1}
+.dcs-cell.is-end{border-radius:0 3px 3px 0}
+.dcs-cell.is-on{z-index:3}
+.dcs-band{position:relative;margin:0 -7px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='26'%3E%3Crect x='6' y='7' width='12' height='12' rx='2.5' fill='%232a2621'/%3E%3C/svg%3E");background-repeat:repeat-x}
+.dcs-band--top{height:26px}
+.dcs-band--bottom{height:36px;background-position:0 10px}
+.dcs-roll{position:absolute;left:10px;top:7px;padding:1px 8px 1px 2px;background:var(--dcs-film);font:600 9.5px/1.2 var(--dcs-mono);letter-spacing:.18em;color:rgba(var(--dcs-amber),.62);white-space:nowrap}
+.dcs-edge{position:absolute;left:10px;top:2px;padding-right:6px;background:var(--dcs-film);font:600 10px/1.1 var(--dcs-mono);letter-spacing:.12em;color:rgba(var(--dcs-amber),.85);white-space:nowrap}
+
+.dcs-frame{position:relative;aspect-ratio:3/4;background:#0a0908}
+.dcs-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;filter:grayscale(1) contrast(1.16) brightness(.9)}
+.dcs-cell.is-on .dcs-frame img{filter:grayscale(.12) contrast(1.05)}
+.dcs-name{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,.86));font:400 12.5px/1.2 var(--dcs-type);color:#efe9dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcs-star{position:absolute;right:6px;top:3px;font:400 24px/1 var(--dcs-hand);color:#f2d04b;transform:rotate(12deg);text-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+.dcs-cell.is-focus:not(.is-on) .dcs-frame{outline:2px dashed rgba(var(--dcs-grease),.7);outline-offset:4px}
+.dcs-ring{position:absolute;left:-15%;top:-11%;width:130%;height:122%;overflow:visible;pointer-events:none}
+.dcs-ring path{fill:none;stroke:rgb(var(--dcs-grease));stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;opacity:.94;animation:dcs-draw .42s ease-out forwards}
+@keyframes dcs-draw{to{stroke-dashoffset:0}}
+
+/* Büyüteç paneli */
+.dcs-panel{position:sticky;top:28px;flex:0 0 360px;display:flex;flex-direction:column;align-items:center;gap:30px;padding-top:6px}
+.dcs-loupe{position:relative;width:300px;height:300px;border-radius:50%;background:#0c0b0a;box-shadow:0 0 0 12px #16140f,0 0 0 15px rgb(var(--dcs-grease)),0 0 0 23px #0e0d0b,0 34px 70px rgba(0,0,0,.8)}
+.dcs-lens{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.dcs-lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.dcs-lens img.is-cur{animation:dcs-fade .35s ease both}
+@keyframes dcs-fade{from{opacity:0}to{opacity:1}}
+.dcs-glass{position:absolute;inset:0;border-radius:50%;background:radial-gradient(130px 90px at 32% 24%,rgba(255,255,255,.22),transparent 70%),radial-gradient(circle at 50% 50%,transparent 62%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.dcs-card{width:100%;padding:18px 22px 20px;background:var(--dcs-paper);color:#1b1814;transform:rotate(-1.2deg);box-shadow:0 16px 36px rgba(0,0,0,.55);font-family:var(--dcs-type)}
+.dcs-card-k{font-size:12.5px;letter-spacing:.14em;color:#6b6152}
+.dcs-card-name{margin:8px 0 10px;font:400 27px/1.08 var(--dcs-type);color:#1b1814;overflow-wrap:anywhere}
+.dcs-card-s{font-size:14.5px;line-height:1.5}
+.dcs-card-wait{color:#8b8170}
+.dcs-card-a{margin-top:6px;font-size:13.5px;color:#8a2418}
+.dcs-tape{position:relative;width:calc(100% - 20px);padding:14px 20px 16px;background:rgba(232,219,178,.92);color:#1a1712;transform:rotate(2deg);box-shadow:0 10px 22px rgba(0,0,0,.4);font:400 19px/1.3 var(--dcs-hand);overflow-wrap:anywhere}
+.dcs-hint{font:600 10.5px/1 var(--dcs-mono);letter-spacing:.16em;color:rgba(239,233,220,.36)}
+
+@media (max-width:1180px){
+  .dcs{padding-left:120px;padding-right:32px}
+  .dcs-panel{display:none}
+}
+@media (max-width:767px){
+  .dcs{padding:24px 16px 80px}
+  .dcs-title{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dcs-ring path{animation:none;stroke-dashoffset:0}
+  .dcs-lens img.is-cur{animation:none}
+}

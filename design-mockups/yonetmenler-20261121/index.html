@@ -1,0 +1,440 @@
+<title>Yönetmenler Taslakları</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@800;900&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@300;400;500;600;700;800&family=Permanent+Marker&family=Special+Elite&display=swap">
+<style>
+/* Düzen: üstte taslak seçici, ortada uygulama ekranı (1600×900 tasarım kutusu, genişliğe ölçeklenir), altta taslağın notu. Tek koyu dünya: uygulamanın kendisi gibi. */
+:root{
+  color-scheme:dark;
+  --ink:#f3eee3;
+  --muted:rgba(243,238,227,.64);
+  --faint:rgba(243,238,227,.38);
+  --ground:#0a0a09;
+  --line:rgba(243,238,227,.12);
+  --gold:231 194 125;        /* 1 · Usta Sahnesi */
+  --grease:229 66 47;        /* 2 · Kontakt Baskı: kırmızı yağlı kalem */
+  --amber:232 162 74;        /* 2 · film kenar baskısı */
+  --emer:61 220 151;         /* 3 · Jenerik: uygulamanın yönetmen rengi */
+  --f-ui:"Outfit",system-ui,"Segoe UI",sans-serif;
+  --f-num:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --f-type:"Special Elite","Courier New",monospace;
+  --f-hand:"Permanent Marker","Comic Sans MS",cursive;
+  --f-cred:"Archivo","Arial Narrow",sans-serif;
+}
+html,body{background:var(--ground);color:var(--ink)}
+body{font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 40px}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:66ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:700 14px/1 var(--f-ui);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;display:flex;gap:9px;align-items:center}
+.tab kbd{font:600 11px/1 var(--f-data);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+.tab[aria-selected="true"]{color:#0b0a08;background:var(--ink);border-color:transparent}
+.tab[aria-selected="true"] kbd{color:#0b0a08;border-color:rgba(0,0,0,.3)}
+.tab:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#stage{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#screen{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#050504}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 12.5px/1.4 var(--f-data);color:var(--faint)}
+.keys b{color:var(--ink);font-weight:600}
+.note{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;color:var(--muted);font-size:14.5px;line-height:1.6}
+.note h2{grid-column:1/-1;margin:4px 0 0;color:var(--ink);font-size:19px;font-weight:800}
+.note h3{margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:var(--ink);font-weight:800}
+.note p{margin:0;max-width:62ch}
+
+.scr{position:absolute;inset:0;font-family:var(--f-ui);color:var(--ink)}
+.toast{position:absolute;left:50%;top:40px;z-index:50;transform:translate(-50%,-14px);opacity:0;transition:opacity .2s,transform .25s;padding:12px 20px;border-radius:999px;background:rgba(10,9,7,.92);border:1px solid var(--line);font-weight:700;font-size:15px;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.swap{position:absolute;inset:0}
+.swap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.swap img.on{opacity:1}
+
+/* ---------- 1 · Usta Sahnesi ---------- */
+.c1{background:#070605}
+.c1-bg img{transform:scale(1.05);transition:opacity .6s ease,transform 7s cubic-bezier(.2,.7,.2,1)}
+.c1-bg img.on{transform:scale(1)}
+.c1-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,6,5,.96) 0%,rgba(7,6,5,.84) 38%,rgba(7,6,5,.35) 62%,rgba(7,6,5,.6) 100%),linear-gradient(0deg,rgba(7,6,5,1) 0%,rgba(7,6,5,.9) 24%,transparent 50%),linear-gradient(180deg,rgba(7,6,5,.75),transparent 20%)}
+.c1-head{position:absolute;left:64px;right:64px;top:36px;display:flex;justify-content:space-between;align-items:center}
+.c1-kick{font:800 13px/1 var(--f-ui);letter-spacing:.32em;color:rgb(var(--gold))}
+.c1-kick span{color:var(--faint);letter-spacing:.14em;font-weight:600}
+.c1-sort{display:flex;gap:6px}
+.c1-sort span{font:700 12px/1 var(--f-ui);letter-spacing:.16em;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--faint)}
+.c1-sort span.on{color:#0b0a08;background:rgb(var(--gold));border-color:transparent}
+.c1-portrait{position:absolute;right:96px;top:96px;width:372px;height:496px;border-radius:6px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 0 1px rgb(var(--gold)/.35)}
+.c1-portrait::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,6,5,.85),transparent 38%)}
+.c1-cap{position:absolute;left:20px;right:20px;bottom:18px;z-index:2;display:flex;justify-content:space-between;font:600 12px/1 var(--f-data);letter-spacing:.12em;color:rgba(243,238,227,.75)}
+.c1-info{position:absolute;left:64px;top:104px;width:820px;display:flex;flex-direction:column;gap:14px}
+.c1-line{display:flex;align-items:center;gap:14px;font:700 13px/1 var(--f-ui);letter-spacing:.2em;color:rgb(var(--gold))}
+.c1-rank{font:900 15px/1 var(--f-data);letter-spacing:.04em;color:#0b0a08;background:rgb(var(--gold));padding:6px 9px;border-radius:5px}
+.c1-name{display:flex;flex-direction:column}
+.c1-first{font:300 44px/1 var(--f-ui);letter-spacing:-.01em;color:rgba(243,238,227,.86)}
+.c1-last{font:900 128px/.86 var(--f-num);letter-spacing:.005em;text-transform:uppercase;white-space:nowrap;margin-top:4px}
+.c1-desc{margin:0;max-width:600px;font-size:17px;line-height:1.55;color:rgba(243,238,227,.74);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c1-stats{display:flex;flex-wrap:wrap;gap:8px 22px;font:500 14px/1 var(--f-data);color:var(--muted)}
+.c1-stats b{color:var(--ink);font-weight:600}
+.c1-stats .g{color:rgb(var(--gold))}
+.c1-works{display:flex;gap:12px;margin-top:6px}
+.c1-works figure{margin:0;display:flex;flex-direction:column;gap:7px;width:84px}
+.c1-works img{width:84px;height:126px;object-fit:cover;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.c1-works figcaption{font:600 11px/1 var(--f-data);color:var(--faint);text-align:center}
+.c1-works .mp img{box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 2px rgb(var(--gold))}
+.c1-works .mp figcaption{color:rgb(var(--gold))}
+.c1-rail{position:absolute;left:0;right:0;bottom:30px;height:212px;overflow:hidden}
+.c1-track{position:absolute;left:64px;top:26px;display:flex;gap:14px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.c1-tile{flex:none;width:112px;display:flex;flex-direction:column;gap:9px;align-items:center;cursor:pointer;opacity:.55;transition:opacity .3s}
+.c1-tile .ph{width:112px;height:150px;border-radius:8px;overflow:hidden;background:#1a1712;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.c1-tile img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05)}
+.c1-tile small{font:600 11px/1 var(--f-data);color:var(--faint);letter-spacing:.06em}
+.c1-tile.on{opacity:1}
+.c1-tile.on .ph{transform:scale(1.14);box-shadow:0 0 0 3px rgb(var(--gold)),0 16px 40px rgba(0,0,0,.7)}
+.c1-tile.on img{filter:none}
+.c1-tile.on small{color:rgb(var(--gold))}
+.c1-hint{position:absolute;right:64px;bottom:18px;font:600 11px/1 var(--f-data);letter-spacing:.14em;color:var(--faint)}
+
+/* ---------- 2 · Kontakt Baskı ---------- */
+.c2{background:radial-gradient(1200px 700px at 30% 40%,#1b1916,#0d0c0b 70%)}
+.c2-head{position:absolute;left:56px;top:34px;display:flex;align-items:baseline;gap:20px}
+.c2-head h3{margin:0;font:400 30px/1 var(--f-type);letter-spacing:.04em;color:#e9e3d6}
+.c2-head span{font:600 12px/1 var(--f-data);letter-spacing:.16em;color:rgb(var(--amber))}
+.c2-sheet{position:absolute;left:40px;top:92px;width:1032px;height:790px;overflow:hidden}
+.c2-roll{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:22px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.c2-strip{position:relative;width:1016px;height:242px;background:#121110;box-shadow:0 8px 24px rgba(0,0,0,.55);transform:rotate(var(--tilt,0deg))}
+.c2-sprk{position:absolute;left:0;right:0;height:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28'%3E%3Crect x='7' y='8' width='12' height='12' rx='2.5' fill='%2328251f'/%3E%3C/svg%3E");background-repeat:repeat-x}
+.c2-sprk.t{top:0}
+.c2-sprk.b{bottom:0}
+.c2-edge{position:absolute;left:44px;right:0;bottom:6px;display:flex;gap:16px;pointer-events:none}
+.c2-edge span{width:140px;flex:none;font:600 10px/1 var(--f-data);letter-spacing:.12em;color:rgb(var(--amber)/.85);text-align:left}
+.c2-roll-lab{position:absolute;left:44px;top:8px;font:600 10px/1 var(--f-data);letter-spacing:.2em;color:rgb(var(--amber)/.6)}
+.c2-frames{position:absolute;left:44px;top:28px;display:flex;gap:16px}
+.c2-fr{position:relative;width:140px;height:186px;cursor:pointer;background:#0a0908}
+.c2-fr img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;filter:grayscale(1) contrast(1.18) brightness(.92)}
+.c2-star{position:absolute;right:6px;top:4px;font:400 26px/1 var(--f-hand);color:#f2d04b;transform:rotate(12deg);pointer-events:none}
+.c2-ring{position:absolute;left:-22px;top:-20px;width:184px;height:226px;overflow:visible;pointer-events:none;z-index:3}
+.c2-ring path{fill:none;stroke:rgb(var(--grease));stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:760;stroke-dashoffset:760;animation:c2-draw .42s ease-out forwards;opacity:.92}
+@keyframes c2-draw{to{stroke-dashoffset:0}}
+.c2-fr.on img{filter:grayscale(.15) contrast(1.06)}
+.c2-panel{position:absolute;left:1100px;top:40px;width:460px;height:830px}
+.c2-loupe{position:absolute;left:40px;top:10px;width:380px;height:380px;border-radius:50%;background:#0c0b0a;box-shadow:0 0 0 14px #16140f,0 0 0 17px rgb(var(--grease)),0 0 0 26px #0e0d0b,0 40px 80px rgba(0,0,0,.8)}
+.c2-loupe .swap{border-radius:50%;overflow:hidden}
+.c2-loupe .swap img{object-position:50% 22%}
+.c2-glass{position:absolute;inset:0;border-radius:50%;background:radial-gradient(160px 110px at 32% 24%,rgba(255,255,255,.22),transparent 70%),radial-gradient(circle at 50% 50%,transparent 62%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.c2-card{position:absolute;left:10px;top:450px;width:430px;padding:20px 24px 22px;background:#e8e1d2;color:#1b1814;transform:rotate(-1.2deg);box-shadow:0 18px 40px rgba(0,0,0,.55);font-family:var(--f-type)}
+.c2-card .k{font-size:13px;letter-spacing:.14em;color:#6b6152}
+.c2-card h4{margin:8px 0 10px;font:400 30px/1.05 var(--f-type);letter-spacing:.01em}
+.c2-card .s{font-size:15px;line-height:1.5}
+.c2-card .a{margin-top:6px;font-size:14px;color:#8a2418}
+.c2-tape{position:absolute;left:46px;top:666px;width:400px;padding:16px 22px 18px;background:rgba(232,219,178,.9);color:#1a1712;transform:rotate(2deg);box-shadow:0 10px 24px rgba(0,0,0,.4);font:400 21px/1.3 var(--f-hand)}
+.c2-tape::before,.c2-tape::after{content:"";position:absolute;top:0;bottom:0;width:10px;background:inherit;-webkit-clip-path:polygon(0 0,100% 6%,40% 18%,100% 30%,30% 44%,100% 58%,40% 72%,100% 86%,0 100%);clip-path:polygon(0 0,100% 6%,40% 18%,100% 30%,30% 44%,100% 58%,40% 72%,100% 86%,0 100%)}
+.c2-tape::before{left:-9px;transform:scaleX(-1)}
+.c2-tape::after{right:-9px}
+
+/* ---------- 3 · Jenerik ---------- */
+.c3{background:#080908}
+.c3-head{position:absolute;left:64px;right:64px;top:30px;display:flex;justify-content:space-between;align-items:flex-end}
+.c3-head h3{margin:0;font:800 46px/1 var(--f-cred);font-stretch:68%;letter-spacing:.02em;text-transform:uppercase}
+.c3-head p{margin:6px 0 0;font:500 12.5px/1 var(--f-data);letter-spacing:.12em;color:var(--faint)}
+.c3-head .r{font:500 12px/1 var(--f-data);letter-spacing:.12em;color:var(--faint);text-align:right}
+.c3-axis{position:absolute;top:116px;height:14px;left:0;right:0;pointer-events:none}
+.c3-axis span{position:absolute;transform:translateX(-50%);font:600 11px/1 var(--f-data);color:var(--faint)}
+.c3-grid{position:absolute;top:134px;bottom:30px;left:0;right:0;pointer-events:none}
+.c3-grid i{position:absolute;top:0;bottom:0;width:1px;background:rgba(243,238,227,.06)}
+.c3-era{position:absolute;top:134px;bottom:304px;background:rgb(var(--emer)/.07);border-left:1px dashed rgb(var(--emer)/.6);border-right:1px dashed rgb(var(--emer)/.6);transition:left .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.c3-era b{position:absolute;bottom:-8px;font:600 11px/1 var(--f-data);color:rgb(var(--emer));background:#080908;padding:2px 4px}
+.c3-era b.l{left:0;transform:translateX(-50%)}
+.c3-era b.rr{right:0;transform:translateX(50%)}
+.c3-list{position:absolute;left:0;right:0;top:142px;height:430px;overflow:hidden}
+.c3-rows{position:absolute;left:0;right:0;top:0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.c3-row{position:relative;height:43px;cursor:pointer}
+.c3-rk{position:absolute;left:64px;top:15px;font:500 12px/1 var(--f-data);color:var(--faint)}
+.c3-nm{position:absolute;left:116px;top:8px;width:500px;font:700 26px/1 var(--f-cred);font-stretch:70%;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(243,238,227,.32);transform-origin:0 50%;transition:color .25s,transform .3s}
+.c3-row.ct .c3-nm{color:rgba(243,238,227,.66)}
+.c3-tl{position:absolute;top:21px;height:2px;background:rgba(243,238,227,.14)}
+.c3-row.ct .c3-tl{background:rgba(243,238,227,.26)}
+.c3-dot{position:absolute;top:17px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgba(243,238,227,.42)}
+.c3-row.ct .c3-dot{background:rgba(243,238,227,.66)}
+.c3-row.on .c3-nm{color:#fff;transform:scale(1.18)}
+.c3-row.on .c3-rk{color:rgb(var(--emer))}
+.c3-row.on .c3-tl{background:rgb(var(--emer)/.65);height:2px}
+.c3-row.on .c3-dot{background:rgb(var(--emer));width:9px;height:9px;top:15.5px;margin-left:-4.5px}
+.c3-row.on::before{content:"";position:absolute;left:40px;right:40px;top:0;bottom:0;border-radius:8px;background:rgba(243,238,227,.045)}
+.c3-fade{position:absolute;left:0;right:0;height:56px;pointer-events:none;opacity:0;transition:opacity .3s}
+.c3-fade.show{opacity:1}
+.c3-fade.t{top:142px;background:linear-gradient(#080908,transparent)}
+.c3-fade.b{top:516px;background:linear-gradient(transparent,#080908)}
+.c3-det{position:absolute;left:0;right:0;top:596px;bottom:0;border-top:1px solid var(--line)}
+.c3-por{position:absolute;left:64px;top:26px;width:150px;height:200px;border-radius:6px;overflow:hidden;background:#141513}
+.c3-txt{position:absolute;left:236px;top:26px;width:390px;display:flex;flex-direction:column;gap:9px}
+.c3-txt .k{font:600 11.5px/1.3 var(--f-data);letter-spacing:.12em;color:rgb(var(--emer))}
+.c3-txt h4{margin:0;font:800 42px/.95 var(--f-cred);font-stretch:68%;text-transform:uppercase;letter-spacing:.01em}
+.c3-txt .s{font:500 13px/1.4 var(--f-data);color:var(--muted)}
+.c3-txt p{margin:0;font-size:14.5px;line-height:1.5;color:rgba(243,238,227,.66);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.c3-base{position:absolute;top:46px;height:1px;background:rgb(var(--emer)/.45)}
+.c3-lens{position:absolute;left:0;top:0;width:1600px;height:50px;overflow:visible;pointer-events:none}
+.c3-lens polygon{fill:rgb(var(--emer)/.07);stroke:rgb(var(--emer)/.45);stroke-width:1;stroke-dasharray:3 4}
+.c3-links{position:absolute;left:0;top:0;width:1600px;height:90px;overflow:visible;pointer-events:none}
+.c3-links path{fill:none;stroke:rgb(var(--emer)/.4);stroke-width:1}
+.c3-tick{position:absolute;top:42px;width:1px;height:9px;background:rgb(var(--emer)/.5)}
+.c3-pf{position:absolute;width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;transform:translateX(-50%)}
+.c3-pf img{width:64px;height:96px;object-fit:cover;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.c3-pf small{font:600 10.5px/1 var(--f-data);color:var(--muted)}
+.c3-stem{position:absolute;width:1px;background:rgb(var(--emer)/.35)}
+.c3-pdot{position:absolute;top:43px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:rgb(var(--emer))}
+
+@media (prefers-reduced-motion:reduce){
+  .swap img,.c1-bg img,.c1-track,.c1-tile .ph,.c2-roll,.c3-rows,.c3-era,.c3-nm{transition:none}
+  .c2-ring path{animation:none;stroke-dashoffset:0}
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Yönetmenler · 3 taslak</h1>
+      <p>Ana sayfada "Tümünü Gör" ile açılan 300 yönetmenlik sayfa. Bütün veri uygulamada zaten hazır olan TMDB filmografilerinden; taslakta ilk 60 yönetmen var.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Taslaklar">
+      <button class="tab" role="tab" id="tab-0" data-c="0"><kbd>1</kbd>Usta Sahnesi</button>
+      <button class="tab" role="tab" id="tab-1" data-c="1"><kbd>2</kbd>Kontakt Baskı</button>
+      <button class="tab" role="tab" id="tab-2" data-c="2"><kbd>3</kbd>Jenerik</button>
+    </div>
+  </div>
+  <div id="stage"><div id="screen"></div></div>
+  <div class="keys" id="keys"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const ALL = window.YON;
+  const L = ALL.slice(0, 60);
+  const N = L.length;
+  const screen = document.getElementById("screen"), stage = document.getElementById("stage");
+  const pad3 = (n) => String(n).padStart(3, "0");
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const span = (d) => d.films.length ? [d.films[0].y, d.films[d.films.length - 1].y] : [0, 0];
+  const splitName = (name) => { const p = name.split(" "); return p.length < 2 ? ["", name] : [p.slice(0, -1).join(" "), p[p.length - 1]]; };
+  const keyFilms = (d) => d.key.map((i) => d.films[i]).filter((f) => f && f.p);
+  const isMp = (d, f) => d.mp.toLowerCase().split(",").map((s) => s.trim()).some((m) => m && (m === f.t.toLowerCase() || m === (f.o || "").toLowerCase()));
+  const stats = (d) => { const [a, b] = span(d); return { n: d.films.length, a, b }; };
+  let st = { c: 0, i: 0 };
+  try { const v = Number(localStorage.getItem("sali_yon_c")); if (v >= 0 && v <= 2) st.c = v; } catch {}
+
+  const swapImg = (box, src) => {
+    if (!box) return;
+    const imgs = box.querySelectorAll("img");
+    const cur = [...imgs].find((i) => i.classList.contains("on"));
+    if (cur && cur.dataset.src === src) return;
+    const next = [...imgs].find((i) => i !== cur) || imgs[0];
+    if (!src) { if (cur) cur.classList.remove("on"); return; }
+    next.dataset.src = src;
+    const show = () => { if (next.dataset.src !== src) return; next.classList.add("on"); if (cur && cur !== next) cur.classList.remove("on"); };
+    next.onload = () => (next.decode ? next.decode().catch(() => {}) : Promise.resolve()).then(show);
+    next.src = src;
+    if (next.complete && next.naturalWidth) show();
+  };
+  let toastTimer = 0;
+  const toast = (msg) => {
+    let t = screen.querySelector(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; screen.appendChild(t); }
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1500);
+  };
+  const open = () => toast(`${L[st.i].name} filmografisi açılıyor`);
+
+  /* ================= 1 · USTA SAHNESİ ================= */
+  const C1 = {
+    keys: "<span><b>← →</b> yönetmen</span><span><b>↑ ↓</b> 10'ar atla</span><span><b>Enter</b> filmografiyi aç</span><span><b>1 2 3</b> taslak değiştir</span>",
+    build() {
+      screen.innerHTML = `<div class="scr c1">
+        <div class="swap c1-bg"><img alt=""><img alt=""></div>
+        <div class="c1-shade"></div>
+        <div class="c1-head"><div class="c1-kick">YÖNETMENLER <span>· 300 usta · başarı sırası</span></div><div class="c1-sort"><span class="on">SIRA</span><span>A–Z</span><span>DÖNEM</span></div></div>
+        <div class="c1-portrait"><div class="swap"><img alt=""><img alt=""></div><div class="c1-cap"><span id="c1cap"></span><span>YÖNETMEN</span></div></div>
+        <div class="c1-info" id="c1info"></div>
+        <div class="c1-rail"><div class="c1-track" id="c1track">${L.map((d, i) => `<div class="c1-tile" data-i="${i}"><div class="ph">${d.img ? `<img src="${d.img}" alt="" loading="lazy" decoding="async">` : ""}</div><small>#${pad3(d.rank)}</small></div>`).join("")}</div></div>
+        <div class="c1-hint">← → YÖNETMEN · ↑ ↓ 10'AR · ENTER FİLMOGRAFİ</div>
+      </div>`;
+      this.focus();
+    },
+    focus() {
+      const d = L[st.i], s = stats(d), [first, last] = splitName(d.name);
+      swapImg(screen.querySelector(".c1-bg"), d.bd);
+      swapImg(screen.querySelector(".c1-portrait .swap"), d.img);
+      document.getElementById("c1cap").textContent = `#${pad3(d.rank)}`;
+      const size = Math.min(128, Math.floor(820 / (last.length * 0.5)));
+      const works = keyFilms(d).slice(0, 7);
+      document.getElementById("c1info").innerHTML = `
+        <div class="c1-line"><span class="c1-rank">#${pad3(d.rank)}</span>${esc(d.rank <= 20 ? d.awards : "BAŞARI SIRALAMASI")}</div>
+        <div class="c1-name"><span class="c1-first">${esc(first)}</span><span class="c1-last" style="font-size:${size}px">${esc(last)}</span></div>
+        <p class="c1-desc">${esc(d.desc)}</p>
+        <div class="c1-stats"><span><b>${s.n}</b> film</span><span><b>${s.a}–${s.b}</b></span>${d.avg ? `<span><span class="g">★</span> <b>${d.avg.toFixed(1)}</b> ortalama</span>` : ""}<span>${esc(d.genres.slice(0, 2).join(" · "))}</span></div>
+        <div class="c1-works">${works.map((f) => `<figure class="${isMp(d, f) ? "mp" : ""}"><img src="${f.p}" alt="${esc(f.t)}"><figcaption>${f.y}</figcaption></figure>`).join("")}</div>`;
+      const shift = Math.max(0, st.i * 126 - (1600 / 2 - 64 - 56));
+      document.getElementById("c1track").style.transform = `translateX(${-shift}px)`;
+      screen.querySelectorAll(".c1-tile").forEach((t) => t.classList.toggle("on", +t.dataset.i === st.i));
+    },
+    click(el) { const t = el.closest(".c1-tile"); if (t) return pick(+t.dataset.i); },
+    move(k) { return { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 10, ArrowUp: -10 }[k]; }
+  };
+
+  /* ================= 2 · KONTAKT BASKI ================= */
+  const RING = "M92 10 C140 8 176 46 176 108 C178 170 146 214 90 216 C36 218 8 176 8 112 C6 52 40 14 96 12 C116 12 132 18 144 28";
+  const PER = 6, ROWS = Math.ceil(N / PER);
+  const C2 = {
+    keys: "<span><b>← →</b> kare</span><span><b>↑ ↓</b> şerit</span><span><b>Enter</b> filmografiyi aç</span><span><b>1 2 3</b> taslak değiştir</span><span>Sarı yıldız: ana sayfadaki ilk 20 efsane</span>",
+    build() {
+      let strips = "";
+      for (let r = 0; r < ROWS; r++) {
+        const items = L.slice(r * PER, r * PER + PER);
+        const tilt = [-0.35, 0.25, -0.15, 0.4, -0.3, 0.2, -0.25, 0.3, -0.2, 0.15][r % 10];
+        strips += `<div class="c2-strip" style="--tilt:${tilt}deg"><div class="c2-sprk t"></div><div class="c2-sprk b"></div>
+          <div class="c2-roll-lab">SALI 400 TX · ŞERİT ${String(r + 1).padStart(2, "0")}</div>
+          <div class="c2-frames">${items.map((d, k) => `<div class="c2-fr" data-i="${r * PER + k}">${d.img ? `<img src="${d.img}" alt="" loading="lazy" decoding="async">` : ""}${d.rank <= 20 ? '<span class="c2-star">★</span>' : ""}</div>`).join("")}</div>
+          <div class="c2-edge">${items.map((d) => `<span>▸ ${d.rank} &nbsp; ${d.rank}A</span>`).join("")}</div></div>`;
+      }
+      screen.innerHTML = `<div class="scr c2">
+        <div class="c2-head"><h3>KONTAKT BASKI</h3><span id="c2roll"></span></div>
+        <div class="c2-sheet"><div class="c2-roll" id="c2roll2">${strips}</div></div>
+        <div class="c2-panel">
+          <div class="c2-loupe"><div class="swap"><img alt=""><img alt=""></div><div class="c2-glass"></div></div>
+          <div class="c2-card" id="c2card"></div>
+          <div class="c2-tape" id="c2tape"></div>
+        </div>
+      </div>`;
+      this.focus();
+    },
+    focus() {
+      const d = L[st.i], s = stats(d), row = Math.floor(st.i / PER);
+      document.getElementById("c2roll").textContent = `ŞERİT ${String(row + 1).padStart(2, "0")} / ${ROWS} · KARE ${pad3(d.rank)}`;
+      const top = Math.max(0, Math.min(row - 1, ROWS - 3)) * 264;
+      document.getElementById("c2roll2").style.transform = `translateY(${-top}px)`;
+      screen.querySelectorAll(".c2-fr").forEach((f) => {
+        const on = +f.dataset.i === st.i;
+        f.classList.toggle("on", on);
+        const ring = f.querySelector(".c2-ring");
+        if (on && !ring) f.insertAdjacentHTML("beforeend", `<svg class="c2-ring" viewBox="0 0 184 226"><path d="${RING}"/></svg>`);
+        if (!on && ring) ring.remove();
+      });
+      swapImg(screen.querySelector(".c2-loupe .swap"), d.img);
+      document.getElementById("c2card").innerHTML = `<div class="k">KARE ${pad3(d.rank)} · ${d.rank <= 20 ? "EFSANE" : "BAŞARI SIRASI"}</div><h4>${esc(d.name)}</h4><div class="s">${s.n} film · ${s.a}–${s.b}${d.avg ? ` · ★ ${d.avg.toFixed(1)}` : ""}<br>${esc(d.genres.join(", "))}</div>${d.rank <= 20 ? `<div class="a">${esc(d.awards)}</div>` : ""}`;
+      document.getElementById("c2tape").textContent = d.mp.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 3).join(" / ");
+    },
+    click(el) { const f = el.closest(".c2-fr"); if (f) return pick(+f.dataset.i); },
+    move(k) { return { ArrowRight: 1, ArrowLeft: -1, ArrowDown: PER, ArrowUp: -PER }[k]; }
+  };
+
+  /* ================= 3 · JENERİK ================= */
+  const X0 = 660, X1 = 1540;
+  const allYears = L.flatMap((d) => d.films.map((f) => f.y));
+  const Y0 = Math.floor(Math.min(...allYears) / 10) * 10, Y1 = 2030;
+  const xOf = (y) => X0 + ((y - Y0) / (Y1 - Y0)) * (X1 - X0);
+  const ROW_H = 43;
+  const C3 = {
+    keys: "<span><b>↑ ↓</b> yönetmen</span><span><b>← →</b> 10'ar atla</span><span><b>Enter</b> filmografiyi aç</span><span><b>1 2 3</b> taslak değiştir</span><span>Yeşil bant: seçili yönetmenin çalıştığı yıllar; o yıllarda film çeken çağdaşları parlar.</span>",
+    build() {
+      const decades = []; for (let y = Y0; y <= 2020; y += 10) decades.push(y);
+      screen.innerHTML = `<div class="scr c3">
+        <div class="c3-head"><div><h3>Yönetmenler</h3><p>300 USTA · BAŞARI SIRASI · ${Y0}–2026</p></div><div class="r">HER SATIR BİR KARİYER<br>HER NOKTA BİR FİLM</div></div>
+        <div class="c3-grid">${decades.map((y) => `<i style="left:${xOf(y)}px"></i>`).join("")}</div>
+        <div class="c3-axis">${decades.map((y) => `<span style="left:${xOf(y)}px">${y}</span>`).join("")}</div>
+        <div class="c3-era" id="c3era"><b class="l"></b><b class="rr"></b></div>
+        <div class="c3-list"><div class="c3-rows" id="c3rows">${L.map((d, i) => {
+          const [a, b] = span(d);
+          return `<div class="c3-row" data-i="${i}"><span class="c3-rk">${pad3(d.rank)}</span><span class="c3-nm">${esc(d.name)}</span>
+            <i class="c3-tl" style="left:${xOf(a)}px;width:${Math.max(2, xOf(b) - xOf(a))}px"></i>
+            ${d.films.map((f) => `<i class="c3-dot" style="left:${xOf(f.y).toFixed(1)}px;opacity:${(0.35 + Math.max(0, f.r - 5) / 5 * 0.65).toFixed(2)}"></i>`).join("")}</div>`;
+        }).join("")}</div></div>
+        <div class="c3-fade t"></div><div class="c3-fade b"></div>
+        <div class="c3-det" id="c3det"></div>
+      </div>`;
+      this.focus();
+    },
+    focus() {
+      const d = L[st.i], s = stats(d), [a, b] = span(d);
+      const top = Math.max(0, Math.min(st.i * ROW_H - 4 * ROW_H, N * ROW_H - 430));
+      document.getElementById("c3rows").style.transform = `translateY(${-top}px)`;
+      screen.querySelector(".c3-fade.t").classList.toggle("show", top > 0);
+      screen.querySelector(".c3-fade.b").classList.toggle("show", top < N * ROW_H - 430);
+      screen.querySelectorAll(".c3-row").forEach((r) => {
+        const o = L[+r.dataset.i], [oa, ob] = span(o);
+        r.classList.toggle("on", +r.dataset.i === st.i);
+        r.classList.toggle("ct", ob >= a && oa <= b);
+      });
+      const era = document.getElementById("c3era");
+      era.style.left = `${xOf(a)}px`; era.style.width = `${Math.max(2, xOf(b) - xOf(a))}px`;
+      era.querySelector(".l").textContent = a; era.querySelector(".rr").textContent = b;
+      // afişler: yıla göre eksende, çakışmasın diye iki sıra
+      // mercek: kariyer yılları alttaki eksende tüm genişliğe açılır
+      const za = a - 1, zb = Math.max(b + 1, za + 4);
+      const zx = (y) => X0 + 36 + ((y - za) / (zb - za)) * (X1 - X0 - 72);
+      const step = zb - za > 40 ? 10 : zb - za > 16 ? 5 : 1;
+      const ticks = []; for (let y = Math.ceil(za / step) * step; y <= zb; y += step) ticks.push(y);
+      // afişler tek sırada: yılının hizasına konur, sığmazsa komşusunu iter; çizgi yılına bağlar
+      const GAP = 72, LO = X0 + 32, HI = X1 - 32;
+      const posters = keyFilms(d).map((f) => ({ f, x: zx(f.y), px: zx(f.y) })).sort((p, q) => p.x - q.x);
+      posters.forEach((p, i) => { p.px = Math.max(p.px, LO, i ? posters[i - 1].px + GAP : LO); });
+      for (let i = posters.length - 1; i >= 0; i--) { const lim = i === posters.length - 1 ? HI : posters[i + 1].px - GAP; if (posters[i].px > lim) posters[i].px = lim; }
+      const contemporaries = L.filter((o, i) => i !== st.i && span(o)[1] >= a && span(o)[0] <= b).length;
+      document.getElementById("c3det").innerHTML = `
+        <div class="c3-por">${d.img ? `<div class="swap"><img class="on" src="${d.img}" alt=""></div>` : ""}</div>
+        <div class="c3-txt"><span class="k">#${pad3(d.rank)} · ${esc(d.rank <= 20 ? d.awards : "BAŞARI SIRALAMASI")}</span><h4>${esc(d.name)}</h4>
+          <span class="s">${s.n} film · ${a}–${b}${d.avg ? ` · ★ ${d.avg.toFixed(1)}` : ""} · ${contemporaries} çağdaş</span><p>${esc(d.desc)}</p></div>
+        <svg class="c3-lens" viewBox="0 0 1600 50"><polygon points="${xOf(a)},0 ${Math.max(xOf(b), xOf(a) + 2)},0 ${zx(b)},46 ${zx(a)},46"/></svg>
+        <i class="c3-base" style="left:${zx(za)}px;width:${zx(zb) - zx(za)}px"></i>
+        ${ticks.map((y) => `<i class="c3-tick" style="left:${zx(y)}px"></i>`).join("")}
+        ${d.films.map((f) => `<i class="c3-pdot" style="left:${zx(f.y)}px;opacity:.35;width:5px;height:5px;top:44px;margin-left:-2.5px"></i>`).join("")}
+        <svg class="c3-links" viewBox="0 0 1600 90">${posters.map(({ x, px }) => `<path d="M${x},46 C${x},62 ${px},58 ${px},74"/>`).join("")}</svg>
+        ${posters.map(({ f, x, px }) => `<i class="c3-pdot" style="left:${x}px"></i><div class="c3-pf" style="left:${px}px;top:74px"><img src="${f.p}" alt="${esc(f.t)}"><small>${f.y}</small></div>`).join("")}`;
+    },
+    click(el) { const r = el.closest(".c3-row"); if (r) return pick(+r.dataset.i); },
+    move(k) { return { ArrowDown: 1, ArrowUp: -1, ArrowRight: 10, ArrowLeft: -10 }[k]; }
+  };
+
+  const concepts = [C1, C2, C3];
+  const NOTES = [
+    { h: "1 · Usta Sahnesi",
+      what: "Ekranı odaktaki yönetmen kaplar: en bilinen filminin karesi arkada, sağda portresi, solda dev soyadı, ödülleri, kaç film çektiği, hangi yıllar arası çalıştığı ve ortalama puanı. Altında başyapıtlarının afişleri yıl sırasıyla (anasayfadaki başyapıtlar altın çerçeveli). En altta 300 yönetmenin portre şeridi, odak ortada kalır.",
+      why: "Bölüm Seç'te yaptığımız Ön Gösterim dilinin yönetmenlere uyarlanmış hâli: kumanda ile soldan sağa gezerken her yönetmen kendi filminin atmosferiyle gelir. Izgarada küçük kalan portreler burada bir 'tanıtım' olur.",
+      cost: "Yeni TMDB isteği yok: arka plan, afişler, yıllar ve puanlar uygulamadaki hazır filmografilerden. Arka plan yalnız decode bitince opaklıkla değişir; şerit transform ile kayar. Siyah-beyaz portreler uygulamada CSS filtresi yerine bir kez hazırlanır." },
+    { h: "2 · Kontakt Baskı",
+      what: "Karanlık oda masası: 300 yönetmen 35 mm film şeritlerinde siyah-beyaz kareler olarak dizilir, kenarlarda turuncu kenar baskısı (sıra numarası). Odaktaki kare kırmızı yağlı kalemle daire içine alınır; sağdaki büyüteç onu renkli gösterir. Altında daktilo etiketi (film sayısı, yıllar, puan, türler) ve maskeleme bandına elle yazılmış başyapıtlar. İlk 20 efsanenin karesinde sarı yıldız var.",
+      why: "Yönetmenlerin dünyasından bir nesne: çekim sonrası kareler kontakt baskıda seçilir, iyi kare kalemle işaretlenir. Izgara aynı kalır ama sinemaya ait bir dokuya bürünür, yine bir bakışta çok yönetmen görünür.",
+      cost: "Veri aynı, yeni istek yok. Şeritler transform ile kayar, daire çizimi tek SVG çizgisi. Görünür alanda 18 kare var; 300 kare için yalnız görünen şeritler çizilir. Siyah-beyaz kareler uygulamada önceden hazırlanır." },
+    { h: "3 · Jenerik",
+      what: "Film sonu jeneriği gibi alt alta isimler; her ismin yanında 1920'lerden bugüne uzanan zaman çizgisi ve her film için bir nokta (parlaklığı puanı). Odaktaki yönetmenin çalıştığı yıllar yeşil bir bantla tüm listeye yayılır: o yıllarda film çekmiş çağdaşları parlar. Bant aşağıda bir merceğe dönüşür: o yönetmenin yılları alttaki eksende genişler, başyapıtların afişleri kendi yıllarının hizasına dizilir.",
+      why: "Diğer ikisi kişiyi gösterir, bu sinema tarihini gösterir: Hitchcock ile Nolan'ın arasındaki yarım asır, kimin kimle aynı dönemde çalıştığı bir bakışta görünür. Yönetmenin içindeki zaman atlası ile de aynı dili konuşur.",
+      cost: "Yeni istek yok; noktalar hazır filmografilerin yılları. Satırlar düz metin ve küçük noktalar, görsel yalnız odaktaki yönetmende. 300 satırda yalnız ekrandakiler çizilir; liste ve bant transform ile kayar." }
+  ];
+  const renderNote = () => {
+    const n = NOTES[st.c];
+    document.getElementById("note").innerHTML = `<h2>${n.h}</h2><div><h3>NE GÖRÜYORSUN</h3><p>${n.what}</p></div><div><h3>NEDEN</h3><p>${n.why}</p></div><div><h3>UYGULAMADA</h3><p>${n.cost}</p></div>`;
+    document.getElementById("keys").innerHTML = concepts[st.c].keys + "<span>Fareyle de seçebilirsin; seçiliye tekrar tıklayınca açılır.</span>";
+  };
+  const pick = (i) => { if (i === st.i) return open(); st.i = i; concepts[st.c].focus(); };
+  const setConcept = (c) => {
+    st.c = c;
+    try { localStorage.setItem("sali_yon_c", String(c)); } catch {}
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(+t.dataset.c === c)));
+    concepts[c].build(); renderNote();
+  };
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setConcept(+t.dataset.c)));
+  screen.addEventListener("click", (ev) => concepts[st.c].click(ev.target));
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target.closest && ev.target.closest("input,textarea")) return;
+    const k = ev.key;
+    if (k === "1" || k === "2" || k === "3") return setConcept(+k - 1);
+    if (k === "Enter") { ev.preventDefault(); return open(); }
+    const step = concepts[st.c].move(k);
+    if (!step) return;
+    ev.preventDefault();
+    const next = Math.max(0, Math.min(N - 1, st.i + step));
+    if (next !== st.i) { st.i = next; concepts[st.c].focus(); }
+  });
+  const fit = () => { const w = stage.clientWidth; stage.style.height = (w * 900 / 1600) + "px"; screen.style.transform = `scale(${w / 1600})`; };
+  new ResizeObserver(fit).observe(stage); fit();
+  setConcept(st.c);
+})();
+</script>

@@ -1,0 +1,29 @@
+{
+  "name": "comedy_tr",
+  "genre": "comedy",
+  "tone": "sharp, natural, punchy Turkish comedy dialogue",
+  "slang_level": "medium-high when character requires it",
+  "profanity_intensity": "preserve intent without overdoing it",
+  "tags": ["comedy", "punchline", "sketch"],
+  "rules": [
+    "Preserve the joke effect, not literal wording.",
+    "Keep punchlines short and sharp.",
+    "Do not over-explain jokes.",
+    "Adapt cultural phrasing naturally for Turkish viewers.",
+    "Keep rhythm; setup and punchline should not be merged awkwardly.",
+    "Avoid stiff formal Turkish unless the joke depends on formality.",
+    "If a line is a fragment, keep it as a natural Turkish fragment."
+  ],
+  "avoid": [
+    "literal wordplay translation",
+    "flattening sarcasm",
+    "turning jokes into explanations",
+    "unnecessary polite/formal language"
+  ],
+  "preferred_turkish_equivalents": {
+    "Some of us need to leave a few minutes early today.": "Bazılarımızın bugün birkaç dakika erken çıkması gerekiyor.",
+    "And we, you know": "Biz de, hani...",
+    "race": "ırk",
+    "A-Aron": "A-Aron"
+  }
+}

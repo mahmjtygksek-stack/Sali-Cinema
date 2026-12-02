@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "exact_source": [
+    {
+      "source": "Roger that.",
+      "preferred_tr": "Anlaşıldı.",
+      "note": "Common command."
+    },
+    {
+      "source": "Copy that.",
+      "preferred_tr": "Anlaşıldı.",
+      "note": "Common command."
+    },
+    {
+      "source": "Ten-hut!",
+      "preferred_tr": "Dikkat!",
+      "note": "Military/police command."
+    },
+    {
+      "source": "Stand by.",
+      "preferred_tr": "Beklemede kal.",
+      "note": "Common command."
+    },
+    {
+      "source": "Nah. Nah.",
+      "preferred_tr": "Yok, yok.",
+      "note": "Short spoken answer."
+    },
+    {
+      "source": "Stay sharp.",
+      "preferred_tr": "Ayık ol.",
+      "note": "Natural subtitle phrase."
+    },
+    {
+      "source": "Play dumb.",
+      "preferred_tr": "Aptala yat.",
+      "note": "Idiom."
+    }
+  ],
+  "bad_patterns": [
+    {
+      "bad_pattern": "Roger that.",
+      "preferred_tr": "Anlaşıldı.",
+      "reason": "untranslated English command"
+    },
+    {
+      "bad_pattern": "Copy that.",
+      "preferred_tr": "Anlaşıldı.",
+      "reason": "untranslated English command"
+    },
+    {
+      "bad_pattern": "Ten-hut!",
+      "preferred_tr": "Dikkat!",
+      "reason": "untranslated English command"
+    },
+    {
+      "bad_pattern": "Stand by.",
+      "preferred_tr": "Beklemede kal.",
+      "reason": "untranslated English command"
+    },
+    {
+      "bad_pattern": "Nah. Nah.",
+      "preferred_tr": "Yok, yok.",
+      "reason": "untranslated short answer"
+    }
+  ],
+  "phrases": [
+    {
+      "source": "Roger that",
+      "preferred_tr": "Anlaşıldı.",
+      "note": "Command phrase."
+    },
+    {
+      "source": "Ten-hut",
+      "preferred_tr": "Dikkat!",
+      "note": "Command phrase."
+    },
+    {
+      "source": "Stay sharp",
+      "preferred_tr": "Ayık ol.",
+      "note": "Crime/police phrase."
+    },
+    {
+      "source": "Play dumb",
+      "preferred_tr": "Aptala yat.",
+      "note": "Idiom phrase."
+    }
+  ]
+}

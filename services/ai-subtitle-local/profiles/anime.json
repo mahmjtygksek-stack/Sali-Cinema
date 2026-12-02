@@ -1,0 +1,17 @@
+{
+  "name": "anime",
+  "description": "Anime dialogue with emotional emphasis and natural Turkish",
+  "style_rules": [
+    "Preserve emotional emphasis.",
+    "Avoid overly formal translation.",
+    "Use natural Turkish based on context.",
+    "Keep character energy.",
+    "Do not make lines stiff or robotic."
+  ],
+  "tone": "natural anime subtitle",
+  "avoid": [
+    "overly formal Turkish",
+    "robotic literal translation",
+    "unnecessary localization jokes"
+  ]
+}

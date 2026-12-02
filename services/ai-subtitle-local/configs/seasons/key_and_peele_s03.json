@@ -1,0 +1,11 @@
+{
+  "preset_id": "key_and_peele_s03",
+  "title_config": "configs/titles/key_and_peele.json",
+  "season": 3,
+  "input_dir": "input_subtitles/key_and_peele_s03",
+  "expected_episodes": 3,
+  "cache": true,
+  "export_library": true,
+  "only_missing": false,
+  "force": false
+}

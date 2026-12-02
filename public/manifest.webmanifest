@@ -1,0 +1,20 @@
+{
+  "name": "Sali Cinema",
+  "short_name": "Sali Cinema",
+  "description": "Premium ev sineması arayüzü",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "/sali-cinema-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

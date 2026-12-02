@@ -1,0 +1,12 @@
+{
+  "diagnosis": "teşhis",
+  "surgery": "ameliyat / operasyon",
+  "ER": "acil",
+  "patient": "hasta",
+  "doctor": "doktor",
+  "nurse": "hemşire",
+  "scan": "tarama",
+  "symptom": "belirti",
+  "condition": "durum / hastalık",
+  "code blue": "mavi kod"
+}

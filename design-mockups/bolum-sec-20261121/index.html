@@ -1,0 +1,582 @@
+<title>Bölüm Seç Taslakları</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Mono:wght@500;600&family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+/* Düzen: üstte taslak seçici, ortada uygulama ekranı (1600×900 tasarım kutusu, genişliğe ölçeklenir), altta taslağın notu. Tek koyu dünya: uygulamanın kendisi gibi. */
+:root{
+  color-scheme:dark;
+  --ink:#f4efe4;
+  --muted:rgba(244,239,228,.62);
+  --faint:rgba(244,239,228,.38);
+  --ground:#0b0a08;
+  --panel:#13110d;
+  --line:rgba(244,239,228,.12);
+  --acc:143 209 106;          /* dizinin rengi: uygulamada --li-accentRGB */
+  --hot:240 192 96;
+  --f-ui:"Outfit",system-ui,"Segoe UI",sans-serif;
+  --f-num:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+html,body{background:var(--ground);color:var(--ink)}
+body{font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 40px}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:700 14px/1 var(--f-ui);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;display:flex;gap:9px;align-items:center}
+.tab kbd{font:600 11px/1 var(--f-data);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+.tab[aria-selected="true"]{color:#0b0a08;background:rgb(var(--acc));border-color:transparent}
+.tab[aria-selected="true"] kbd{color:#0b0a08;border-color:rgba(0,0,0,.3)}
+.tab:focus-visible{outline:2px solid rgb(var(--acc));outline-offset:3px}
+#stage{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#screen{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#050504}
+.note{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;color:var(--muted);font-size:14.5px;line-height:1.6}
+.note h2{grid-column:1/-1;margin:4px 0 0;color:var(--ink);font-size:19px;font-weight:800}
+.note h3{margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:rgb(var(--acc));font-weight:800}
+.note p{margin:0;max-width:62ch}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 12.5px/1.4 var(--f-data);color:var(--faint)}
+.keys b{color:var(--ink);font-weight:600}
+
+/* ---------- ortak ekran parçaları ---------- */
+.scr{position:absolute;inset:0;font-family:var(--f-ui);color:var(--ink)}
+.toast{position:absolute;left:50%;top:40px;z-index:50;transform:translate(-50%,-14px);opacity:0;transition:opacity .2s,transform .25s;padding:12px 20px;border-radius:999px;background:rgba(10,9,7,.92);border:1px solid rgb(var(--acc)/.5);font-weight:700;font-size:15px;letter-spacing:.02em;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.btns{display:flex;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:12px;font:700 16px/1 var(--f-ui);border:1px solid rgba(244,239,228,.22);background:rgba(244,239,228,.06);color:var(--ink)}
+.btn.pri{background:rgb(var(--acc));color:#0b0a08;border-color:transparent}
+.btn svg{width:16px;height:16px}
+.prog{height:4px;border-radius:4px;background:rgba(244,239,228,.16);overflow:hidden}
+.prog i{display:block;height:100%;background:rgb(var(--acc))}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:6px;font:800 11px/1 var(--f-ui);letter-spacing:.16em}
+.chip.next{background:rgb(var(--acc)/.16);color:rgb(var(--acc));border:1px solid rgb(var(--acc)/.5)}
+.chip.done{background:rgba(52,199,130,.14);color:#5fe0a2;border:1px solid rgba(95,224,162,.45)}
+.chip.new{background:rgba(244,239,228,.07);color:var(--muted);border:1px solid var(--line)}
+.star{color:rgb(var(--hot))}
+
+/* ---------- 1 · Ön Gösterim ---------- */
+.c1-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .55s ease,transform 6s cubic-bezier(.2,.7,.2,1)}
+.c1-bg img.on{opacity:1;transform:scale(1)}
+.c1-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,4,.94) 0%,rgba(5,5,4,.78) 34%,rgba(5,5,4,.12) 70%),linear-gradient(0deg,rgba(5,5,4,.98) 0%,rgba(5,5,4,.55) 30%,transparent 55%),linear-gradient(180deg,rgba(5,5,4,.7),transparent 22%)}
+.c1-head{position:absolute;left:64px;right:64px;top:40px;display:flex;align-items:center;justify-content:space-between}
+.c1-head img{height:58px;width:auto;filter:drop-shadow(0 4px 18px rgba(0,0,0,.6))}
+.c1-seas{display:flex;gap:22px;align-items:flex-start}
+.c1-sea{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--faint);transition:color .2s}
+.c1-sea svg{width:58px;height:58px;transform:rotate(-90deg)}
+.c1-sea circle{fill:none;stroke-width:3}
+.c1-sea .bgc{stroke:rgba(244,239,228,.14)}
+.c1-sea .fgc{stroke:rgba(244,239,228,.5);stroke-linecap:round}
+.c1-sea b{position:absolute;top:0;left:0;width:58px;height:58px;display:grid;place-items:center;font:900 30px/1 var(--f-num)}
+.c1-sea small{font:600 11px/1 var(--f-data);letter-spacing:.06em}
+.c1-sea.on{color:#fff}
+.c1-sea.on .fgc{stroke:rgb(var(--acc))}
+.c1-sea.on .bgc{stroke:rgb(var(--acc)/.22)}
+.c1-sealab{font:800 11px/1 var(--f-ui);letter-spacing:.3em;color:var(--faint);margin-right:6px;align-self:center}
+.c1-info{position:absolute;left:64px;bottom:236px;width:900px;display:flex;gap:30px;align-items:flex-end}
+.c1-num{font:900 250px/.74 var(--f-num);color:transparent;-webkit-text-stroke:2px rgb(var(--acc)/.85);letter-spacing:-.02em;flex:none;min-width:250px;text-shadow:0 0 60px rgb(var(--acc)/.18)}
+.c1-txt{display:flex;flex-direction:column;gap:12px;min-width:0;padding-bottom:4px}
+.c1-code{display:flex;align-items:center;gap:12px;font:800 12px/1 var(--f-ui);letter-spacing:.3em;color:rgb(var(--acc))}
+.c1-txt h3{margin:0;font-size:54px;line-height:1;font-weight:800;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.c1-ot{font-size:16px;color:var(--faint);font-style:italic;margin-top:-4px}
+.c1-meta{display:flex;gap:18px;font:600 15px/1 var(--f-data);color:var(--muted)}
+.c1-ov{font-size:17px;line-height:1.55;color:rgba(244,239,228,.78);max-width:600px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.c1-res{display:flex;align-items:center;gap:14px;font:600 13px/1 var(--f-data);color:var(--muted)}
+.c1-res .prog{width:260px}
+.c1-rail{position:absolute;left:0;right:0;bottom:44px;height:168px}
+.c1-track{position:absolute;left:64px;top:22px;display:flex;gap:16px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.c1-tile{position:relative;flex:none;width:208px;height:117px;border-radius:12px;overflow:hidden;background:#1a1712;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:.62;transform-origin:50% 100%}
+.c1-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.c1-tile::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(244,239,228,.12);transition:box-shadow .25s}
+.c1-tile.f{opacity:1;transform:scale(1.16)}
+.c1-tile.f::after{box-shadow:inset 0 0 0 3px rgb(var(--acc))}
+.c1-tile .n{position:absolute;left:10px;bottom:9px;font:900 34px/.8 var(--f-num);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.c1-tile .ck{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;background:rgba(10,9,7,.8);display:grid;place-items:center;color:#5fe0a2;font-size:13px;font-weight:900}
+.c1-tile .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.4)}
+.c1-tile .bar i{display:block;height:100%;background:rgb(var(--acc))}
+.c1-tile.w .bar i{background:#5fe0a2}
+.c1-tile.w{opacity:.42}
+.c1-tile.w.f{opacity:1}
+.c1-hint{position:absolute;right:64px;bottom:18px;font:600 11px/1 var(--f-data);letter-spacing:.14em;color:var(--faint)}
+
+/* ---------- 2 · Nabız ---------- */
+.c2{background:radial-gradient(90% 70% at 50% 110%,rgb(var(--acc)/.10),transparent 60%),#070807}
+.c2-grid{position:absolute;inset:0;background-image:radial-gradient(rgba(244,239,228,.07) 1px,transparent 1.4px);background-size:28px 28px}
+.c2-head{position:absolute;left:64px;right:64px;top:38px;display:flex;align-items:center;justify-content:space-between}
+.c2-head img{height:40px}
+.c2-sum{display:flex;gap:28px;font:600 13px/1 var(--f-data);color:var(--muted);letter-spacing:.04em}
+.c2-sum b{color:var(--ink);font-weight:600}
+.c2-card{position:absolute;top:104px;left:0;width:620px;height:252px;display:grid;grid-template-columns:320px 1fr;gap:22px;padding:16px;border-radius:18px;background:rgba(16,15,12,.94);border:1px solid rgb(var(--acc)/.35);box-shadow:0 30px 80px rgba(0,0,0,.6);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.c2-card .still{position:relative;border-radius:12px;overflow:hidden;background:#1a1712}
+.c2-card .still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.c2-card .still img.on{opacity:1}
+.c2-card .t{display:flex;flex-direction:column;gap:9px;min-width:0;padding-top:4px}
+.c2-card .code{font:800 11px/1 var(--f-ui);letter-spacing:.28em;color:rgb(var(--acc))}
+.c2-card h3{margin:0;font-size:27px;line-height:1.08;font-weight:800;letter-spacing:-.01em}
+.c2-card .meta{font:600 13px/1 var(--f-data);color:var(--muted);display:flex;gap:12px;white-space:nowrap}
+.c2-card p{margin:0;font-size:14px;line-height:1.5;color:rgba(244,239,228,.7);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.c2-stem{position:absolute;top:356px;width:2px;height:0;left:0;background:linear-gradient(rgb(var(--acc)/.7),rgb(var(--acc)/0));transition:transform .42s cubic-bezier(.2,.8,.2,1),height .42s cubic-bezier(.2,.8,.2,1)}
+.c2-chart{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:visible}
+.c2-chart text{font-family:var(--f-data)}
+.c2-pt{transition:r .2s}
+.c2-pulse{transform-box:fill-box;transform-origin:center;animation:c2p 1.4s ease-out infinite}
+@keyframes c2p{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.c2-seas{position:absolute;left:64px;right:64px;bottom:34px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.c2-sea{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:6px 14px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(244,239,228,.025);color:var(--muted);transition:border-color .2s,background .2s}
+.c2-sea b{font:900 34px/.8 var(--f-num);color:var(--faint);grid-row:1/3}
+.c2-sea svg{width:100%;height:36px;overflow:visible}
+.c2-sea small{font:600 11px/1 var(--f-data);letter-spacing:.06em;display:flex;justify-content:space-between}
+.c2-sea.on{border-color:rgb(var(--acc)/.6);background:rgb(var(--acc)/.07);color:var(--ink)}
+.c2-sea.on b{color:rgb(var(--acc))}
+
+/* ---------- 3 · Sezon Duvarı ---------- */
+.c3{background:#080706}
+.c3-side{position:absolute;left:0;top:0;bottom:0;width:560px;padding:40px 44px 40px 56px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(90deg,#0d0b08 80%,rgba(13,11,8,0));z-index:2}
+.c3-side>img{height:44px;width:auto;align-self:flex-start;margin-bottom:6px}
+.c3-still{position:relative;width:460px;height:259px;border-radius:16px;overflow:hidden;background:#1a1712;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.c3-still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.c3-still img.on{opacity:1}
+.c3-code{display:flex;align-items:center;gap:12px;font:800 12px/1 var(--f-ui);letter-spacing:.28em;color:rgb(var(--acc));margin-top:6px}
+.c3-side h3{margin:0;font-size:36px;line-height:1.05;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.c3-meta{font:600 14px/1 var(--f-data);color:var(--muted);display:flex;gap:16px}
+.c3-side p{margin:0;font-size:15px;line-height:1.58;color:rgba(244,239,228,.72);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.c3-wall{position:absolute;left:560px;right:48px;top:40px;bottom:64px;display:flex;flex-direction:column;gap:12px}
+.c3-row{flex:1;display:grid;grid-template-columns:86px 1fr;gap:14px;min-height:0;opacity:.62;transition:opacity .3s}
+.c3-row.on{opacity:1}
+.c3-lab{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.c3-lab b{font:900 44px/.8 var(--f-num);color:var(--faint)}
+.c3-row.on .c3-lab b{color:rgb(var(--acc))}
+.c3-lab small{font:600 11px/1.3 var(--f-data);color:var(--faint)}
+.c3-strip{display:flex;gap:4px;min-width:0}
+.c3-sl{position:relative;flex:1 1 0;min-width:0;border-radius:8px;overflow:hidden;background:#1a1712;transition:flex-grow .4s cubic-bezier(.2,.8,.2,1)}
+.c3-sl img{position:absolute;top:0;left:50%;height:100%;width:auto;min-width:100%;transform:translateX(-50%);object-fit:cover}
+.c3-sl::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(8,7,6,.28);transition:background .3s}
+.c3-sl.w::before{background:rgba(8,7,6,.58)}
+.c3-sl.f{flex-grow:7}
+.c3-sl.f::before{background:transparent;box-shadow:inset 0 0 0 3px rgb(var(--acc))}
+.c3-sl .n{position:absolute;z-index:2;left:50%;bottom:12px;transform:translateX(-50%);font:900 24px/.8 var(--f-num);color:rgba(255,255,255,.88);text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.c3-sl.f .n{left:12px;transform:none;font-size:34px}
+.c3-sl .heat{position:absolute;z-index:2;left:0;right:0;bottom:0;height:4px}
+.c3-sl .ck{position:absolute;z-index:2;top:7px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#5fe0a2;color:#06140d;font-size:10px;font-weight:900;display:grid;place-items:center}
+.c3-sl.f .ck{left:auto;right:10px;transform:none;width:20px;height:20px;font-size:12px}
+.c3-sl .rt{position:absolute;z-index:2;right:10px;bottom:10px;font:600 13px/1 var(--f-data);color:#fff;opacity:0;transition:opacity .2s;text-shadow:0 1px 6px #000}
+.c3-sl.f .rt{opacity:1}
+.c3-legend{position:absolute;left:660px;right:48px;bottom:24px;display:flex;justify-content:space-between;align-items:center;font:600 11px/1 var(--f-data);color:var(--faint);letter-spacing:.08em}
+.c3-legend span{display:flex;align-items:center;gap:8px}
+.c3-legend i{display:inline-block;width:120px;height:5px;border-radius:3px;background:linear-gradient(90deg,#3a4a52,#6f8f5a,rgb(var(--acc)),rgb(var(--hot)),#ff6a3d)}
+
+/* ---------- 4 · Ön Gösterim + Nabız ---------- */
+.c4 .c1-info{bottom:330px}
+.c4-seas{display:flex;gap:6px;align-items:center}
+.c4-sea{display:grid;grid-template-columns:50px 128px;grid-template-rows:auto auto auto;gap:5px 12px;align-items:center;padding:8px 12px 8px 8px;border-radius:14px;border:1px solid transparent;color:var(--faint);transition:border-color .2s,background .2s,color .2s;cursor:pointer}
+.c4-sea svg.ring{grid-row:1/4;grid-column:1;width:50px;height:50px;transform:rotate(-90deg)}
+.c4-sea .ring circle{fill:none;stroke-width:3}
+.c4-sea .bgc{stroke:rgba(244,239,228,.14)}
+.c4-sea .fgc{stroke:rgba(244,239,228,.45);stroke-linecap:round}
+.c4-sea .num{grid-row:1/4;grid-column:1;position:relative;display:grid;place-items:center;width:50px;height:50px;font:900 27px/1 var(--f-num);pointer-events:none}
+.c4-sea .lab{grid-column:2;grid-row:1;font:800 14px/1 var(--f-ui);letter-spacing:.18em;white-space:nowrap;color:rgba(244,239,228,.72)}
+.c4-sea.on .lab{color:rgb(var(--acc))}
+.c4-seashead{font:800 11px/1 var(--f-ui);letter-spacing:.32em;color:var(--faint);margin-right:4px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.c4-sea svg.sp{grid-column:2;grid-row:2;width:128px;height:18px;overflow:visible}
+.c4-sea small{grid-column:2;grid-row:3;font:600 10.5px/1 var(--f-data);letter-spacing:.02em;display:flex;justify-content:space-between;white-space:nowrap;gap:8px}
+.c4-sea.on{color:#fff;border-color:rgb(var(--acc)/.45);background:rgba(8,8,6,.55)}
+.c4-sea.on .fgc{stroke:rgb(var(--acc))}
+.c4-sea.on .bgc{stroke:rgb(var(--acc)/.22)}
+.c4-rail{position:absolute;left:0;right:0;bottom:36px;height:286px}
+.c4-track{position:absolute;left:64px;top:0;height:286px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.c4-track svg{position:absolute;left:0;top:0;height:150px;overflow:visible}
+.c4-track svg text{font-family:var(--f-data)}
+.c4-tiles{position:absolute;left:0;top:150px;display:flex;gap:16px}
+.c4 .c1-tile{opacity:.7}
+.c4 .c1-tile.w{opacity:.5}
+.c4 .c1-tile.f{opacity:1}
+.c4-pulse{transform-box:fill-box;transform-origin:center;animation:c2p 1.4s ease-out infinite}
+.c4-label{position:absolute;left:64px;bottom:14px;display:flex;gap:22px;font:600 12.5px/1 var(--f-data);color:var(--muted);letter-spacing:.04em;text-shadow:0 1px 8px #000}
+.c4-label b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){
+  #screen *{transition:none!important;animation:none!important}
+}
+@media (max-width:640px){
+  .note{font-size:14px}
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Bölüm Seç · taslaklar</h1>
+      <p>Dizide BÖLÜMLER'e basınca açılan ekran. Örnek: Breaking Bad, gerçek TMDB verisiyle. Örnek izleme durumu: ilk iki sezon izlendi, 3. sezonda 7. bölümün ortasındasın.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Taslaklar">
+      <button class="tab" role="tab" id="tab-3" data-c="3"><kbd>4</kbd>Ön Gösterim + Nabız</button>
+      <button class="tab" role="tab" id="tab-0" data-c="0"><kbd>1</kbd>Ön Gösterim</button>
+      <button class="tab" role="tab" id="tab-1" data-c="1"><kbd>2</kbd>Nabız</button>
+      <button class="tab" role="tab" id="tab-2" data-c="2"><kbd>3</kbd>Sezon Duvarı</button>
+    </div>
+  </div>
+  <div id="stage"><div id="screen"></div></div>
+  <div class="keys"><span><b>← →</b> bölüm</span><span><b>↑ ↓</b> sezon</span><span><b>Enter</b> oynat</span><span><b>W</b> izlendi yap / geri al</span><span><b>1 2 3 4</b> taslak değiştir</span><span>Fareyle de seçebilirsin.</span></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.DIZI, S = D.seasons;
+  const screen = document.getElementById("screen"), stage = document.getElementById("stage");
+  const pad = (n) => String(n).padStart(2, "0");
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmtDate = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const watched = new Set();
+  S.forEach((s, si) => s.eps.forEach((e, ei) => { if (si < 2 || (si === 2 && ei < 6)) watched.add(si + "-" + ei); }));
+  const NEXT = { s: 2, e: 6, p: 0.38 };
+  const isW = (si, ei) => watched.has(si + "-" + ei);
+  const isNext = (si, ei) => si === NEXT.s && ei === NEXT.e && !isW(si, ei);
+  const seaDone = (si) => S[si].eps.filter((_, ei) => isW(si, ei)).length;
+  let st = { c: 3, s: NEXT.s, e: NEXT.e };
+  try { const v = localStorage.getItem("sali_bolum_c4"); const c = Number(v); if (v !== null && c >= 0 && c <= 3) st.c = c; } catch {}
+
+  const ICON_PLAY = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  const ep = () => S[st.s].eps[st.e];
+  const status = (si, ei) => isW(si, ei) ? '<span class="chip done">İZLENDİ</span>' : isNext(si, ei) ? '<span class="chip next">SIRADAKİ</span>' : '<span class="chip new">YENİ</span>';
+  const left = (e) => Math.max(1, Math.round(e.rt * (1 - NEXT.p)));
+  const at = (e) => { const m = Math.round(e.rt * NEXT.p); return `${m} dk`; };
+  const buttons = (si, ei) => {
+    const e = S[si].eps[ei];
+    if (isNext(si, ei)) return `<div class="btns"><span class="btn pri">${ICON_PLAY} Devam Et · ${at(e)}</span><span class="btn">Baştan Başla</span></div>`;
+    if (isW(si, ei)) return `<div class="btns"><span class="btn pri">${ICON_PLAY} Tekrar İzle</span><span class="btn">İzlenmedi Yap</span></div>`;
+    return `<div class="btns"><span class="btn pri">${ICON_PLAY} Oynat</span><span class="btn">İzlendi Yap</span></div>`;
+  };
+  const metaBits = (e) => [e.rt ? `${e.rt} dk` : "", fmtDate(e.d), e.r ? `<span class="star">★</span> ${e.r.toFixed(1)}` : ""].filter(Boolean);
+
+  // ortak: iki katmanlı resim geçişi (yalnız opaklık)
+  const swapImg = (box, src) => {
+    if (!box) return;
+    const imgs = box.querySelectorAll("img");
+    const cur = [...imgs].find((i) => i.classList.contains("on"));
+    if (cur && cur.dataset.src === src) return;
+    const next = [...imgs].find((i) => i !== cur) || imgs[0];
+    next.dataset.src = src;
+    const show = () => { next.classList.add("on"); if (cur && cur !== next) cur.classList.remove("on"); };
+    next.onload = show; next.src = src;
+    if (next.complete && next.naturalWidth) show();
+  };
+
+  let toastTimer = 0;
+  const toast = (msg) => {
+    const t = screen.querySelector(".toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1500);
+  };
+
+  /* ---------------- 1 · Ön Gösterim ---------------- */
+  const C1 = {
+    build() {
+      const seas = S.map((s, si) => {
+        const r = 25, c = 2 * Math.PI * r, f = seaDone(si) / s.eps.length;
+        return `<div class="c1-sea${si === st.s ? " on" : ""}" data-s="${si}"><svg viewBox="0 0 58 58"><circle class="bgc" cx="29" cy="29" r="${r}"/><circle class="fgc" cx="29" cy="29" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/></svg><b>${s.n}</b><small>${s.y}</small></div>`;
+      }).join("");
+      const tiles = S[st.s].eps.map((e, ei) => {
+        const w = isW(st.s, ei), nx = isNext(st.s, ei);
+        return `<div class="c1-tile${w ? " w" : ""}" data-e="${ei}">${e.th ? `<img src="${e.th}" alt="" loading="lazy">` : ""}<span class="n">${pad(e.n)}</span>${w ? '<span class="ck">✓</span>' : ""}${w || nx ? `<span class="bar"><i style="width:${w ? 100 : NEXT.p * 100}%"></i></span>` : ""}</div>`;
+      }).join("");
+      screen.innerHTML = `<div class="scr c1">
+        <div class="c1-bg"><img alt=""><img alt=""></div><div class="c1-shade"></div>
+        <div class="c1-head"><img src="${D.logo}" alt="${esc(D.n)}"><div class="c1-seas"><span class="c1-sealab">SEZON</span>${seas}</div></div>
+        <div class="c1-info"></div>
+        <div class="c1-rail"><div class="c1-track">${tiles}</div></div>
+        <div class="c1-hint">← → BÖLÜM · ↑ ↓ SEZON · ENTER OYNAT · ESC GERİ</div>
+        <div class="toast"></div></div>`;
+      this.focus(true);
+    },
+    focus() {
+      const e = ep();
+      swapImg(screen.querySelector(".c1-bg"), e.lg || D.bd);
+      screen.querySelectorAll(".c1-tile").forEach((t, i) => t.classList.toggle("f", i === st.e));
+      const track = screen.querySelector(".c1-track");
+      const step = 224, view = 1600 - 128, total = S[st.s].eps.length * step - 16;
+      const x = Math.max(0, Math.min(st.e * step - view / 2 + 104, total - view));
+      track.style.transform = `translateX(${-x}px)`;
+      const res = isNext(st.s, st.e) ? `<div class="c1-res"><div class="prog"><i style="width:${NEXT.p * 100}%"></i></div>${left(e)} dk kaldı</div>` : "";
+      screen.querySelector(".c1-info").innerHTML = `<div class="c1-num">${pad(e.n)}</div><div class="c1-txt">
+        <div class="c1-code">SEZON ${S[st.s].n} · BÖLÜM ${e.n} ${status(st.s, st.e)}</div>
+        <h3>${esc(e.t)}</h3>${e.ot && e.ot !== e.t ? `<div class="c1-ot">${esc(e.ot)}</div>` : ""}
+        <div class="c1-meta">${metaBits(e).join("<span>·</span>")}</div>
+        <div class="c1-ov">${esc(e.ov)}</div>${res}${buttons(st.s, st.e)}</div>`;
+    },
+    click(t) {
+      const sea = t.closest(".c1-sea"); if (sea) return setSeason(+sea.dataset.s);
+      const tile = t.closest(".c1-tile"); if (tile) return setEp(+tile.dataset.e);
+    }
+  };
+
+  /* ---------------- 2 · Nabız ---------------- */
+  const X0 = 140, X1 = 1460, Y0 = 448, Y1 = 700;
+  const scaleFor = (eps) => {
+    const rs = eps.map((e) => e.r).filter(Boolean);
+    const lo = Math.min(7.5, Math.floor(Math.min(...rs) * 2) / 2), hi = 10;
+    return { lo, hi, y: (r) => Y1 - ((Math.max(lo, r || lo) - lo) / (hi - lo)) * (Y1 - Y0) };
+  };
+  const xs = (n, i, a = X0, b = X1) => n === 1 ? (a + b) / 2 : a + (i * (b - a)) / (n - 1);
+  const smooth = (pts) => pts.reduce((d, p, i, a) => {
+    if (i === 0) return `M${p[0]},${p[1]}`;
+    const p0 = a[i - 2] || a[i - 1], p1 = a[i - 1], p3 = a[i + 1] || p;
+    const c1 = [p1[0] + (p[0] - p0[0]) / 6, p1[1] + (p[1] - p0[1]) / 6], c2 = [p[0] - (p3[0] - p1[0]) / 6, p[1] - (p3[1] - p1[1]) / 6];
+    return `${d} C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  }, "");
+  const C2 = {
+    build() {
+      const eps = S[st.s].eps, sc = scaleFor(eps), n = eps.length;
+      const pts = eps.map((e, i) => [xs(n, i), sc.y(e.r)]);
+      const line = smooth(pts);
+      const done = seaDone(st.s);
+      const lastW = done ? pts[done - 1][0] : X0 - 20;
+      const wx = isNext(st.s, done) ? lastW + (pts[done][0] - lastW) * NEXT.p : lastW;
+      const peak = eps.reduce((b, e, i) => (e.r > eps[b].r ? i : b), 0);
+      const grid = [];
+      for (let r = Math.ceil(sc.lo); r <= sc.hi; r += 1) grid.push(`<line x1="${X0 - 40}" x2="${X1 + 40}" y1="${sc.y(r)}" y2="${sc.y(r)}" stroke="rgba(244,239,228,.08)"/><text x="${X0 - 58}" y="${sc.y(r) + 4}" fill="rgba(244,239,228,.36)" font-size="13" text-anchor="end">★${r}</text>`);
+      const dots = pts.map((p, i) => {
+        const w = isW(st.s, i), nx = isNext(st.s, i);
+        return `<g data-e="${i}" style="cursor:pointer">
+          <line x1="${p[0]}" x2="${p[0]}" y1="${p[1] + 12}" y2="${Y1 + 26}" stroke="rgba(244,239,228,${i === st.e ? .0 : .05})"/>
+          ${nx ? `<circle class="c2-pulse" cx="${p[0]}" cy="${p[1]}" r="8" fill="none" stroke="rgb(${getAcc()})" stroke-width="2"/>` : ""}
+          <circle class="c2-pt" cx="${p[0]}" cy="${p[1]}" r="7" fill="${w ? `rgb(${getAcc()})` : "#070807"}" stroke="${w || nx ? `rgb(${getAcc()})` : "rgba(244,239,228,.55)"}" stroke-width="2.5"/>
+          <text x="${p[0]}" y="${p[1] - 18}" fill="rgba(244,239,228,.55)" font-size="13" text-anchor="middle">${eps[i].r ? eps[i].r.toFixed(1) : "–"}</text>
+          <text x="${p[0]}" y="${Y1 + 50}" fill="rgba(244,239,228,.42)" font-size="14" text-anchor="middle" font-weight="600">${pad(eps[i].n)}</text>
+          <rect x="${p[0] - 40}" y="${Y0 - 40}" width="80" height="${Y1 - Y0 + 110}" fill="transparent"/></g>`;
+      }).join("");
+      const pk = pts[peak];
+      const avg = (eps.reduce((a, e) => a + (e.r || 0), 0) / eps.filter((e) => e.r).length).toFixed(1);
+      const seas = S.map((s, si) => {
+        const sc2 = scaleFor(s.eps), m = s.eps.length;
+        const sp = s.eps.map((e, i) => [xs(m, i, 2, 198), 34 - ((Math.max(sc2.lo, e.r || sc2.lo) - sc2.lo) / (sc2.hi - sc2.lo)) * 32]);
+        const f = seaDone(si) / m;
+        return `<div class="c2-sea${si === st.s ? " on" : ""}" data-s="${si}"><b>${pad(s.n)}</b>
+          <svg viewBox="0 0 200 36" preserveAspectRatio="none"><path d="${smooth(sp)}" fill="none" stroke="${si === st.s ? `rgb(${getAcc()})` : "rgba(244,239,228,.4)"}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+          <small><span>${s.y} · ${m} bölüm</span><span>${seaDone(si)}/${m}</span></small>
+          <div class="prog" style="grid-column:2"><i style="width:${f * 100}%"></i></div></div>`;
+      }).join("");
+      screen.innerHTML = `<div class="scr c2"><div class="c2-grid"></div>
+        <div class="c2-head"><img src="${D.logo}" alt="${esc(D.n)}"><div class="c2-sum"><span>SEZON <b>${S[st.s].n}</b></span><span><b>${n}</b> BÖLÜM</span><span>ORTALAMA <b class="star">★ ${avg}</b></span><span>İZLENDİ <b>${done}/${n}</b></span></div></div>
+        <svg class="c2-chart" viewBox="0 0 1600 900">
+          <defs><linearGradient id="c2f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${getAcc()})" stop-opacity=".28"/><stop offset="1" stop-color="rgb(${getAcc()})" stop-opacity="0"/></linearGradient>
+          <clipPath id="c2w"><rect x="0" y="0" width="${wx}" height="900"/></clipPath>
+          <filter id="c2g" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+          ${grid.join("")}
+          <line id="c2-focus" x1="0" x2="0" y1="${Y0 - 50}" y2="${Y1 + 30}" stroke="rgb(${getAcc()})" stroke-opacity=".35" stroke-dasharray="3 5"/>
+          <path d="${line} L${pts[n - 1][0]},${Y1 + 26} L${pts[0][0]},${Y1 + 26} Z" fill="url(#c2f)" clip-path="url(#c2w)"/>
+          <path d="${line}" fill="none" stroke="rgba(244,239,228,.28)" stroke-width="2.5"/>
+          <path d="${line}" fill="none" stroke="rgb(${getAcc()})" stroke-width="7" opacity=".45" filter="url(#c2g)" clip-path="url(#c2w)"/>
+          <path d="${line}" fill="none" stroke="rgb(${getAcc()})" stroke-width="3.5" clip-path="url(#c2w)"/>
+          <g transform="translate(${pk[0]},${pk[1] - 46})"><rect x="-44" y="-15" width="88" height="24" rx="6" fill="rgb(${getHot()})"/><text y="2" fill="#0b0a08" font-size="11" font-weight="600" text-anchor="middle" letter-spacing="1.5">ZİRVE</text></g>
+          ${dots}
+        </svg>
+        <div class="c2-stem"></div>
+        <div class="c2-card"><div class="still"><img alt=""><img alt=""></div><div class="t"></div></div>
+        <div class="c2-seas">${seas}</div>
+        <div class="toast"></div></div>`;
+      this.pts = pts;
+      this.focus();
+    },
+    focus() {
+      const e = ep(), p = this.pts[st.e];
+      const card = screen.querySelector(".c2-card");
+      const cx = Math.max(48, Math.min(p[0] - 310, 1600 - 48 - 620));
+      card.style.transform = `translateX(${cx}px)`;
+      const stem = screen.querySelector(".c2-stem");
+      stem.style.transform = `translateX(${p[0] - 1}px)`; stem.style.height = `${Math.max(0, p[1] - 356 - 14)}px`;
+      const fl = screen.querySelector("#c2-focus"); fl.setAttribute("x1", p[0]); fl.setAttribute("x2", p[0]);
+      screen.querySelectorAll(".c2-chart g[data-e]").forEach((g, i) => { const c = g.querySelector(".c2-pt"); c.setAttribute("r", i === st.e ? 11 : 7); });
+      swapImg(card.querySelector(".still"), e.th ? e.lg : D.bd);
+      const res = isNext(st.s, st.e) ? `<div class="c1-res"><div class="prog" style="width:140px"><i style="width:${NEXT.p * 100}%"></i></div>${left(e)} dk kaldı</div>` : "";
+      card.querySelector(".t").innerHTML = `<div class="code">S${pad(S[st.s].n)} · B${pad(e.n)} &nbsp;${status(st.s, st.e)}</div><h3>${esc(e.t)}</h3><div class="meta">${metaBits(e).join("<span>·</span>")}</div><p>${esc(e.ov)}</p>${res}`;
+    },
+    click(t) {
+      const sea = t.closest(".c2-sea"); if (sea) return setSeason(+sea.dataset.s);
+      const g = t.closest("g[data-e]"); if (g) return setEp(+g.dataset.e);
+    }
+  };
+
+  /* ---------------- 3 · Sezon Duvarı ---------------- */
+  const heat = (r) => {
+    const stops = [[7.0, [58, 74, 82]], [7.8, [111, 143, 90]], [8.4, getAcc().split(" ").map(Number)], [9.0, getHot().split(" ").map(Number)], [9.6, [255, 106, 61]]];
+    if (!r) return "rgba(244,239,228,.1)";
+    if (r <= stops[0][0]) return `rgb(${stops[0][1]})`;
+    for (let i = 1; i < stops.length; i++) if (r <= stops[i][0]) {
+      const [a, ca] = stops[i - 1], [b, cb] = stops[i], k = (r - a) / (b - a);
+      return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v) * k)).join(",")})`;
+    }
+    return "rgb(255,106,61)";
+  };
+  const C3 = {
+    build() {
+      const rows = S.map((s, si) => `<div class="c3-row${si === st.s ? " on" : ""}" data-s="${si}">
+        <div class="c3-lab"><b>${pad(s.n)}</b><small>${s.y}<br>${seaDone(si)}/${s.eps.length} izlendi</small></div>
+        <div class="c3-strip">${s.eps.map((e, ei) => `<div class="c3-sl${isW(si, ei) ? " w" : ""}" data-s="${si}" data-e="${ei}">${e.th ? `<img src="${e.th}" alt="" loading="lazy">` : ""}${isW(si, ei) ? '<span class="ck">✓</span>' : ""}<span class="n">${pad(e.n)}</span><span class="rt">★ ${e.r ? e.r.toFixed(1) : "–"}</span><span class="heat" style="background:${heat(e.r)}"></span></div>`).join("")}</div></div>`).join("");
+      screen.innerHTML = `<div class="scr c3">
+        <div class="c3-side"><img src="${D.logo}" alt="${esc(D.n)}"><div class="c3-still"><img alt=""><img alt=""></div></div>
+        <div class="c3-wall">${rows}</div>
+        <div class="c3-legend"><span>↑ ↓ SEZON · ← → BÖLÜM · ENTER OYNAT</span><span>PUAN <i></i> ★7 → ★9.6+</span></div>
+        <div class="toast"></div></div>`;
+      this.focus();
+    },
+    focus() {
+      const e = ep();
+      screen.querySelectorAll(".c3-row").forEach((r, i) => r.classList.toggle("on", i === st.s));
+      screen.querySelectorAll(".c3-sl").forEach((sl) => sl.classList.toggle("f", +sl.dataset.s === st.s && +sl.dataset.e === st.e));
+      swapImg(screen.querySelector(".c3-still"), e.lg || D.bd);
+      const res = isNext(st.s, st.e) ? `<div class="c1-res"><div class="prog" style="width:220px"><i style="width:${NEXT.p * 100}%"></i></div>${left(e)} dk kaldı</div>` : "";
+      const side = screen.querySelector(".c3-side");
+      side.querySelectorAll(".c3-dyn").forEach((n) => n.remove());
+      side.insertAdjacentHTML("beforeend", `<div class="c3-code c3-dyn">SEZON ${S[st.s].n} · BÖLÜM ${e.n} ${status(st.s, st.e)}</div><h3 class="c3-dyn">${esc(e.t)}</h3><div class="c3-meta c3-dyn">${metaBits(e).join("<span>·</span>")}</div><p class="c3-dyn">${esc(e.ov)}</p>${res ? res.replace('class="c1-res"', 'class="c1-res c3-dyn"') : ""}<div class="c3-dyn" style="margin-top:8px">${buttons(st.s, st.e)}</div>`);
+    },
+    click(t) {
+      const sl = t.closest(".c3-sl"); if (sl) { st.s = +sl.dataset.s; st.e = +sl.dataset.e; return C3.focus(); }
+    }
+  };
+
+  /* ---------------- 4 · Ön Gösterim + Nabız ---------------- */
+  const STEP = 224, TW = 208, BAND_TOP = 50, BAND_BOT = 128;
+  const tightScale = (eps) => { const rs = eps.map((e) => e.r).filter(Boolean); const lo = Math.min(...rs) - .25, hi = Math.max(...rs) + .1; return { lo, hi }; };
+  const C4 = {
+    build() {
+      const acc = getAcc(), hot = getHot();
+      const eps = S[st.s].eps, n = eps.length, sc = tightScale(eps);
+      const yOf = (r) => BAND_BOT - ((Math.max(sc.lo, r || sc.lo) - sc.lo) / (sc.hi - sc.lo)) * (BAND_BOT - BAND_TOP);
+      const pts = eps.map((e, i) => [i * STEP + TW / 2, yOf(e.r)]);
+      const W = n * STEP - 16;
+      const line = smooth(pts);
+      const done = seaDone(st.s);
+      const lastW = done ? pts[done - 1][0] : -40;
+      const wx = isNext(st.s, done) ? lastW + (pts[done][0] - lastW) * NEXT.p : lastW;
+      const peak = eps.reduce((b, e, i) => (e.r > eps[b].r ? i : b), 0), pk = pts[peak];
+      const avg = (eps.reduce((a, e) => a + (e.r || 0), 0) / eps.filter((e) => e.r).length).toFixed(1);
+      const dots = pts.map((p, i) => {
+        const w = isW(st.s, i), nx = isNext(st.s, i);
+        return `<g data-e="${i}" style="cursor:pointer">
+          <line x1="${p[0]}" x2="${p[0]}" y1="${p[1] + 10}" y2="150" stroke="rgba(244,239,228,.16)" stroke-dasharray="2 4"/>
+          ${nx ? `<circle class="c4-pulse" cx="${p[0]}" cy="${p[1]}" r="7" fill="none" stroke="rgb(${acc})" stroke-width="2"/>` : ""}
+          <circle class="c4-pt" cx="${p[0]}" cy="${p[1]}" r="6" fill="${w ? `rgb(${acc})` : "#0a0a08"}" stroke="${w || nx ? `rgb(${acc})` : "rgba(244,239,228,.7)"}" stroke-width="2.5"/>
+          <text class="c4-rt" x="${p[0]}" y="${p[1] - 15}" fill="rgba(244,239,228,.7)" font-size="13" text-anchor="middle">${eps[i].r ? eps[i].r.toFixed(1) : "–"}</text>
+          <rect x="${p[0] - TW / 2}" y="0" width="${TW}" height="150" fill="transparent"/></g>`;
+      }).join("");
+      const seas = S.map((s, si) => {
+        const r = 22, c = 2 * Math.PI * r, f = seaDone(si) / s.eps.length;
+        const sc2 = tightScale(s.eps), m = s.eps.length;
+        const sp = s.eps.map((e, i) => [xs(m, i, 1, 127), 19 - ((Math.max(sc2.lo, e.r || sc2.lo) - sc2.lo) / (sc2.hi - sc2.lo)) * 18]);
+        return `<div class="c4-sea${si === st.s ? " on" : ""}" data-s="${si}">
+          <svg class="ring" viewBox="0 0 50 50"><circle class="bgc" cx="25" cy="25" r="${r}"/><circle class="fgc" cx="25" cy="25" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/></svg><b class="num">${s.n}</b><span class="lab">SEZON ${s.n}</span>
+          <svg class="sp" viewBox="0 0 128 20" preserveAspectRatio="none"><path d="${smooth(sp)}" fill="none" stroke="${si === st.s ? `rgb(${acc})` : "rgba(244,239,228,.45)"}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>
+          <small><span>${s.y}</span><span>${seaDone(si)}/${m} izlendi</span></small></div>`;
+      }).join("");
+      const tiles = eps.map((e, ei) => {
+        const w = isW(st.s, ei), nx = isNext(st.s, ei);
+        return `<div class="c1-tile${w ? " w" : ""}" data-e="${ei}">${e.th ? `<img src="${e.th}" alt="" loading="lazy">` : ""}<span class="n">${pad(e.n)}</span>${w ? '<span class="ck">✓</span>' : ""}${w || nx ? `<span class="bar"><i style="width:${w ? 100 : NEXT.p * 100}%"></i></span>` : ""}</div>`;
+      }).join("");
+      screen.innerHTML = `<div class="scr c1 c4">
+        <div class="c1-bg"><img alt=""><img alt=""></div><div class="c1-shade" style="background:linear-gradient(90deg,rgba(5,5,4,.94) 0%,rgba(5,5,4,.76) 34%,rgba(5,5,4,.1) 70%),linear-gradient(0deg,rgba(5,5,4,.99) 0%,rgba(5,5,4,.82) 30%,rgba(5,5,4,.2) 52%,transparent 64%),linear-gradient(180deg,rgba(5,5,4,.72),transparent 22%)"></div>
+        <div class="c1-head"><img src="${D.logo}" alt="${esc(D.n)}"><div class="c4-seas"><span class="c4-seashead">SEZONLAR</span>${seas}</div></div>
+        <div class="c1-info"></div>
+        <div class="c4-label"><span>SEZON <b>${S[st.s].n}</b></span><span>ORTALAMA <b class="star">★ ${avg}</b></span><span>ZİRVE <b>B${pad(eps[peak].n)} · ${eps[peak].r.toFixed(1)}</b></span><span>İZLENDİ <b>${done}/${n}</b></span></div>
+        <div class="c4-rail"><div class="c4-track" style="width:${W}px">
+          <svg viewBox="0 0 ${W} 150" width="${W}" height="150">
+            <defs><linearGradient id="c4f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${acc})" stop-opacity=".32"/><stop offset="1" stop-color="rgb(${acc})" stop-opacity="0"/></linearGradient>
+            <clipPath id="c4w"><rect x="-60" y="-40" width="${wx + 60}" height="220"/></clipPath></defs>
+            <path d="${line} L${pts[n - 1][0]},150 L${pts[0][0]},150 Z" fill="url(#c4f)" clip-path="url(#c4w)"/>
+            <path d="${line}" fill="none" stroke="rgba(244,239,228,.34)" stroke-width="2.5"/>
+            <path d="${line}" fill="none" stroke="rgb(${acc})" stroke-width="12" stroke-opacity=".16" stroke-linecap="round" clip-path="url(#c4w)"/>
+            <path d="${line}" fill="none" stroke="rgb(${acc})" stroke-width="3.5" clip-path="url(#c4w)"/>
+            <g transform="translate(${pk[0]},${pk[1] - 40})"><rect x="-40" y="-13" width="80" height="22" rx="6" fill="rgb(${hot})"/><text y="3" fill="#0b0a08" font-size="11" font-weight="600" text-anchor="middle" letter-spacing="1.5">ZİRVE</text></g>
+            ${dots}
+          </svg>
+          <div class="c4-tiles">${tiles}</div></div></div>
+        <div class="c1-hint">← → BÖLÜM · ↑ ↓ SEZON · ENTER OYNAT · ESC GERİ</div>
+        <div class="toast"></div></div>`;
+      this.W = W;
+      this.focus();
+    },
+    focus() {
+      const e = ep();
+      swapImg(screen.querySelector(".c1-bg"), e.lg || D.bd);
+      screen.querySelectorAll(".c4 .c1-tile").forEach((t, i) => t.classList.toggle("f", i === st.e));
+      screen.querySelectorAll(".c4-track g[data-e]").forEach((g, i) => {
+        const on = i === st.e;
+        g.querySelector(".c4-pt").setAttribute("r", on ? 10 : 6);
+        const tx = g.querySelector(".c4-rt"); tx.setAttribute("fill", on ? "#fff" : "rgba(244,239,228,.7)"); tx.setAttribute("font-size", on ? 16 : 13);
+      });
+      const view = 1600 - 128;
+      const x = Math.max(0, Math.min(st.e * STEP - view / 2 + TW / 2, this.W - view));
+      screen.querySelector(".c4-track").style.transform = `translateX(${-Math.max(0, x)}px)`;
+      const res = isNext(st.s, st.e) ? `<div class="c1-res"><div class="prog"><i style="width:${NEXT.p * 100}%"></i></div>${left(e)} dk kaldı</div>` : "";
+      screen.querySelector(".c1-info").innerHTML = `<div class="c1-num">${pad(e.n)}</div><div class="c1-txt">
+        <div class="c1-code">SEZON ${S[st.s].n} · BÖLÜM ${e.n} ${status(st.s, st.e)}</div>
+        <h3>${esc(e.t)}</h3>${e.ot && e.ot !== e.t ? `<div class="c1-ot">${esc(e.ot)}</div>` : ""}
+        <div class="c1-meta">${metaBits(e).join("<span>·</span>")}</div>
+        <div class="c1-ov">${esc(e.ov)}</div>${res}${buttons(st.s, st.e)}</div>`;
+    },
+    click(t) {
+      const sea = t.closest(".c4-sea"); if (sea) return setSeason(+sea.dataset.s);
+      const tile = t.closest(".c1-tile"); if (tile) return setEp(+tile.dataset.e);
+      const g = t.closest("g[data-e]"); if (g) return setEp(+g.dataset.e);
+    }
+  };
+  const concepts = [C1, C2, C3, C4];
+  const NOTES = [
+    { h: "1 · Ön Gösterim", what: "Seçili bölümün sahne karesi bütün ekranı kaplar, bölüm değişince kare yumuşakça değişir. Solda dev bölüm numarası ve bölümün bilgisi, altta sezonun bütün bölümleri bir şerit halinde. Üstte sezon numaraları, her birinin etrafında ne kadarını izlediğini gösteren halka.", why: "Bilgi ekranından gelince hissi kopmaz: aynı sinematik tam ekran, ama artık bölüm bölüm. En çok görsel ağırlık bunda.", cost: "Ek TMDB isteği yok; bölüm kareleri ve sezonlar zaten geliyor. Büyük kare için mevcut sahne karesinin büyük boyu kullanılır." },
+    { h: "2 · Nabız", what: "Sezon, bölüm puanlarından çizilmiş parlayan bir eğri. İzlediğin kısım yanar, sıradaki bölüm nabız gibi atar, sezonun en yüksek puanlı bölümü ZİRVE ile işaretli. Seçili bölümün kartı eğrinin üstünde onu takip eder. Altta her sezonun kendi küçük eğrisi.", why: "Dizinin nerede coştuğunu bir bakışta gösterir. Hiçbir uygulamada olmayan bir ekran.", cost: "Seçili sezon için ek istek yok (puanlar zaten geliyor). Alttaki sezon eğrileri için her sezonun bölüm listesi gerekir: sezon başına bir TMDB isteği, önbelleğe alınır." },
+    { h: "3 · Sezon Duvarı", what: "Bütün sezonlar tek ekranda: her satır bir sezon, her ince dilim bir bölümün karesi. Seçili bölüm genişleyip açılır, soldaki panelde büyük karesi ve bilgisi durur. Dilimlerin altındaki renkli çizgi bölümün puanı: soğuktan sıcağa.", why: "Uzun dizilerde nerede kaldığını ve hangi sezonların bittiğini tek bakışta görürsün. Sezonlar arası gezinme sekmeye basmadan, yukarı aşağı.", cost: "Açılışta bütün sezonların bölüm listesi yüklenir: sezon başına bir TMDB isteği, önbelleğe alınır. Yeni veri türü yok." },
+    { h: "4 · Ön Gösterim + Nabız", what: "Ön Gösterim'in tam ekran sahne karesi, dev bölüm numarası ve bilgi bloğu aynen duruyor. Alttaki bölüm şeridinin üstünden, her bölümün TMDB puanına göre yükselip alçalan bir nabız çizgisi geçiyor: izlediğin kısım dizinin renginde yanıyor, sıradaki bölüm atıyor, sezonun en iyi bölümü ZİRVE ile işaretli. Çizgi şeritle birlikte kayıyor. Üstte her sezonun izleme halkası ve yanında o sezonun küçük eğrisi.", why: "Birinin sinematik hissi, ikincinin bilgisi: hangi bölümde olduğunu, ne kadar kaldığını ve önünde hangi bölümlerin parladığını tek ekranda görürsün.", cost: "Seçili sezonun çizgisi için ek istek yok. Üstteki küçük sezon eğrileri her sezonun bölüm listesini ister: sezon başına bir TMDB isteği, önbelleğe alınır (istemezsen yalnız halkalar kalır). Parıltı filtresiz, kalın yarı saydam çizgiyle; kayma yalnız transform." }
+  ];
+  const renderNote = () => {
+    const n = NOTES[st.c];
+    document.getElementById("note").innerHTML = `<h2>${n.h}</h2><div><h3>NE GÖRÜYORSUN</h3><p>${n.what}</p></div><div><h3>NEDEN</h3><p>${n.why}</p></div><div><h3>UYGULAMADA</h3><p>${n.cost}</p></div>`;
+  };
+  function getAcc() { return getComputedStyle(document.documentElement).getPropertyValue("--acc").trim(); }
+  function getHot() { return getComputedStyle(document.documentElement).getPropertyValue("--hot").trim(); }
+
+  const setConcept = (c) => {
+    st.c = c;
+    try { localStorage.setItem("sali_bolum_c4", String(c)); } catch {}
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(+t.dataset.c === c)));
+    concepts[c].build(); renderNote();
+  };
+  const setSeason = (s) => {
+    if (s < 0 || s >= S.length || s === st.s) return;
+    st.e = Math.min(st.e, S[s].eps.length - 1); st.s = s;
+    if (st.c === 2) return C3.focus();
+    concepts[st.c].build();
+  };
+  const setEp = (e) => {
+    if (e < 0 || e >= S[st.s].eps.length) return;
+    st.e = e; concepts[st.c].focus();
+  };
+  const toggleWatched = () => {
+    const k = st.s + "-" + st.e;
+    watched.has(k) ? watched.delete(k) : watched.add(k);
+    concepts[st.c].build();
+    toast(watched.has(k) ? "İzlendi olarak işaretlendi" : "İzlenmedi yapıldı");
+  };
+
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setConcept(+t.dataset.c)));
+  screen.addEventListener("click", (ev) => {
+    concepts[st.c].click(ev.target);
+    if (ev.target.closest(".btn.pri")) toast(`S${pad(S[st.s].n)} B${pad(ep().n)} oynatılıyor`);
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target.closest && ev.target.closest("input,textarea")) return;
+    const k = ev.key;
+    if (k === "1" || k === "2" || k === "3" || k === "4") return setConcept(+k - 1);
+    if (k === "ArrowRight") { ev.preventDefault(); return setEp(st.e + 1); }
+    if (k === "ArrowLeft") { ev.preventDefault(); return setEp(st.e - 1); }
+    if (k === "ArrowDown") { ev.preventDefault(); return setSeason(st.s + 1); }
+    if (k === "ArrowUp") { ev.preventDefault(); return setSeason(st.s - 1); }
+    if (k === "Enter") { ev.preventDefault(); return toast(`S${pad(S[st.s].n)} B${pad(ep().n)} oynatılıyor`); }
+    if (k === "w" || k === "W") return toggleWatched();
+  });
+
+  const fit = () => { const w = stage.clientWidth; stage.style.height = (w * 900 / 1600) + "px"; screen.style.transform = `scale(${w / 1600})`; };
+  new ResizeObserver(fit).observe(stage); fit();
+  setConcept(st.c);
+})();
+</script>

@@ -1,0 +1,42 @@
+1
+00:00:01,000 --> 00:00:03,000
+Previously on Sali Cinema.
+
+2
+00:00:04,200 --> 00:00:06,700
+We found the right source,
+but the subtitles were missing.
+
+3
+00:00:08,000 --> 00:00:10,100
+Do not touch the timestamps.
+
+4
+00:00:11,300 --> 00:00:14,500
+Every cue must stay exactly where it is.
+
+5
+00:00:15,000 --> 00:00:18,200
+The translation can change,
+the timing cannot.
+
+6
+00:00:20,000 --> 00:00:22,000
+This is only a local test.
+
+7
+00:00:23,400 --> 00:00:26,600
+If CUDA is not available,
+the system falls back to CPU.
+
+8
+00:00:28,000 --> 00:00:31,000
+The first model download may take a while.
+
+9
+00:00:32,250 --> 00:00:35,000
+After that, cached files load faster.
+
+10
+00:00:36,000 --> 00:00:39,000
+Now generate a clean Turkish subtitle file.

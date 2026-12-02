@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konsept C — Editoryal Zaman Çizgisi | Sali Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root { --ac: 226,184,92; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #08080b; color: #f4f1ea; overflow: hidden;
+    font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+  }
+
+  /* Sağda tam boy backdrop, sola doğru siyaha erir */
+  .hero { position: fixed; top: 0; right: 0; bottom: 0; width: 72%; z-index: 0; }
+  .hero img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%;
+    opacity: 0; transform: scale(1.06); transition: opacity .9s ease, transform 6s ease-out;
+  }
+  .hero img.on { opacity: 1; transform: scale(1); }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, #08080b 0%, rgba(8,8,11,.72) 30%, rgba(8,8,11,.1) 70%),
+      linear-gradient(0deg, #08080b 0%, transparent 38%),
+      linear-gradient(180deg, rgba(8,8,11,.6) 0%, transparent 22%);
+  }
+
+  .stage {
+    position: relative; z-index: 1; height: 100vh; display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(170px, 14vw, 230px);
+    grid-template-rows: auto 1fr auto; padding: 26px clamp(22px, 3.4vw, 60px) 28px; column-gap: 36px;
+  }
+
+  header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 12px; font-weight: 800; letter-spacing: .38em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .brand b { color: rgb(var(--ac)); transition: color .6s; }
+  .issue { font-size: 12px; font-weight: 600; letter-spacing: .2em; color: rgba(255,255,255,.45); }
+
+  /* Ana içerik */
+  .main { grid-column: 1; align-self: center; position: relative; min-width: 0; }
+  .ghost-num {
+    position: absolute; left: -10px; top: -90px; z-index: -1; pointer-events: none;
+    font-size: clamp(180px, 24vw, 400px); font-weight: 900; line-height: 1; letter-spacing: -.06em;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(var(--ac), .22); transition: -webkit-text-stroke-color .6s;
+  }
+  .eyebrow { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; color: rgb(var(--ac)); }
+  .eyebrow::before { content: ""; width: 46px; height: 2px; background: rgb(var(--ac)); }
+  h2.title {
+    margin: 16px 0 14px; max-width: 12ch; font-size: clamp(46px, 7.4vw, 124px); line-height: .9;
+    font-weight: 900; letter-spacing: -.045em; text-shadow: 0 10px 60px rgba(0,0,0,.55);
+  }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 30px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.82); }
+  .facts b { color: rgb(var(--ac)); font-weight: 800; }
+  .lead { max-width: 500px; margin-top: 16px; font-size: 15.5px; line-height: 1.65; color: rgba(255,255,255,.68); }
+  .actions { display: flex; gap: 12px; margin-top: 24px; }
+  .btn-play {
+    padding: 15px 30px; border-radius: 99px; border: 0; cursor: pointer; font: 800 15px "Outfit", sans-serif;
+    color: #0b0b0f; background: rgb(var(--ac)); box-shadow: 0 14px 36px -10px rgba(var(--ac), .8);
+    transition: transform .2s;
+  }
+  .btn-play:hover { transform: translateY(-2px) scale(1.02); }
+  .btn-line {
+    padding: 15px 26px; border-radius: 99px; cursor: pointer; font: 700 15px "Outfit", sans-serif; color: #fff;
+    background: transparent; border: 1.5px solid rgba(255,255,255,.35); transition: background .25s, border-color .25s;
+  }
+  .btn-line:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+
+  /* Sağ dikey seri listesi */
+  .index { grid-column: 2; grid-row: 2; align-self: center; display: flex; flex-direction: column; gap: 14px; }
+  .index h3 { font-size: 11px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: 4px; }
+  .item {
+    display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; cursor: pointer;
+    padding: 8px; margin: 0 -8px; border-radius: 14px; border: 1px solid transparent; transition: background .3s, border-color .3s, transform .3s;
+  }
+  .item:hover { background: rgba(255,255,255,.06); transform: translateX(-4px); }
+  .item.on { background: rgba(var(--ac), .12); border-color: rgba(var(--ac), .5); }
+  .item img { width: 56px; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; display: block; opacity: .6; transition: opacity .3s; }
+  .item.on img, .item:hover img { opacity: 1; }
+  .item .t { font-size: 13px; font-weight: 700; line-height: 1.2; }
+  .item .y { margin-top: 3px; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.5); }
+
+  /* Alt zaman çizgisi */
+  .timeline { grid-column: 1 / -1; margin-top: 20px; }
+  .tl-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: 14px; }
+  .tl-track { position: relative; display: flex; gap: clamp(12px, 1.6vw, 26px); align-items: flex-end; padding-top: 22px; }
+  .tl-track::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px;
+    background: linear-gradient(90deg, rgb(var(--ac)), rgba(255,255,255,.15)); transition: background .6s;
+  }
+  .film { position: relative; width: clamp(92px, 9vw, 150px); flex: none; cursor: pointer; transition: transform .35s; }
+  .film::before {
+    content: ""; position: absolute; top: -20px; left: 0; width: 12px; height: 12px; border-radius: 50%;
+    background: #08080b; border: 2px solid rgb(var(--ac)); box-shadow: 0 0 14px rgba(var(--ac), .8);
+  }
+  .film:hover { transform: translateY(-8px); }
+  .film .pic { aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 18px 40px -14px rgba(0,0,0,.9); }
+  .film:hover .pic { border-color: rgba(var(--ac), .8); }
+  .film img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .film .yr { margin-top: 8px; font-size: 13px; font-weight: 800; color: rgb(var(--ac)); }
+  .film .nm { font-size: 12px; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,.85); }
+  .film .rt { font-size: 11px; color: rgba(255,255,255,.45); }
+
+  .anim { animation: rise .7s cubic-bezier(.2,.8,.25,1) both; }
+  .anim.d2 { animation-delay: .08s; } .anim.d3 { animation-delay: .16s; } .anim.d4 { animation-delay: .24s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 900px) {
+    .hero { width: 100%; }
+    .stage { grid-template-columns: 1fr; }
+    .index { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="hero" id="hero"></div>
+
+  <main class="stage">
+    <header>
+      <div class="brand">Sali <b>Cinema</b> · Film Serileri</div>
+      <div class="issue" id="issue">KOLEKSİYON 01 / 05</div>
+    </header>
+
+    <section class="main" id="main"></section>
+
+    <aside class="index" id="index" aria-label="Seri listesi">
+      <h3>Tüm Seriler</h3>
+    </aside>
+
+    <section class="timeline" id="timeline"></section>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    const pad = (n) => String(n).padStart(2, "0");
+    const hero = document.getElementById("hero");
+    const main = document.getElementById("main");
+    const index = document.getElementById("index");
+    const timeline = document.getElementById("timeline");
+    let active = 0;
+
+    COLLECTIONS.forEach((c, i) => {
+      const im = document.createElement("img"); im.src = c.backdrop; im.alt = ""; hero.appendChild(im);
+
+      const it = document.createElement("div");
+      it.className = "item"; it.tabIndex = 0;
+      it.innerHTML = `<img src="${c.poster}" alt="" /><div><div class="t">${c.title}</div><div class="y">${c.years}</div></div>`;
+      it.addEventListener("click", () => setActive(i));
+      it.addEventListener("keydown", (e) => { if (e.key === "Enter") setActive(i); });
+      index.appendChild(it);
+    });
+    const heroImgs = Array.from(hero.children);
+    const items = Array.from(index.querySelectorAll(".item"));
+
+    function setActive(i) {
+      active = (i + COLLECTIONS.length) % COLLECTIONS.length;
+      const c = COLLECTIONS[active];
+      document.documentElement.style.setProperty("--ac", c.accent);
+      heroImgs.forEach((im, k) => im.classList.toggle("on", k === active));
+      items.forEach((it, k) => it.classList.toggle("on", k === active));
+      document.getElementById("issue").textContent = `KOLEKSİYON ${pad(active + 1)} / ${pad(COLLECTIONS.length)}`;
+
+      main.innerHTML = `
+        <div class="ghost-num anim">${pad(active + 1)}</div>
+        <div class="eyebrow anim">${c.tag}</div>
+        <h2 class="title anim d2">${c.title}</h2>
+        <div class="facts anim d3"><span>${c.years}</span><span>${c.filmCount} Film</span><span><b>★ ${c.rating}</b> IMDb</span></div>
+        <p class="lead anim d3">${c.description}</p>
+        <div class="actions anim d4">
+          <button class="btn-play" type="button">▶ Seriyi Aç</button>
+          <button class="btn-line" type="button">+ Listeme Ekle</button>
+        </div>`;
+
+      timeline.innerHTML = `
+        <div class="tl-head"><span>Kronoloji</span><span>${c.films.length} / ${c.filmCount} film gösteriliyor</span></div>
+        <div class="tl-track">
+          ${c.films.map((f) => `
+            <div class="film anim d4"><div class="pic"><img src="${f.poster}" alt="" /></div>
+              <div class="yr">${f.year}</div><div class="nm">${f.title}</div><div class="rt">★ ${f.rating}</div></div>`).join("")}
+        </div>`;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") setActive(active + 1);
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") setActive(active - 1);
+    });
+
+    setActive(0);
+  </script>
+</body>
+</html>

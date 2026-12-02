@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lobi Gişesi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&display=swap">
+<style>
+/* Düzen: üstte taslak sekmeleri + seri çipleri, ortada Lobi sahnesi (marki + afiş vitrinleri),
+   sahnenin altında gişe bölgesi üç farklı yorumla: gişe kulübesi, kepenkli seans panosu, dev bilet. */
+:root{color-scheme:dark;--bg:#07060a;--ink:#f3eee6;--muted:#a8a0b0;--dim:#6e6777;--gold:#e3c27a;--brass:#a87b2c;--brass-hi:#f0d48a;
+  --cream:#f6efdf;--paper:#f1e5ca;--paper-ink:#2b1d14;--ox:#5e1a1f;--red:#c8392e;--ar:89 175 207;
+  --display:Georgia,"Times New Roman",serif;--sans:Outfit,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--poster:"Bebas Neue",Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+button{font:inherit;color:inherit}
+img{max-width:100%}
+.page{max-width:1400px;margin:0 auto;padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.top h1{margin:0;font:italic 700 clamp(30px,4vw,44px)/1 var(--display);text-wrap:balance}
+.top p{margin:8px 0 0;color:var(--muted);font-size:13.5px;max-width:640px;line-height:1.5}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{display:flex;flex-direction:column;gap:2px;flex:1 1 170px;min-width:0;padding:10px 14px;border:0;border-radius:10px;background:#141118;box-shadow:inset 0 0 0 1px #2a2530;cursor:pointer;text-align:left}
+.tab b{font-size:14px;font-weight:800}
+.tab span{font:500 10px/1.3 var(--mono);letter-spacing:.1em;color:var(--dim)}
+.tab.on{background:#1d1822;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.tab.on span{color:var(--gold)}
+.tab:focus-visible,.chip:focus-visible,.act:focus-visible,.stage button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{display:flex;align-items:center;gap:7px;padding:7px 11px;border:0;border-radius:999px;background:#120f15;box-shadow:inset 0 0 0 1px #2a2530;font-size:12.5px;font-weight:700;color:#cfc8d6;cursor:pointer}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip.on{background:#1e1923;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff}
+.stage{position:relative;width:100%;height:clamp(640px,54vw,770px);border-radius:18px;overflow:hidden;background:#0b0809;isolation:isolate}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.hint{color:var(--dim);font:500 11px var(--mono);letter-spacing:.08em}
+.hint kbd{font:inherit;padding:1px 6px;border-radius:4px;background:#1a161d;color:var(--muted)}
+.act{padding:7px 12px;border:0;border-radius:8px;background:#1a161d;box-shadow:inset 0 0 0 1px #2e2834;font-size:12px;font-weight:700;color:#e8e2ec;cursor:pointer}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:22px}
+.note{padding:14px 16px;border-radius:12px;background:#0f0d12;box-shadow:inset 0 0 0 1px #221e27;font-size:13px;line-height:1.55;color:#c9c2d0}
+.note h3{margin:0 0 6px;font:italic 700 19px var(--display);color:var(--ink)}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note li+li{margin-top:3px}
+.note.on{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.note .data{display:block;margin-top:8px;font:500 11px/1.4 var(--mono);color:var(--dim);letter-spacing:.04em}
+.toast{position:absolute;left:50%;top:14px;z-index:80;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#000d;box-shadow:inset 0 0 0 1px #ffffff22;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.toast.on{opacity:1}
+
+/* ============ Lobi (uygulamadaki sahnenin sade kopyası) ============ */
+.kb{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#140a0d 0%,#1f0f14 58%,#3a1219 58.2%,#1a080b 100%)}
+.kb-floor{position:absolute;left:0;right:0;top:58.2%;bottom:0;background:radial-gradient(circle,#c99a3517 0 3px,transparent 3.5px) 0 0/34px 22px}
+.mq{position:absolute;left:50%;top:2.6%;z-index:4;transform:translateX(-50%);padding:8px 26px 9px;border-radius:8px;background:#0d0705;border:3px solid #c99a35;box-shadow:0 0 30px #ffcf6a33;white-space:nowrap;text-align:center}
+.mq::before{content:"";position:absolute;inset:-10px;border:6px dotted #ffe3a0;border-radius:12px;opacity:.85;pointer-events:none}
+.mq small{display:block;font:700 9px var(--mono);letter-spacing:.34em;color:#e3c27a}
+.mq b{display:flex;gap:3px;justify-content:center;margin-top:5px}
+.mq b span{display:grid;place-items:center;min-width:22px;height:30px;padding:0 3px;background:#f6efdf;color:#160c0a;font:400 24px/1 var(--poster)}
+.mq b span.sp{min-width:9px;background:transparent}
+.wall3d{position:absolute;left:0;right:0;top:15.5%;height:39%;perspective:1100px;perspective-origin:50% 40%}
+.case{position:absolute;left:50%;top:0;height:100%;aspect-ratio:2/3.3;transform-style:preserve-3d;transition:transform .56s cubic-bezier(.2,.8,.2,1),opacity .36s;cursor:pointer;padding:0;border:0;background:none}
+.case-in{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px}
+.case-frame{position:relative;flex:1;min-height:0;padding:6px;border-radius:4px;background:linear-gradient(135deg,#f0d48a,#a87b2c 40%,#e9c873 60%,#7c5a1c);box-shadow:0 14px 26px -10px #000}
+.case-frame img{display:block;width:100%;height:100%;object-fit:cover}
+.case-dim{position:absolute;inset:0;border-radius:4px;background:#0a0406;opacity:.55;transition:opacity .36s;pointer-events:none}
+.case-bulbs{position:absolute;inset:-8px;border:5px dotted #fff1c4;border-radius:8px;opacity:0;transition:opacity .36s;pointer-events:none}
+.case-plate{flex:none;align-self:center;padding:3px 9px;border-radius:2px;background:linear-gradient(180deg,#e9c873,#a87b2c);color:#2a1a06;font:700 8.5px var(--mono);letter-spacing:.2em;white-space:nowrap}
+.case-plate.seen{background:#6b1d1d;color:#ffd9cf}.case-plate.soon{background:#1c1c1c;color:#e3c27a}
+.case.on .case-dim{opacity:0}.case.on .case-bulbs{opacity:1}
+.boot .case{transition:none!important}
+
+/* Gişe bölgesi: her taslak aynı kutuya yerleşir (uygulamadaki .fsa-box yeri). */
+.gise{position:absolute;left:50%;bottom:12px;z-index:5;width:min(1260px,95%);height:clamp(250px,38%,290px);transform:translateX(-50%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 13px;border-radius:6px;border:1.5px solid currentColor;background:transparent;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.play::before{content:"";width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.stamp{display:inline-block;padding:2px 8px;border:2px solid currentColor;border-radius:4px;font:700 10px/1.2 var(--mono);letter-spacing:.16em;white-space:nowrap;transform:rotate(-4deg)}
+
+/* ============ 1 · GİŞE KULÜBESİ ============ */
+.g1{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr) minmax(0,.78fr);grid-template-rows:minmax(0,1fr) 40px;column-gap:0}
+.g1-wing,.g1-booth{min-width:0;min-height:0}
+.g1-wing{grid-row:1;position:relative;display:flex;flex-direction:column;gap:9px;padding:14px 16px 12px;
+  background:repeating-linear-gradient(90deg,#ffffff07 0 2px,transparent 2px 14px),linear-gradient(180deg,#3a1a17,#24100e);box-shadow:inset 0 0 0 2px #a87b2c88,inset 0 3px 0 #f0d48a55}
+.g1-left{grid-column:1;border-radius:14px 0 0 0}
+.g1-right{grid-column:3;border-radius:0 14px 0 0;justify-content:center}
+.g1-sign{align-self:flex-start;padding:4px 10px;border-radius:3px;background:var(--ox);box-shadow:inset 0 0 0 1px #e3c27a99;color:#f6e3b4;font:700 9.5px var(--mono);letter-spacing:.24em}
+.g1-rail{position:relative;height:4px;margin:4px 4px 0;border-radius:2px;background:linear-gradient(180deg,#f0d48a,#7c5a1c)}
+.g1-tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:-2px}
+.g1-tag{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;padding:8px 2px 6px;border:0;border-radius:5px;background:linear-gradient(180deg,#f6efdf,#e2d4b4);color:#2a1a10;cursor:pointer;box-shadow:0 6px 10px -4px #000c;transform-origin:50% -14px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.g1-tag::before{content:"";position:absolute;left:50%;top:-15px;width:1.5px;height:15px;margin-left:-.75px;background:#c99a35}
+.g1-tag::after{content:"";position:absolute;left:50%;top:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#3a1a17}
+.g1-tag b{margin-top:6px;font:700 clamp(14px,1.25vw,18px)/1 var(--mono);font-variant-numeric:tabular-nums}
+.g1-tag small{font:700 8px var(--mono);letter-spacing:.16em;color:#7a5a3a;min-height:9px}
+.g1-tag.on{background:linear-gradient(180deg,#f7dc93,#c99a35);transform:rotate(-3deg);box-shadow:0 0 0 2px #fff1c4,0 8px 16px -4px #000}
+.g1-fin{margin:auto 0 0;font:500 11px/1.45 var(--mono);color:#d9c6a6}
+.g1-fin b{color:var(--gold);font-weight:700}
+.g1-booth{grid-row:1/3;grid-column:2;position:relative;display:flex;flex-direction:column;padding:0 10px;background:linear-gradient(180deg,#2a1210,#1b0b0a)}
+.g1-arch{position:relative;flex:1;min-height:0;padding:7px 7px 0;border-radius:150px 150px 0 0/120px 120px 0 0;background:linear-gradient(135deg,#f0d48a,#a87b2c 35%,#e9c873 55%,#7c5a1c);box-shadow:0 -10px 30px -12px #ffcf6a55}
+.g1-glass{position:relative;height:100%;overflow:hidden;border-radius:143px 143px 0 0/113px 113px 0 0;padding:30px 44px 24px;text-align:center;
+  background:radial-gradient(70% 90% at 50% 100%,#3b2516,#140b08 75%);box-shadow:inset 0 0 0 1px #00000088,inset 0 10px 30px #0008}
+.g1-word{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:700 11px var(--mono);letter-spacing:.6em;padding-left:.6em;color:#e3c27a}
+.g1-txt{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+.g1-txt .ro{font:700 10px var(--mono);letter-spacing:.3em;color:#c9a66a}
+.g1-txt h2{margin:0;max-width:100%;font:italic 700 clamp(18px,1.75vw,26px)/1.1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(180deg,#fff3c8 10%,#e3c27a 50%,#a87b2c 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.g1-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;font:500 11px var(--mono);color:#d9c6a6}
+.g1-meta .stamp{transform:rotate(-3deg) scale(.92)}
+.stamp.seen{color:#ff7a6a}.stamp.next{color:rgb(var(--ar))}.stamp.soon{color:var(--gold)}.stamp.open{color:#c9b9a6}
+.g1-tg{margin:0;font:italic 14px/1.3 var(--display);color:#f0c987}
+.g1-ov{margin:0;max-width:62ch;font-size:12.5px;line-height:1.45;color:#d8cbb7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g1-cast{margin:0;font-size:11.5px;color:#bba98f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.g1-cast em{font:700 8.5px var(--mono);font-style:normal;letter-spacing:.2em;color:#8f7a5c;margin-right:6px}
+.g1-glare{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 18%,#ffffff12 24%,transparent 31%,transparent 62%,#ffffff0a 66%,transparent 72%)}
+.g1-grille{position:absolute;left:50%;bottom:-26px;z-index:3;width:84px;height:52px;margin-left:-42px;border-radius:50%;background:radial-gradient(circle,#0009 0 1.6px,transparent 2.1px) 0 0/7px 7px,radial-gradient(circle,#c99a3588,#7c5a1c88);box-shadow:inset 0 0 0 2px #e3c27a;pointer-events:none}
+.g1-counter{position:relative;z-index:4;flex:none;height:44px;margin:0 -10px;background:linear-gradient(180deg,#e9c873 0 3px,#4a2a1c 3px,#2a1510);box-shadow:0 -1px 0 #0008}
+.g1-slot{position:absolute;left:50%;top:3px;width:min(300px,70%);height:50px;transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.g1-slot::before{content:"";position:absolute;left:0;right:0;top:0;z-index:2;height:5px;border-radius:0 0 4px 4px;background:#0b0504;box-shadow:inset 0 -1px 0 #e3c27a66}
+.g1-ticket{position:absolute;left:8px;right:8px;top:0;height:46px;display:grid;grid-template-columns:minmax(0,1fr) 58px;border-radius:0 0 5px 5px;background:linear-gradient(180deg,#f3e6c8,#dcc79c);color:#3b2414;transform:translateY(-102%);box-shadow:0 6px 10px -4px #000a}
+.g1-ticket.out{transform:none}
+.g1-ticket .tm{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 10px 4px 12px;min-width:0;border-right:2px dashed #3b241466;font:700 8px/1.2 var(--mono);letter-spacing:.14em}
+.g1-ticket .tm b{font:italic 700 13px/1.15 var(--display);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g1-ticket .ts{display:grid;place-items:center;font:700 13px var(--mono);box-shadow:inset 0 -4px 0 rgb(var(--ar)/.85)}
+.g1-acts{display:flex;flex-direction:column;gap:8px}
+.g1-acts .btn{width:100%;justify-content:flex-start;border-radius:999px;padding-left:16px}
+.g1-acts .btn.play{border-color:transparent;background:linear-gradient(180deg,#f7dc93,#c99a35);color:#2a1a06;box-shadow:inset 0 -3px 0 #7c5a1c,0 6px 12px -6px #000}
+.g1-acts .btn:not(.play){color:#f2e2bf;border-color:#a87b2c;background:#1a0c0b88}
+.g1-acts .btn.seen{color:#ff9a8a;border-color:#ff7a6a88}
+.g1-base{grid-row:2;background:linear-gradient(180deg,#e9c873 0 3px,#4a2a1c 3px,#2a1510)}
+.g1-base.l{grid-column:1;border-radius:0 0 0 10px}.g1-base.r{grid-column:3;border-radius:0 0 10px 0}
+
+/* ============ 2 · SEANS PANOSU (kepenkli) ============ */
+.g2{display:flex;flex-direction:column;gap:10px;padding:12px 16px 0;border-radius:12px;background:linear-gradient(180deg,#16161a,#0b0b0d);box-shadow:inset 0 0 0 2px #2c2c32,inset 0 0 0 5px #0a0a0c,inset 0 0 0 6px #3a3a42,0 24px 44px -16px #000;overflow:hidden}
+.g2::before,.g2::after{content:"";position:absolute;top:9px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9a9aa6,#3a3a42)}
+.g2::before{left:9px}.g2::after{right:9px}
+.g2-head{display:flex;align-items:center;gap:14px;padding:0 6px;font:700 10px var(--mono);letter-spacing:.24em;color:#f5c542}
+.g2-head .g2-series{color:#c9c6bd}
+.g2-head .g2-clockw{margin-left:auto;display:flex;align-items:center;gap:8px;color:#8d8a84}
+.g2-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:18px}
+.g2-main,.g2-side{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.fr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px}
+.fc{position:relative;display:grid;place-items:center;aspect-ratio:var(--fa,.72);border-radius:2px;background:linear-gradient(180deg,#26262b 50%,#1c1c20 50%);box-shadow:inset 0 0 0 1px #000a;perspective:120px;contain:strict}
+.fc::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:#000c}
+.fc b{display:block;font:400 var(--fs,20px)/1 var(--poster);color:#f3ead8;transform-origin:50% 50%}
+.g2-title{--fs:clamp(16px,1.55vw,24px)}
+.g2-meta{--fs:clamp(11px,.95vw,14px);--fa:.7}
+.g2-meta .fc b{font-family:var(--mono);font-weight:700}
+.g2-tag{--fs:clamp(11px,.95vw,14px);--fa:.7}
+.g2-tag .fc{background:linear-gradient(180deg,#2a2418 50%,#201b12 50%)}
+.g2-tag .fc b{color:#f5c542;font-family:var(--mono);font-weight:700}
+.g2-state{display:flex;align-items:center;gap:10px}
+.g2-lamp{flex:none;width:12px;height:12px;border-radius:50%;background:#2a2a2e;box-shadow:inset 0 0 0 1px #000}
+.g2-lamp.open{background:#4ee38a;box-shadow:0 0 10px #4ee38a99}.g2-lamp.next{background:#f5c542;box-shadow:0 0 10px #f5c54299}
+.g2-lamp.seen{background:#ff5a4a;box-shadow:0 0 10px #ff5a4a99}.g2-lamp.soon{background:#6aa8ff;box-shadow:0 0 10px #6aa8ff99}
+.g2-status{--fs:clamp(12px,1.05vw,16px);flex:none;width:clamp(150px,16vw,220px)}
+.g2-state .lbl{font:700 9px var(--mono);letter-spacing:.22em;color:#8d8a84}
+.g2-th{display:grid;grid-template-columns:repeat(3,84px);gap:14px;padding:0 4px 0 18px;font:700 9px var(--mono);letter-spacing:.24em;color:#f5c542}
+.g2-rows{display:flex;flex-direction:column;gap:5px}
+.g2-row{position:relative;display:grid;grid-template-columns:repeat(3,84px);gap:14px;justify-content:start;padding:3px 4px 3px 18px;border:0;border-radius:4px;background:transparent;cursor:pointer;text-align:left}
+.g2-row::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#2a2a2e}
+.g2-row.on{background:#f5c5421a;box-shadow:inset 0 0 0 1px #f5c54266}
+.g2-row.on::before{background:#f5c542;box-shadow:0 0 8px #f5c542}
+.g2-row .fr{--fs:12px;--fa:.7}
+.g2-row .fr .fc b{font-family:var(--mono);font-weight:700}
+.g2-acts{margin-top:auto;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px}
+.key{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 8px;border:0;border-radius:5px;background:linear-gradient(180deg,#2e2e34,#202024);box-shadow:inset 0 -3px 0 #0009,inset 0 0 0 1px #3c3c44;color:#e9e4da;font:700 10.5px var(--mono);letter-spacing:.1em;cursor:pointer;white-space:nowrap}
+.key:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 #0009,inset 0 0 0 1px #3c3c44}
+.key.play{background:linear-gradient(180deg,#f7d46a,#d9a72c);color:#1d1504;box-shadow:inset 0 -3px 0 #7a5a10}
+.key.seen{color:#ff8a7a}
+.g2-ticker{flex:none;height:30px;margin:0 -16px;overflow:hidden;background:#050506;border-top:1px solid #2c2c32;display:flex;align-items:center}
+.g2-tick{display:flex;flex:none;white-space:nowrap;font:700 11.5px var(--mono);letter-spacing:.16em;color:#f5c542;animation:g2-scroll var(--dur,40s) linear infinite;will-change:transform}
+.g2-tick span{padding-right:60px}
+.g2-tick i{font-style:normal;color:#f3ead8}
+@keyframes g2-scroll{to{transform:translateX(-50%)}}
+
+/* ============ 3 · DEV BİLET ============ */
+.g3{display:flex;align-items:stretch;padding:4px 0 2px}
+.g3-ticket{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(250px,.42fr);border-radius:10px;color:var(--paper-ink);
+  background:radial-gradient(circle at 80% 30%,#ffffff40,transparent 40%),repeating-linear-gradient(135deg,#00000006 0 2px,transparent 2px 7px),linear-gradient(180deg,#f4e9d0,#e6d5b1);box-shadow:0 26px 40px -18px #000,0 2px 0 #c9b48a}
+.g3-main{position:relative;min-width:0;display:flex;flex-direction:column;gap:5px;padding:14px 20px 14px 30px;overflow:hidden}
+.g3-main::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;border-radius:10px 0 0 10px;background:rgb(var(--ar))}
+.g3-hd{display:flex;justify-content:space-between;gap:12px;font:700 9px var(--mono);letter-spacing:.24em;color:#8a6a4a}
+.g3-main h2{margin:2px 0 0;font:400 clamp(28px,2.7vw,40px)/.95 var(--poster);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g3-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font:500 11px var(--mono);color:#5a4334}
+.g3 .stamp.seen{color:#b3261e}.g3 .stamp.next{color:color-mix(in srgb,rgb(var(--ar)) 55%,#1b2228)}.g3 .stamp.open{color:#6b5a4e}.g3 .stamp.soon{color:#9a6a1c}
+.g3-tg{margin:0;font:italic 14px/1.3 var(--display);color:#a3322a}
+.g3-ov{margin:0;max-width:78ch;font-size:12.5px;line-height:1.45;color:#4a382c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g3-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.g3-cast{display:flex;align-items:center;gap:7px;min-width:0}
+.g3-cast img{width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #f4e9d0,0 0 0 3px #8a6a4a66;filter:sepia(.35)}
+.g3-cast img+img{margin-left:-14px}
+.g3-cast span{font-size:11px;line-height:1.25;color:#5a4334;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.g3-cast em{font:700 8px var(--mono);font-style:normal;letter-spacing:.2em;color:#8a6a4a}
+.g3-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:none}
+.g3-acts .btn{min-height:34px;color:#3b2414;border-color:#3b241488}
+.g3-acts .btn.play{background:#2b1d14;border-color:#2b1d14;color:#f4e9d0}
+.g3-acts .btn.seen{color:#b3261e;border-color:#b3261e88}
+.g3-big{position:absolute;right:26px;top:36%;padding:6px 14px;border:3px solid #b3261e;border-radius:6px;color:#b3261e;font:700 22px var(--mono);letter-spacing:.2em;transform:rotate(-9deg);opacity:.82;pointer-events:none}
+.g3-perf{position:relative}
+.g3-perf::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;border-left:2px dashed #2b1d1455}
+.g3-perf i{position:absolute;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#220b0e}
+.g3-perf i:first-child{top:-11px}.g3-perf i:last-child{bottom:-11px}
+.g3-stubw{position:relative;min-width:0}
+.g3-stub{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:12px 18px 12px 8px;border-radius:0 10px 10px 0;transform-origin:0 0}
+.g3-sh{display:flex;justify-content:space-between;font:700 9px var(--mono);letter-spacing:.24em;color:#8a6a4a}
+.g3-hall{display:flex;flex-direction:column;align-items:center;gap:3px}
+.g3-screen{width:78%;height:5px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#2b1d1455;margin-bottom:3px}
+.g3-srow{display:flex;align-items:center;gap:3px}
+.g3-srow em{width:10px;font:700 8px var(--mono);font-style:normal;color:#8a6a4a;text-align:center}
+.g3-seat{width:12px;height:10px;padding:0;border:0;border-radius:3px 3px 2px 2px;background:#2b1d1430;cursor:pointer}
+.g3-seat:hover{background:#2b1d1466}
+.g3-seat.on{background:rgb(var(--ar));box-shadow:0 0 0 1.5px #2b1d14}
+.g3-seat.gap{margin-left:7px}
+.g3-pick{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.g3-pick b{font:400 22px/1 var(--poster);letter-spacing:.04em}
+.g3-pick span{font:700 9px var(--mono);letter-spacing:.14em;color:#8a6a4a}
+.g3-times{display:flex;gap:5px}
+.g3-time{flex:1;min-width:0;padding:4px 0 3px;border:1.5px solid #2b1d1455;border-radius:4px;background:transparent;font:700 12px/1.1 var(--mono);color:#3b2414;cursor:pointer;font-variant-numeric:tabular-nums}
+.g3-time small{display:block;font-size:7.5px;letter-spacing:.14em;color:#8a6a4a;min-height:8px}
+.g3-time.on{background:#2b1d14;border-color:#2b1d14;color:#f4e9d0}.g3-time.on small{color:#e3c27a}
+.g3-bar{flex:none;height:22px;margin-top:auto;opacity:.85}
+.g3-torn{position:absolute;inset:8px 12px 8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #e3c27a55;border-radius:6px;color:#e3c27a;text-align:center;font:700 10px/1.5 var(--mono);letter-spacing:.18em}
+.g3-torn b{font:400 26px/1 var(--poster);letter-spacing:.06em;color:#f6efdf}
+.g3-ticket.torn{grid-template-columns:minmax(0,1fr) 18px minmax(250px,.42fr);background:none;box-shadow:none}
+.g3-ticket.torn .g3-main{border-radius:10px 0 0 10px;background:radial-gradient(circle at 80% 30%,#ffffff40,transparent 40%),repeating-linear-gradient(135deg,#00000006 0 2px,transparent 2px 7px),linear-gradient(180deg,#f4e9d0,#e6d5b1);box-shadow:0 26px 40px -18px #000}
+.g3-ticket.torn .g3-perf{background:linear-gradient(90deg,#ead9b6 0 50%,transparent 50%);clip-path:polygon(0 0,50% 0,62% 4%,50% 8%,62% 12%,50% 16%,62% 20%,50% 24%,62% 28%,50% 32%,62% 36%,50% 40%,62% 44%,50% 48%,62% 52%,50% 56%,62% 60%,50% 64%,62% 68%,50% 72%,62% 76%,50% 80%,62% 84%,50% 88%,62% 92%,50% 96%,50% 100%,0 100%)}
+.g3-ticket.torn .g3-perf::before,.g3-ticket.torn .g3-perf i{display:none}
+
+/* ============ 4 · SİNEMASKOP ============ */
+.g4{border-radius:14px;overflow:hidden;background:#0a0708;box-shadow:0 0 0 1px #ffffff14,0 26px 46px -18px #000}
+.g4-bg{position:absolute;inset:0;overflow:hidden}
+.g4-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;animation:g4-drift 18s ease-in-out infinite alternate}
+@keyframes g4-drift{from{transform:scale(1.08) translateX(-1.4%)}to{transform:scale(1.02) translateX(1.4%)}}
+.g4-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0708f5 0%,#0a0708e0 36%,#0a070870 62%,#0a070833 100%),linear-gradient(0deg,#0a0708ee 0%,transparent 48%)}
+.g4-in{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px);gap:26px;padding:18px 22px 22px 30px}
+.g4-info{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.g4-eye{font:700 10px var(--mono);letter-spacing:.26em;color:var(--gold)}
+.g4-info h2{margin:0;font:italic 700 clamp(26px,2.6vw,38px)/1.04 var(--display);color:#fff;text-shadow:0 2px 18px #000c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g4-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.g4-meta span:not(.stamp){padding:3px 8px;border-radius:4px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1f;font:600 11px var(--mono);color:#ece4d6}
+.g4-meta .stamp{margin-left:4px}
+.g4-tg{margin:2px 0 0;font:italic 15px/1.3 var(--display);color:#f0c987}
+.g4-ov{margin:0;max-width:70ch;font-size:13px;line-height:1.45;color:#e6dccbcc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g4-cast{margin-top:auto;display:flex;gap:16px;min-width:0;overflow:hidden}
+.g4-p{display:flex;align-items:center;gap:9px;min-width:0;flex:0 1 auto}
+.g4-p img{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ffffff2a}
+.g4-p b{display:block;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
+.g4-p small{display:block;font-size:11px;color:#bfb3a2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.g4-dir{flex:none;align-self:center;padding-left:14px;border-left:1px solid #ffffff22;font-size:11px;color:#bfb3a2}
+.g4-dir b{display:block;font-size:12.5px;color:#fff}
+.g4-side{display:flex;flex-direction:column;gap:9px;min-height:0;padding:14px 16px;border-radius:10px;background:#0b0809d0;box-shadow:inset 0 0 0 1px #ffffff1c}
+.g4-lbl{font:700 9.5px var(--mono);letter-spacing:.24em;color:#a99c8a}
+.g4-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.g4-time{padding:7px 0 5px;border:0;border-radius:6px;background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff22;font:700 15px/1.1 var(--mono);color:#f3ece0;cursor:pointer;font-variant-numeric:tabular-nums}
+.g4-time small{display:block;min-height:9px;font-size:8px;letter-spacing:.14em;color:#a99c8a}
+.g4-time.on{background:var(--gold);box-shadow:none;color:#1d1206}.g4-time.on small{color:#5a3d10}
+.g4-fin{font:500 11px var(--mono);color:#cbbfae}.g4-fin b{color:#fff}
+.g4-acts{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g4-acts .btn{min-height:34px;color:#f3ece0;border-color:#ffffff40}
+.g4-acts .btn.play{grid-column:1/-1;min-height:40px;border-color:transparent;background:var(--gold);color:#1d1206;font-size:13px}
+.g4-acts .btn.seen{color:#ff9a8a;border-color:#ff7a6a88}
+.g4-prog{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:2px;height:5px}
+.g4-prog i{flex:var(--rt) 1 0;background:#ffffff1f}
+.g4-prog i.seen{background:rgb(var(--ar)/.85)}
+.g4-prog i.on{background:#fff}
+
+/* ============ 5 · NEON GİŞE ============ */
+.g5{border-radius:14px;overflow:hidden;box-shadow:inset 0 0 90px #000,0 26px 46px -18px #000;
+  background:linear-gradient(#0000 0 0),repeating-linear-gradient(180deg,#00000066 0 2px,transparent 2px 24px),repeating-linear-gradient(90deg,#00000044 0 2px,transparent 2px 56px),radial-gradient(80% 120% at 40% 0%,#2b1520,#120a0e 70%)}
+.g5-in{position:relative;height:100%;display:grid;grid-template-columns:150px minmax(0,1fr) minmax(250px,300px);gap:24px;padding:18px 22px 18px 20px}
+.g5-sign{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border-right:1px solid #ffffff10;padding-right:18px}
+.g5-word{font:700 38px/1 var(--sans);letter-spacing:.12em;color:#ffe3f0;text-shadow:0 0 4px #fff,0 0 10px #ff4fa0,0 0 22px #ff4fa0,0 0 44px #ff2f8a;animation:g5-buzz 7s linear infinite}
+@keyframes g5-buzz{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}95.5%{opacity:.5}96.5%{opacity:1}}
+.g5-open{padding:4px 12px;border:2px solid #9dffc8;border-radius:8px;font:700 13px/1 var(--mono);letter-spacing:.3em;color:#e6fff0;text-shadow:0 0 8px #3dff9a;box-shadow:0 0 10px #3dff9a88,inset 0 0 10px #3dff9a55}
+.g5-open.off{border-color:#5a5a62;color:#77777f;text-shadow:none;box-shadow:none}
+.g5-main{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}
+.g5-eye{font:700 10px var(--mono);letter-spacing:.28em;color:#b9e8ff;text-shadow:0 0 8px #49c2ff}
+.g5-main h2{margin:0;font:italic 700 clamp(24px,2.4vw,36px)/1.1 var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 2px #fff,0 0 8px rgb(var(--ar)),0 0 18px rgb(var(--ar)/.75)}
+.g5-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font:600 11.5px var(--mono);color:#d9cfe0}
+.g5-meta .stamp{text-shadow:0 0 8px currentColor;box-shadow:0 0 8px currentColor}
+.g5-tg{margin:0;font:italic 15px/1.3 var(--display);color:#ffc2dd;text-shadow:0 0 10px #ff4fa088}
+.g5-ov{margin:0;max-width:68ch;font-size:13px;line-height:1.45;color:#cfc4d4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g5-stars{margin-top:auto;display:flex;align-items:center;gap:14px;min-width:0;overflow:hidden}
+.g5-stars em{flex:none;font:700 9px var(--mono);font-style:normal;letter-spacing:.24em;color:#ffd36a;text-shadow:0 0 8px #ffb02e}
+.g5-star{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:76px;text-align:center}
+.g5-star img{width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgb(var(--ar)),0 0 12px rgb(var(--ar)/.8)}
+.g5-star span{font-size:10.5px;line-height:1.2;color:#eee6f2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g5-side{display:flex;flex-direction:column;gap:9px;min-height:0;padding:12px 14px;border-radius:10px;background:#07040699;box-shadow:inset 0 0 0 1px #ffffff14}
+.g5-lbl{font:700 9.5px var(--mono);letter-spacing:.24em;color:#ff9ec8;text-shadow:0 0 8px #ff4fa088}
+.g5-leds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.g5-led{padding:7px 0 5px;border:0;border-radius:5px;background:#120406;box-shadow:inset 0 0 0 1px #3a1014,inset 0 2px 8px #000;font:700 17px/1 var(--mono);color:#ff5a3c55;cursor:pointer;font-variant-numeric:tabular-nums}
+.g5-led small{display:block;margin-top:3px;min-height:8px;font-size:7.5px;letter-spacing:.16em;color:#ff5a3c55}
+.g5-led.on{color:#ff6a48;text-shadow:0 0 6px #ff3a1a,0 0 14px #ff3a1a99}.g5-led.on small{color:#ff8a6a}
+.g5-fin{font:500 11px var(--mono);color:#c9bccf}.g5-fin b{color:#fff}
+.g5-acts{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g5-acts .btn{min-height:34px;color:#f4e9ff;border-color:#c7a8ff88;box-shadow:0 0 8px #a06aff44,inset 0 0 8px #a06aff33}
+.g5-acts .btn.play{grid-column:1/-1;min-height:40px;color:#fff;border-color:rgb(var(--ar));background:rgb(var(--ar)/.22);box-shadow:0 0 14px rgb(var(--ar)/.7),inset 0 0 12px rgb(var(--ar)/.5);text-shadow:0 0 8px rgb(var(--ar));font-size:13px}
+.g5-acts .btn.seen{color:#ffb3a8;border-color:#ff6a5a;box-shadow:0 0 10px #ff4a3a66,inset 0 0 8px #ff4a3a44}
+
+  .stage{height:auto}
+  .kb{position:relative;inset:auto;min-height:440px;padding-bottom:16px}
+  .mq b span{min-width:16px;height:24px;font-size:18px}
+  .wall3d{position:relative;top:auto;margin-top:96px;height:300px}
+  .gise{position:relative;left:auto;bottom:auto;transform:none;width:auto;height:auto;margin:18px 12px 0}
+  .g1{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .g1-booth{grid-row:auto;grid-column:auto;order:-1;min-height:300px;padding:0}
+  .g1-wing,.g1-left,.g1-right{grid-row:auto;grid-column:auto;border-radius:0}
+  .g1-right{border-radius:0 0 12px 12px}
+  .g1-base{display:none}
+  .g1-glass{padding:30px 22px 26px}
+  .g2-body{grid-template-columns:minmax(0,1fr)}
+  .g2-acts{grid-template-columns:1fr 1fr 1fr}
+  .g3-ticket,.g3-ticket.torn{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 18px auto}
+  .g3-stubw{min-height:250px}
+  .g3-perf::before{left:14px;right:14px;top:50%;bottom:auto;border-left:0;border-top:2px dashed #2b1d1455}
+  .g3-perf i{top:50%!important;bottom:auto!important;margin:-11px 0 0}
+  .g3-perf i:first-child{left:-11px}.g3-perf i:last-child{left:auto;right:-11px}
+  .g3-foot{flex-direction:column;align-items:stretch}
+  .g3-acts{justify-content:flex-start}
+  .g3-ticket.torn .g3-perf{clip-path:none;background:none}
+  .g3-stub{padding:10px 16px}
+  .g4-in,.g5-in{grid-template-columns:minmax(0,1fr);height:auto;min-height:100%}
+  .g4,.g5{min-height:560px}
+  .g4-info h2,.g5-main h2{white-space:normal}
+  .g4-cast,.g5-stars{flex-wrap:wrap}
+  .g4-dir{border-left:0;padding-left:0}
+  .g5-sign{flex-direction:row;border-right:0;padding-right:0;justify-content:flex-start}
+  .g5-word{font-size:26px}
+  .g5-star{width:64px}
+
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1>Lobi gişesi · 5 taslak</h1>
+      <p>Lobi ekranının altındaki gişe camı için yorumlar; yeni olanlar 4 · Sinemaskop ve 5 · Neon Gişe. Üst kısım uygulamadaki Lobi'yle aynı; değişen yalnız alttaki gişe. Bilgiler TMDB'den, yeni bir istek gerekmiyor. İzlenenler örnek: Harry Potter 3/8, Yüzüklerin Efendisi 3/3, Kara Şövalye 2/3.</p>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="rail" id="rail" aria-label="Seri"></div>
+  <div class="stage" id="stage"></div>
+  <div class="bar">
+    <div class="hint" id="hint"></div>
+    <button type="button" class="act" id="toggle">İzlendi olarak işaretle · W</button>
+  </div>
+  <div class="notes" id="notes"></div>
+</div>
+<script src="data.js"></script>
+<script>
+(() => {
+  "use strict";
+  const SERIES = window.SERI_SINEMA;
+  const $ = id => document.getElementById(id);
+  const Q = sel => $("stage").querySelector(sel);
+  const QA = sel => $("stage").querySelectorAll(sel);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = () => innerWidth <= 820;
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const up = t => /^[\x00-\x7f]*$/.test(String(t)) ? String(t).toUpperCase() : String(t).toLocaleUpperCase("tr-TR");
+  const latin = t => /^[\x00-\x7f]*$/.test(String(t)) ? ' lang="en"' : "";
+  const rgb = h => parseInt(h.slice(0, 2), 16) + " " + parseInt(h.slice(2, 4), 16) + " " + parseInt(h.slice(4, 6), 16);
+  const anim = (el, kf, o) => (el && !reduce && el.animate) ? el.animate(kf, o) : null;
+  const pad = n => String(n).padStart(2, "0");
+  const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const DAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  const dayWord = (d, now = new Date()) => {
+    const a = new Date(d); a.setHours(0, 0, 0, 0); const b = new Date(now); b.setHours(0, 0, 0, 0);
+    const n = Math.round((a - b) / 864e5); return n <= 0 ? "" : n === 1 ? "Yarın" : DAYS[d.getDay()];
+  };
+  const durText = m => { if (!m) return ""; const h = Math.floor(m / 60), r = m % 60; return h ? h + " sa" + (r ? " " + pad(r) + " dk" : "") : r + " dk"; };
+  const roman = n => { let r = ""; [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].forEach(([v, s]) => { while (n >= v) { r += s; n -= v; } }); return r; };
+  const isoToday = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+
+  /* ---------- İzlenenler, liste, koltuk ---------- */
+  let seen = new Set();
+  SERIES.forEach(s => s.films.forEach(f => { if (f.w) seen.add(f.id); }));
+  try { const raw = localStorage.getItem("sali_gise_w"); if (raw) seen = new Set(JSON.parse(raw)); } catch (e) {}
+  const saveSeen = () => { try { localStorage.setItem("sali_gise_w", JSON.stringify([...seen])); } catch (e) {} };
+  const saved = new Set();
+  let seats = {};
+  try { seats = JSON.parse(localStorage.getItem("sali_gise_seat") || "{}") || {}; } catch (e) {}
+  const seatOf = s => seats[s.id] || { r: 3, c: 6 };
+
+  const base = (s, k) => { const f = s.films[k]; return seen.has(f.id) ? "seen" : (f.date && f.date > isoToday()) ? "soon" : "open"; };
+  const nextOf = s => s.films.findIndex((f, k) => base(s, k) === "open");
+  const stateOf = (s, k) => { const b = base(s, k); return b === "open" && k === nextOf(s) ? "next" : b; };
+  const STAMP = { seen: "İZLENDİ", soon: "YAKINDA", next: "SIRADAKİ", open: "VİZYONDA" };
+  const PLATE = { seen: "GÖSTERİLDİ", soon: "YAKINDA", next: "ŞİMDİ GÖSTERİMDE", open: "ŞİMDİ GÖSTERİMDE" };
+  const metaLine = (f, k) => roman(k + 1) + ". FİLM · " + f.y + " · " + durText(f.rt) + (f.r ? " · TMDB " + f.r.toFixed(1) : "");
+  /** Bugünkü seanslar: en erken 10 dk sonraki çeyrek, sonra süre + 25 dk arayla (uygulamadaki kural). */
+  function seansList(f) {
+    const now = new Date(), t = new Date(now), out = [];
+    t.setSeconds(0, 0); t.setMinutes(Math.ceil((t.getMinutes() + 10) / 15) * 15);
+    for (let i = 0; i < 3; i++) {
+      const start = new Date(t), end = new Date(t.getTime() + (f.rt || 120) * 60000);
+      out.push({ h: hm(start), e: hm(end), d: dayWord(start, now), ed: dayWord(end, now) });
+      t.setTime(t.getTime() + ((f.rt || 120) + 25) * 60000); t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15, 0, 0);
+    }
+    return out;
+  }
+  const actions = (s, k, cls = "btn") => {
+    const f = s.films[k], w = seen.has(f.id), l = saved.has(f.id);
+    return `<button type="button" class="${cls} play" data-play>İzlemeye Başla</button>` +
+      `<button type="button" class="${cls}" data-save aria-pressed="${l}">${l ? "Listemde" : "Listeme Ekle"}</button>` +
+      `<button type="button" class="${cls}${w ? " seen" : ""}" data-seen aria-pressed="${w}">${w ? "İzlendi ✓" : "İzledim"}</button>`;
+  };
+
+  /* ---------- Lobi üst kısmı ---------- */
+  const lobby = gise => `<div class="kb"><i class="kb-floor"></i><div class="mq"></div><div class="wall3d"></div>${gise}</div><div class="toast" id="toast"></div>`;
+  function lobbyMount(s) {
+    Q(".mq").innerHTML = "<small>ŞİMDİ GÖSTERİMDE · SALİ SİNEMA</small><b>" + Array.from(up(s.n)).map(ch => ch === " " ? '<span class="sp"></span>' : "<span>" + esc(ch) + "</span>").join("") + "</b>";
+    Q(".wall3d").innerHTML = s.films.map((f, i) => `<button type="button" class="case" data-film="${i}" aria-label="${esc(f.t)}"><span class="case-in"><span class="case-frame"><img alt="" src="${f.p}" decoding="async"><span class="case-dim"></span><span class="case-bulbs"></span></span><span class="case-plate"></span></span></button>`).join("");
+  }
+  function lobbyShow(s, k) {
+    const w = Q(".wall3d"), cw = w.clientHeight * (2 / 3.3), nw = narrow();
+    w.querySelectorAll(".case").forEach((c, i) => {
+      const o = i - k, a = Math.abs(o), sg = o < 0 ? -1 : 1, st = stateOf(s, i);
+      const x = o === 0 ? 0 : sg * ((nw ? .62 : .82) + (Math.min(a, 5) - 1) * (nw ? .32 : .46)) * cw;
+      const z = o === 0 ? 30 : -120 - (Math.min(a, 5) - 1) * 60, ry = o === 0 ? 0 : -sg * 46;
+      c.style.width = cw + "px"; c.style.marginLeft = -cw / 2 + "px";
+      c.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z}px) rotateY(${ry}deg)`;
+      c.style.opacity = a > (nw ? 2 : 4) ? 0 : 1; c.style.zIndex = 20 - a;
+      c.classList.toggle("on", o === 0);
+      const pl = c.querySelector(".case-plate"); pl.className = "case-plate " + st; pl.textContent = PLATE[st];
+    });
+  }
+
+  /* ============ 1 · GİŞE KULÜBESİ ============ */
+  const G1 = {
+    name: "Gişe Kulübesi", tag: "KEMERLİ CAM · ASILI SEANS PLAKALARI · BİLET ÇEKMECESİ",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> vitrin · seans plakasına tıkla · <kbd>W</kbd> izlendi · <kbd>1</kbd>–<kbd>5</kbd> taslak",
+    note: "<h3>1 · Gişe Kulübesi</h3>Gişe camı, lobinin ortasında duran gerçek bir art deco gişeye dönüşüyor.<ul><li>Ortada pirinç çerçeveli kemerli cam. Film adı cama altın varakla yazılmış; altında künye, slogan, özet ve başroller. Camda hafif yansıma, altta pirinç konuşma deliği.</li><li>Solda pirinç raya asılı üç seans plakası. Birini seçince plaka hafifçe döner, o seansın bitiş saati yazılır.</li><li>Tezgâhtaki bilet çekmecesinden seçilen seansın bileti kayarak çıkar. Film değişince yeni bilet basılır.</li><li>Sağda pirinç düğmeler: İzlemeye Başla, Listeme Ekle, İzledim.</li></ul><span class=\"data\">Veri: mevcut künye (slogan, başrol, yönetmen). Ek istek yok. Animasyon yalnız transform.</span>",
+    sel: 0, t: null,
+    html: () => lobby(`<div class="gise g1">
+      <div class="g1-wing g1-left"><span class="g1-sign">BUGÜNKÜ SEANSLAR</span><i class="g1-rail"></i><div class="g1-tags"></div><p class="g1-fin"></p></div>
+      <div class="g1-booth"><div class="g1-arch"><div class="g1-glass"><span class="g1-word">GİŞE</span><div class="g1-txt"></div><i class="g1-glare"></i><i class="g1-grille"></i></div></div>
+        <div class="g1-counter"><div class="g1-slot"><div class="g1-ticket"></div></div></div></div>
+      <div class="g1-wing g1-right"><div class="g1-acts"></div></div>
+      <i class="g1-base l"></i><i class="g1-base r"></i></div>`),
+    mount() { this.sel = 0; },
+    show(s, k, changed) {
+      const f = s.films[k], st = stateOf(s, k);
+      if (changed) this.sel = 0;
+      Q(".g1-txt").innerHTML = `<span class="ro">${roman(k + 1)}. FİLM</span><h2 title="${esc(f.t)}">${esc(f.t)}</h2>` +
+        `<div class="g1-meta"><span>${f.y} · ${durText(f.rt)}${f.r ? " · TMDB " + f.r.toFixed(1) : ""}</span><span class="stamp ${st}">${STAMP[st]}</span></div>` +
+        (f.tag ? `<p class="g1-tg">“${esc(f.tag)}”</p>` : "") + `<p class="g1-ov">${esc(f.ov)}</p>` +
+        `<p class="g1-cast"><em>BAŞROLLERDE</em>${esc(f.cast.slice(0, 3).map(c => c.n).join(", "))}${f.dir?.length ? " · <em>YÖNETMEN</em>" + esc(f.dir[0]) : ""}</p>`;
+      Q(".g1-acts").innerHTML = actions(s, k);
+      this.seans(s, k, changed);
+    },
+    seans(s, k, issue) {
+      const f = s.films[k], list = seansList(f), x = list[this.sel];
+      Q(".g1-tags").innerHTML = list.map((t, i) => `<button type="button" class="g1-tag${i === this.sel ? " on" : ""}" data-seans="${i}" aria-pressed="${i === this.sel}"><b>${t.h}</b><small>${esc(up(t.d))}</small></button>`).join("");
+      Q(".g1-fin").innerHTML = `Bu seans biter: <b>${x.ed ? esc(x.ed) + " " : ""}${x.e}</b><br>${durText(f.rt)}, ${roman(k + 1)}. film`;
+      const tk = Q(".g1-ticket");
+      tk.innerHTML = `<div class="tm"><span>SALİ SİNEMA · TEK KİŞİLİK</span><b>${esc(f.t)}</b><span>SEANS ${x.d ? esc(up(x.d)) + " " : ""}${x.h} · ${roman(k + 1)}. FİLM</span></div><div class="ts">${roman(k + 1)}</div>`;
+      if (this.t) { this.t.cancel(); this.t = null; }
+      tk.classList.add("out");
+      if (issue) {
+        this.t = anim(tk, [{ transform: "translateY(-102%)" }, { transform: "translateY(-102%)", offset: .25 }, { transform: "translateY(6%)", offset: .8 }, { transform: "none" }], { duration: 760, easing: "cubic-bezier(.3,.7,.3,1)" });
+      }
+    },
+    click(e, s, k) { const b = e.target.closest("[data-seans]"); if (!b) return false; this.sel = +b.dataset.seans; this.seans(s, k, true); return true; },
+    stop() { if (this.t) this.t.cancel(); }
+  };
+
+  /* ============ 2 · SEANS PANOSU ============ */
+  const DSHORT = { "": "BUGÜN", "Yarın": "YARIN", Pazar: "PAZAR", Pazartesi: "PZTSİ", Salı: "SALI", "Çarşamba": "ÇARŞ.", "Perşembe": "PERŞ.", Cuma: "CUMA", Cumartesi: "CTESİ" };
+  const CHARS = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ0123456789";
+  const Flap = { q: [], raf: 0 };
+  function flapCells(el, n) { el.style.setProperty("--n", n); }
+  function flapBuild(el, cells) { el.innerHTML = '<span class="fc"><b>&nbsp;</b></span>'.repeat(cells); }
+  function flapTick(now) {
+    Flap.raf = 0;
+    const rest = [];
+    for (const it of Flap.q) {
+      if (it.t > now) { rest.push(it); continue; }
+      it.b.textContent = it.ch === " " ? " " : it.ch;
+      anim(it.b, [{ transform: "rotateX(75deg)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 80, easing: "ease-out" });
+    }
+    Flap.q = rest;
+    if (Flap.q.length) Flap.raf = requestAnimationFrame(flapTick);
+  }
+  /** Kepenkleri yeni metne çevirir: değişen her hücre 1-3 rastgele harften geçip hedefe oturur. */
+  function flapSet(el, text, animate) {
+    const cells = [...el.children], chars = Array.from(text.padEnd(cells.length).slice(0, cells.length));
+    Flap.q = Flap.q.filter(it => it.el !== el);
+    const t0 = performance.now();
+    cells.forEach((c, i) => {
+      const b = c.firstChild, cur = b.textContent === " " ? " " : b.textContent, ch = chars[i] || " ";
+      if (cur === ch && !Flap.q.some(it => it.b === b)) return;
+      if (!animate || reduce) { b.textContent = ch === " " ? " " : ch; return; }
+      const steps = 1 + (i * 7 + ch.charCodeAt(0)) % 3, start = t0 + i * 16;
+      for (let j = 0; j < steps; j++) Flap.q.push({ el, b, ch: CHARS[(i * 13 + j * 7 + ch.charCodeAt(0)) % CHARS.length], t: start + j * 60 });
+      Flap.q.push({ el, b, ch, t: start + steps * 60 });
+    });
+    if (Flap.q.length && !Flap.raf) Flap.raf = requestAnimationFrame(flapTick);
+  }
+  /** Başlığı kelime kelime satırlara böler; sığmazsa son satır "…" ile biter. */
+  function wrapRows(text, n, rows) {
+    const words = up(text).split(/\s+/), lines = [""];
+    for (const w of words) {
+      const cur = lines[lines.length - 1], next = cur ? cur + " " + w : w;
+      if (next.length <= n) lines[lines.length - 1] = next;
+      else lines.push(w.length > n ? w.slice(0, n) : w);
+    }
+    if (lines.length > rows) { lines.length = rows; lines[rows - 1] = lines[rows - 1].slice(0, n - 1) + "…"; }
+    while (lines.length < rows) lines.push("");
+    return lines.map(l => l.padEnd(n)).join("");
+  }
+  const G2 = {
+    name: "Seans Panosu", tag: "KEPENKLİ PANO · DURUM LAMBASI · KAYAN YAZI",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> vitrin (harfler döner) · seans satırına tıkla · <kbd>W</kbd> izlendi · <kbd>1</kbd>–<kbd>5</kbd> taslak",
+    note: "<h3>2 · Seans Panosu</h3>Gişe camının yerinde eski sinemaların kepenkli seans panosu var.<ul><li>Film değişince harf kepenkleri tek tek takırdayıp yeni filme döner.</li><li>Solda büyük harflerle film adı ve künye; durum lambası yeşil vizyonda, sarı sıradaki, kırmızı izlendi.</li><li>Sağda seans tablosu: başlangıç, bitiş, gün. Satıra tıklayınca o seans seçilir. Köşede canlı saat.</li><li>Altta kayan yazı bandı: slogan, başroller, yönetmen ve özet.</li><li>Düğmeler mekanik tuş görünümünde.</li></ul><span class=\"data\">Veri: mevcut künye. Ek istek yok. Kepenkler sabit boyutlu hücre, kayan yazı tek transform animasyonu.</span>",
+    sel: 0, n: 26, clock: 0,
+    html: () => lobby(`<div class="gise g2">
+      <div class="g2-head"><span>SALİ SİNEMA · SEANS PANOSU</span><span class="g2-series"></span><span class="g2-clockw">SAAT <span class="fr g2-clock"></span></span></div>
+      <div class="g2-body">
+        <div class="g2-main"><div class="fr g2-title"></div><div class="fr g2-meta"></div>
+          <div class="fr g2-tag"></div>
+          <div class="g2-state"><span class="lbl">DURUM</span><i class="g2-lamp"></i><div class="fr g2-status"></div></div></div>
+        <div class="g2-side"><div class="g2-th"><span>SEANS</span><span>BİTİŞ</span><span>GÜN</span></div><div class="g2-rows"></div><div class="g2-acts"></div></div>
+      </div>
+      <div class="g2-ticker"><div class="g2-tick"></div></div></div>`),
+    mount(s) {
+      this.sel = 0; this.n = narrow() ? 16 : 26;
+      const t = Q(".g2-title"), m = Q(".g2-meta"), st = Q(".g2-status"), c = Q(".g2-clock");
+      flapCells(t, this.n); flapBuild(t, this.n * 2);
+      flapCells(m, this.n + 6); flapBuild(m, this.n + 6); m.style.setProperty("--n", this.n + 6);
+      flapCells(st, 9); flapBuild(st, 9);
+      const tg = Q(".g2-tag"); flapCells(tg, this.n + 6); flapBuild(tg, this.n + 6);
+      flapCells(c, 5); flapBuild(c, 5); c.style.cssText += "--fs:12px;--fa:.68;width:64px;display:inline-grid";
+      Q(".g2-rows").innerHTML = [0, 1, 2].map(i => `<button type="button" class="g2-row" data-seans="${i}"><span class="fr" data-c="h"></span><span class="fr" data-c="e"></span><span class="fr" data-c="d"></span></button>`).join("");
+      QA(".g2-row .fr").forEach(el => { flapCells(el, 5); flapBuild(el, 5); });
+      Q(".g2-series").textContent = up(s.n) + " · " + s.films.length + " FİLM";
+      const tickClock = anim2 => { const v = hm(new Date()); flapSet(c, v, anim2); };
+      tickClock(false);
+      clearInterval(this.clock); this.clock = setInterval(() => { if (Q(".g2-clock")) tickClock(true); }, 1000);
+    },
+    show(s, k, changed) {
+      const f = s.films[k], st = stateOf(s, k), go = changed !== "boot";
+      if (changed) this.sel = 0;
+      flapSet(Q(".g2-title"), wrapRows(f.t, this.n, 2), go);
+      const rt = f.rt ? Math.floor(f.rt / 60) + ":" + pad(f.rt % 60) : "";
+      flapSet(Q(".g2-meta"), up(`${roman(k + 1)}. FİLM  ${f.y}  ${rt}` + (this.n > 20 && f.r ? `  TMDB ${f.r.toFixed(1)}` : "")), go);
+      flapSet(Q(".g2-status"), STAMP[st], go);
+      const slogan = up(f.tag || "").replace(/[“”"]/g, ""), cells = this.n + 6;
+      flapSet(Q(".g2-tag"), slogan.length > cells ? slogan.slice(0, cells - 1) + "…" : slogan, go);
+      Q(".g2-lamp").className = "g2-lamp " + st;
+      Q(".g2-title").setAttribute("aria-label", f.t);
+      this.seans(s, k, go);
+      Q(".g2-acts").innerHTML = actions(s, k, "key");
+      if (changed) {
+        const tick = Q(".g2-tick"), parts = [f.tag ? `“${esc(up(f.tag))}”` : "", `<i>BAŞROLLERDE</i> ${esc(up(f.cast.slice(0, 4).map(c => c.n).join(", ")))}`, f.dir?.length ? `<i>YÖNETMEN</i> ${esc(up(f.dir.join(", ")))}` : "", esc(up(f.ov))].filter(Boolean);
+        const line = `<span>${parts.join(" &nbsp;✦&nbsp; ")}</span>`;
+        tick.innerHTML = line + line;
+        tick.style.setProperty("--dur", Math.max(24, (f.ov.length + 160) * .11) + "s");
+        tick.style.animation = "none"; void tick.offsetWidth; tick.style.animation = "";
+      }
+    },
+    seans(s, k, go) {
+      const list = seansList(s.films[k]);
+      QA(".g2-row").forEach((row, i) => {
+        const x = list[i]; row.classList.toggle("on", i === this.sel); row.setAttribute("aria-pressed", String(i === this.sel));
+        row.setAttribute("aria-label", `Seans ${x.d ? x.d + " " : ""}${x.h}, bitiş ${x.e}`);
+        flapSet(row.querySelector('[data-c="h"]'), x.h, go);
+        flapSet(row.querySelector('[data-c="e"]'), x.e, go);
+        flapSet(row.querySelector('[data-c="d"]'), DSHORT[x.d] || up(x.d).slice(0, 5), go);
+      });
+    },
+    click(e, s, k) { const b = e.target.closest("[data-seans]"); if (!b) return false; this.sel = +b.dataset.seans; this.seans(s, k, false); return true; },
+    stop() { clearInterval(this.clock); Flap.q = []; cancelAnimationFrame(Flap.raf); Flap.raf = 0; }
+  };
+
+  /* ============ 3 · DEV BİLET ============ */
+  const ROWS = "ABCDEF";
+  /** Barkod: film kimliği + koltuk + seans rakamlarından kalın/ince çizgiler (tek eleman, tek gradyan). */
+  function barcode(digits) {
+    let x = 0; const stops = [];
+    for (let rep = 0; rep < 3; rep++) for (const ch of digits) {
+      const d = +ch || 0, bar = 1 + d % 3, gap = 1 + (d >> 1) % 3;
+      stops.push(`#2b1d14 ${x}px ${x + bar}px`, `transparent ${x + bar}px ${x + bar + gap}px`); x += bar + gap;
+    }
+    return `background:linear-gradient(90deg,${stops.join(",")}) 0 0/${x}px 100% repeat-x`;
+  }
+  const G3 = {
+    name: "Dev Bilet", tag: "KOÇANLI BİLET · KOLTUK SEÇİMİ · BARKOD",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> vitrin · salon planından koltuk seç · seans seç · <kbd>W</kbd> izlendi (koçan kopar) · <kbd>1</kbd>–<kbd>5</kbd> taslak",
+    note: "<h3>3 · Dev Bilet</h3>Gişe camının yerine tezgâhta büyük bir sinema bileti duruyor.<ul><li>Sol gövde: seri ve film numarası, film adı, künye, slogan, özet, başrol oyuncularının küçük fotoğrafları ve düğmeler. Solda serinin renginde şerit.</li><li>Delikli çizginin sağında koçan: mini salon planından koltuğunu seçersin, seri başına hatırlanır. Seans seçilir; barkod film, koltuk ve seanstan üretilir.</li><li>\"İzledim\" deyince koçan delikli çizgiden yırtılıp düşer, gövdeye GÖSTERİLDİ damgası basılır. Uygulamadaki koçan şeridiyle aynı hikâye.</li></ul><span class=\"data\">Veri: mevcut künye. Oyuncu fotoğrafları künyeyle aynı TMDB yanıtında geliyor (profile_path), ek istek yok.</span>",
+    sel: 0, t: null,
+    html: () => lobby(`<div class="gise g3"><div class="g3-ticket"><div class="g3-main"></div><div class="g3-perf" aria-hidden="true"><i></i><i></i></div><div class="g3-stubw"></div></div></div>`),
+    mount() { this.sel = 0; },
+    show(s, k, changed) {
+      if (this.t) { this.t.cancel(); this.t = null; }
+      const f = s.films[k], st = stateOf(s, k), w = seen.has(f.id);
+      if (changed) this.sel = 0;
+      Q(".g3-ticket").classList.toggle("torn", w);
+      Q(".g3-main").innerHTML = `<div class="g3-hd"><span>SALİ SİNEMA · ${esc(up(s.n))} · ${roman(k + 1)}. FİLM</span><span>No ${String(f.id).padStart(7, "0")}</span></div>` +
+        `<h2 title="${esc(f.t)}"${latin(f.t)}>${esc(f.t)}</h2><div class="g3-meta"><span>${f.y} · ${durText(f.rt)}${f.r ? " · TMDB " + f.r.toFixed(1) : ""}</span><span class="stamp ${st}">${STAMP[st]}</span></div>` +
+        (f.tag ? `<p class="g3-tg">“${esc(f.tag)}”</p>` : "") + `<p class="g3-ov">${esc(f.ov)}</p>` +
+        `<div class="g3-foot"><div class="g3-cast">${f.cast.slice(0, 4).map(c => `<img src="${c.i}" alt="" title="${esc(c.n)}" decoding="async">`).join("")}<span><em>BAŞROLLERDE</em> ${esc(f.cast.slice(0, 3).map(c => c.n).join(", "))}${f.dir?.length ? `<br><em>YÖNETMEN</em> ${esc(f.dir[0])}` : ""}</span></div><div class="g3-acts">${actions(s, k)}</div></div>` +
+        (w ? '<span class="g3-big" aria-hidden="true">GÖSTERİLDİ</span>' : "");
+      this.stub(s, k);
+    },
+    stub(s, k) {
+      const f = s.films[k], w = seen.has(f.id), box = Q(".g3-stubw");
+      if (w) { box.innerHTML = `<div class="g3-torn"><span>KOÇAN KOPARILDI</span><b>${roman(k + 1)}</b><span>KOÇAN ŞERİDİNDE</span></div>`; return; }
+      const seat = seatOf(s), list = seansList(f), x = list[this.sel];
+      let hall = '<div class="g3-hall" role="group" aria-label="Salon planı"><i class="g3-screen" title="Perde"></i>';
+      for (let r = 0; r < ROWS.length; r++) {
+        hall += `<div class="g3-srow"><em>${ROWS[r]}</em>`;
+        for (let c = 1; c <= 10; c++) {
+          const on = seat.r === r && seat.c === c;
+          hall += `<button type="button" class="g3-seat${on ? " on" : ""}${c === 3 || c === 9 ? " gap" : ""}" data-seat="${r},${c}" tabindex="${on ? 0 : -1}" aria-label="${ROWS[r]} sırası ${c}. koltuk" aria-pressed="${on}"></button>`;
+        }
+        hall += "</div>";
+      }
+      hall += "</div>";
+      box.innerHTML = `<div class="g3-stub"><div class="g3-sh"><span>KOÇAN</span><span>${roman(k + 1)} · TEK KİŞİLİK</span></div>${hall}` +
+        `<div class="g3-pick"><b>${ROWS[seat.r]} SIRASI · ${seat.c}</b><span>SEANS ${x.d ? esc(up(x.d)) + " " : ""}${x.h}</span></div>` +
+        `<div class="g3-times">${list.map((t, i) => `<button type="button" class="g3-time${i === this.sel ? " on" : ""}" data-seans="${i}" aria-pressed="${i === this.sel}">${t.h}<small>${esc(up(t.d))}</small></button>`).join("")}</div>` +
+        `<i class="g3-bar" style="${barcode(String(f.id).padStart(6, "0") + seat.r + pad(seat.c) + this.sel)}"></i></div>`;
+    },
+    click(e, s, k) {
+      const seat = e.target.closest("[data-seat]");
+      if (seat) { const [r, c] = seat.dataset.seat.split(",").map(Number); seats[s.id] = { r, c }; try { localStorage.setItem("sali_gise_seat", JSON.stringify(seats)); } catch (err) {} this.stub(s, k); Q(`.g3-seat[data-seat="${r},${c}"]`)?.focus(); return true; }
+      const b = e.target.closest("[data-seans]"); if (!b) return false;
+      this.sel = +b.dataset.seans; this.stub(s, k); return true;
+    },
+    /** Koçan yırtılır: delikli çizgiden ayrılıp düşer, ardından gövdeye damga basılır. */
+    seenChanged(s, k, became) {
+      const stub = Q(".g3-stub");
+      if (!became || !stub || reduce) { this.show(s, k, false); return; }
+      if (this.t) this.t.cancel();
+      this.t = stub.animate([
+        { transform: "none" },
+        { transform: "rotate(3deg) translate(4px,-3px)", offset: .22 },
+        { transform: "rotate(-1deg) translate(10px,4px)", offset: .38 },
+        { transform: "rotate(18deg) translate(80px,190px)", opacity: 0 }
+      ], { duration: 820, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+      this.t.finished.then(() => {
+        this.t = null; this.show(s, k, false);
+        anim(Q(".g3-big"), [{ transform: "rotate(-9deg) scale(1.8)", opacity: 0 }, { transform: "rotate(-9deg) scale(.95)", opacity: .9, offset: .7 }, { transform: "rotate(-9deg)", opacity: .82 }], { duration: 320, easing: "ease-out" });
+      }, () => {});
+    },
+    stop() { if (this.t) this.t.cancel(); }
+  };
+
+  /* ============ 4 · SİNEMASKOP ============ */
+  const G4 = {
+    name: "Sinemaskop", tag: "FİLMİN SAHNE GÖRSELİ · OYUNCU KARTLARI · SERİ ŞERİDİ",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> vitrin · seans seç · <kbd>W</kbd> izlendi · <kbd>1</kbd>–<kbd>5</kbd> taslak",
+    note: "<h3>4 · Sinemaskop</h3>Gişe camının arkası filmin geniş sahne görseliyle doluyor.<ul><li>Görsel yavaşça kayıyor ve yakınlaşıyor; film değişince yenisi yumuşak geçişle geliyor. Sol taraf okunması için karartılmış.</li><li>Solda büyük film adı, künye etiketleri, slogan, özet ve başrol oyuncularının fotoğraflı kartları (rolleriyle), yanında yönetmen.</li><li>Sağda koyu bir cam kart: bugünkü seanslar (seçilebilir), bitiş saati, düğmeler.</li><li>En altta ince seri şeridi: her film süresi kadar bir dilim, izlenenler serinin renginde, seçili film beyaz.</li></ul><span class=\"data\">Veri: uygulamadaki backdropUrl + mevcut künye isteği (oyuncu fotoğrafı ve rolü aynı yanıtta). Ek istek yok. Animasyon yalnız transform/opacity.</span>",
+    sel: 0, fade: null,
+    html: () => lobby(`<div class="gise g4"><div class="g4-bg"></div><div class="g4-in"><div class="g4-info"></div><div class="g4-side"></div></div><div class="g4-prog" aria-hidden="true"></div></div>`),
+    mount() { this.sel = 0; },
+    show(s, k, changed) {
+      const f = s.films[k], st = stateOf(s, k);
+      if (changed) { this.sel = 0; this.backdrop(f.b, changed !== "boot"); }
+      Q(".g4-info").innerHTML = `<span class="g4-eye">${roman(k + 1)}. FİLM · ${esc(up(s.n))}</span><h2 title="${esc(f.t)}">${esc(f.t)}</h2>` +
+        `<div class="g4-meta"><span>${f.y}</span><span>${durText(f.rt)}</span>${f.r ? `<span>TMDB ${f.r.toFixed(1)}</span>` : ""}<span class="stamp ${st}">${STAMP[st]}</span></div>` +
+        (f.tag ? `<p class="g4-tg">“${esc(f.tag)}”</p>` : "") + `<p class="g4-ov">${esc(f.ov)}</p>` +
+        `<div class="g4-cast">${f.cast.slice(0, narrow() ? 4 : 3).map(c => `<div class="g4-p"><img src="${c.i}" alt="" decoding="async"><span><b>${esc(c.n)}</b><small>${esc(c.c)}</small></span></div>`).join("")}` +
+        (f.dir?.length ? `<div class="g4-dir">Yönetmen<b>${esc(f.dir[0])}</b></div>` : "") + "</div>";
+      this.side(s, k);
+      Q(".g4-prog").innerHTML = s.films.map((g, i) => `<i class="${stateOf(s, i) === "seen" ? "seen" : ""}${i === k ? " on" : ""}" style="--rt:${g.rt || 100}"></i>`).join("");
+    },
+    side(s, k) {
+      const f = s.films[k], list = seansList(f), x = list[this.sel];
+      Q(".g4-side").innerHTML = `<span class="g4-lbl">BUGÜNKÜ SEANSLAR</span><div class="g4-times">${list.map((t, i) => `<button type="button" class="g4-time${i === this.sel ? " on" : ""}" data-seans="${i}" aria-pressed="${i === this.sel}">${t.h}<small>${esc(up(t.d))}</small></button>`).join("")}</div>` +
+        `<span class="g4-fin">Bu seans biter: <b>${x.ed ? esc(x.ed) + " " : ""}${x.e}</b></span><div class="g4-acts">${actions(s, k)}</div>`;
+    },
+    /** Arka görsel: yeni kare çözülünce üstte opaklıkla belirir, eskiler sonra kaldırılır. */
+    backdrop(src, animate) {
+      const box = Q(".g4-bg"), img = new Image();
+      img.alt = ""; img.decoding = "async"; img.src = src;
+      const put = () => {
+        if (!box.isConnected) return;
+        if (this.fade) { this.fade.cancel(); this.fade = null; }
+        box.append(img);
+        const old = [...box.children].filter(el => el !== img);
+        const drop = () => old.forEach(el => el.remove());
+        this.fade = animate ? anim(img, [{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: "ease-out" }) : null;
+        if (this.fade) this.fade.finished.then(drop, () => {}); else drop();
+      };
+      (img.decode ? img.decode() : Promise.resolve()).then(put, put);
+    },
+    click(e, s, k) { const b = e.target.closest("[data-seans]"); if (!b) return false; this.sel = +b.dataset.seans; this.side(s, k); return true; },
+    stop() { if (this.fade) this.fade.cancel(); }
+  };
+
+  /* ============ 5 · NEON GİŞE ============ */
+  const G5 = {
+    name: "Neon Gişe", tag: "NEON TABELA · LED SEANS SAATLERİ · YILDIZLAR",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> vitrin (neon yeniden yanar) · LED saate tıkla · <kbd>W</kbd> izlendi · <kbd>1</kbd>–<kbd>5</kbd> taslak",
+    note: "<h3>5 · Neon Gişe</h3>Gece açık bir sinemanın gişesi: tuğla duvar, neon tabelalar.<ul><li>Solda pembe neon GİŞE tabelası, ara sıra hafifçe titreşiyor. Altında yeşil AÇIK yazısı; seri bitince SERİ BİTTİ'ye döner.</li><li>Film adı serinin renginde neon ışıkla yazılı; film değişince neon kısa bir titremeyle yeniden yanar.</li><li>Altta YILDIZLAR: başrol oyuncuları neon halkalı fotoğraflarla.</li><li>Sağda kırmızı LED seans saatleri; seçilen yanar, diğerleri sönük. Düğmeler neon çerçeveli.</li></ul><span class=\"data\">Veri: mevcut künye (oyuncu fotoğrafları aynı yanıtta). Ek istek yok. Işıma sabit gölge, titreme yalnız opaklık.</span>",
+    sel: 0, flick: null,
+    html: () => lobby(`<div class="gise g5"><div class="g5-in"><div class="g5-sign"><span class="g5-word" aria-hidden="true">GİŞE</span><span class="g5-open"></span></div><div class="g5-main"></div><div class="g5-side"></div></div></div>`),
+    mount() { this.sel = 0; },
+    show(s, k, changed) {
+      const f = s.films[k], st = stateOf(s, k), done = s.films.every((g, i) => stateOf(s, i) === "seen");
+      if (changed) this.sel = 0;
+      const open = Q(".g5-open"); open.textContent = done ? "SERİ BİTTİ" : "AÇIK"; open.classList.toggle("off", false);
+      Q(".g5-main").innerHTML = `<span class="g5-eye">ŞİMDİ GÖSTERİMDE · ${roman(k + 1)}. FİLM</span><h2 title="${esc(f.t)}">${esc(f.t)}</h2>` +
+        `<div class="g5-meta"><span>${f.y} · ${durText(f.rt)}${f.r ? " · TMDB " + f.r.toFixed(1) : ""}</span><span class="stamp ${st}">${STAMP[st]}</span></div>` +
+        (f.tag ? `<p class="g5-tg">“${esc(f.tag)}”</p>` : "") + `<p class="g5-ov">${esc(f.ov)}</p>` +
+        `<div class="g5-stars"><em>YILDIZLAR</em>${f.cast.slice(0, 5).map(c => `<span class="g5-star"><img src="${c.i}" alt="" decoding="async"><span>${esc(c.n)}</span></span>`).join("")}</div>`;
+      this.side(s, k);
+      if (changed && changed !== "boot") {
+        if (this.flick) this.flick.cancel();
+        this.flick = anim(Q(".g5-main h2"), [{ opacity: .08 }, { opacity: 1, offset: .18 }, { opacity: .25, offset: .3 }, { opacity: 1, offset: .44 }, { opacity: .55, offset: .6 }, { opacity: 1 }], { duration: 620, easing: "steps(1, end)" });
+      }
+    },
+    side(s, k) {
+      const f = s.films[k], list = seansList(f), x = list[this.sel];
+      Q(".g5-side").innerHTML = `<span class="g5-lbl">BUGÜNKÜ SEANSLAR</span><div class="g5-leds">${list.map((t, i) => `<button type="button" class="g5-led${i === this.sel ? " on" : ""}" data-seans="${i}" aria-pressed="${i === this.sel}">${t.h}<small>${esc(up(t.d))}</small></button>`).join("")}</div>` +
+        `<span class="g5-fin">Bu seans biter: <b>${x.ed ? esc(x.ed) + " " : ""}${x.e}</b> · ${durText(f.rt)}</span><div class="g5-acts">${actions(s, k)}</div>`;
+    },
+    click(e, s, k) { const b = e.target.closest("[data-seans]"); if (!b) return false; this.sel = +b.dataset.seans; this.side(s, k); return true; },
+    stop() { if (this.flick) this.flick.cancel(); }
+  };
+
+  const CONCEPTS = [G1, G2, G3, G4, G5];
+  const state = { c: 3, s: 0, k: {} };
+  try { const sv = JSON.parse(localStorage.getItem("sali_gise_ui2") || "{}"); if (sv.c >= 0 && sv.c < 5) state.c = sv.c; if (sv.s >= 0 && sv.s < SERIES.length) state.s = sv.s; if (sv.k) state.k = sv.k; } catch (e) {}
+  const persist = () => { try { localStorage.setItem("sali_gise_ui2", JSON.stringify(state)); } catch (e) {} };
+  const series = () => SERIES[state.s];
+  const concept = () => CONCEPTS[state.c];
+  const curK = () => { const s = series(); let v = state.k[s.id]; if (v === undefined) { v = nextOf(s); if (v < 0) v = 0; } return Math.max(0, Math.min(v, s.films.length - 1)); };
+
+  function renderTabs() {
+    $("tabs").innerHTML = CONCEPTS.map((c, i) => `<button type="button" class="tab${i === state.c ? " on" : ""}" data-c="${i}" aria-pressed="${i === state.c}"><b>${i + 1} · ${c.name}</b><span>${c.tag}</span></button>`).join("");
+    $("notes").innerHTML = CONCEPTS.map((c, i) => `<div class="note${i === state.c ? " on" : ""}">${c.note}</div>`).join("");
+    $("hint").innerHTML = concept().hint;
+  }
+  const renderRail = () => { $("rail").innerHTML = SERIES.map((s, i) => `<button type="button" class="chip${i === state.s ? " on" : ""}" data-s="${i}" style="--c:#${s.a}" aria-pressed="${i === state.s}"><i></i>${esc(s.n)} · ${s.films.length}</button>`).join(""); };
+  let mounted = null;
+  function mount() {
+    if (mounted) mounted.stop();
+    const s = series(), c = concept(), stage = $("stage");
+    stage.style.setProperty("--ar", rgb(s.a));
+    stage.innerHTML = c.html();
+    mounted = c;
+    stage.classList.add("boot");
+    lobbyMount(s); c.mount(s);
+    lobbyShow(s, curK()); c.show(s, curK(), "boot");
+    void stage.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove("boot")));
+    persist();
+  }
+  function go(k) {
+    const s = series(); k = Math.max(0, Math.min(k, s.films.length - 1));
+    if (k === curK()) return;
+    state.k[s.id] = k;
+    lobbyShow(s, k); concept().show(s, k, true);
+    persist();
+  }
+  let toastTimer = 0;
+  function toast(text) { const t = $("toast"); if (!t) return; t.textContent = text; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1600); }
+  function toggleSeen() {
+    const s = series(), k = curK(), f = s.films[k], became = !seen.has(f.id);
+    if (became) seen.add(f.id); else seen.delete(f.id);
+    saveSeen(); lobbyShow(s, k);
+    if (concept().seenChanged) concept().seenChanged(s, k, became); else concept().show(s, k, false);
+    toast(became ? "İzlendi olarak işaretlendi (örnek)" : "İşaret kaldırıldı (örnek)");
+  }
+
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; state.c = +b.dataset.c; renderTabs(); mount(); });
+  $("rail").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; state.s = +b.dataset.s; renderRail(); mount(); });
+  $("toggle").addEventListener("click", toggleSeen);
+  $("stage").addEventListener("click", e => {
+    const s = series(), k = curK();
+    if (e.target.closest("[data-play]")) { toast("Oynatıcı açılır: " + s.films[k].t); return; }
+    if (e.target.closest("[data-seen]")) { toggleSeen(); return; }
+    const sv = e.target.closest("[data-save]");
+    if (sv) { const id = s.films[k].id; if (saved.has(id)) saved.delete(id); else saved.add(id); concept().show(s, k, false); toast(saved.has(id) ? "Listene eklendi (örnek)" : "Listenden çıkarıldı (örnek)"); return; }
+    if (concept().click && concept().click(e, s, k)) return;
+    const c = e.target.closest(".case[data-film]");
+    if (c) { if (+c.dataset.film === k) toast("Oynatıcı açılır: " + s.films[k].t); else go(+c.dataset.film); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;
+    if (e.key === "ArrowRight") { go(curK() + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { go(curK() - 1); e.preventDefault(); }
+    else if (e.key === "Enter") toast("Oynatıcı açılır: " + series().films[curK()].t);
+    else if (e.key === "w" || e.key === "W") toggleSeen();
+    else if (/^[1-5]$/.test(e.key)) { state.c = +e.key - 1; renderTabs(); mount(); }
+  });
+  let rz = 0, wasNarrow = narrow();
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); mount(); } else lobbyShow(series(), curK()); }, 150); });
+  renderTabs(); renderRail(); mount();
+})();
+</script>
+</body>
+</html>

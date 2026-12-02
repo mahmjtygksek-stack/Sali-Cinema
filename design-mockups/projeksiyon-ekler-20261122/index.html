@@ -1,0 +1,318 @@
+<title>Projeksiyon Odası Eklentileri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Oswald:wght@500;700&family=Outfit:wght@300;400;500;600;700;800&family=Permanent+Marker&display=swap">
+<style>
+/* Sayfa: üstte açıklama + yönetmen seçici, ortada uygulama ekranı (1600×900, genişliğe ölçeklenir),
+   altta taslak kontrolleri ve not. Ekranın içi uygulamadaki Projeksiyon Odası'nın birebir CSS'i + üç ek. */
+:root{
+  color-scheme:dark;
+  --ink:#f2efe8; --muted:rgba(242,239,232,.64); --faint:rgba(242,239,232,.38);
+  --ground:#0a0a0a; --line:rgba(242,239,232,.12);
+  --f-ui:"Outfit",system-ui,"Segoe UI",sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+html,body{background:var(--ground);color:var(--ink)}
+body{font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 40px}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:78ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row > span{font:600 11px/1 var(--f-data);letter-spacing:.16em;color:var(--faint);margin-right:2px}
+.pill{font:700 14px/1 var(--f-ui);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;display:flex;gap:9px;align-items:center}
+.pill small{font:600 11px/1 var(--f-data);opacity:.7}
+.pill kbd{font:600 11px/1 var(--f-data);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+.pill[aria-pressed="true"]{color:#0b0a08;background:var(--ink);border-color:transparent}
+.pill:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#stage{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#screen{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 12.5px/1.4 var(--f-data);color:var(--faint)}
+.keys b{color:var(--ink);font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 30px;color:var(--muted);font-size:14.5px;line-height:1.6}
+.notes h3{margin:0 0 6px;font-size:15px;color:var(--ink);font-weight:800;display:flex;gap:10px;align-items:baseline}
+.notes h3 b{font:700 11px/1 var(--f-data);letter-spacing:.14em;color:rgb(255 214 140)}
+.notes p{margin:0;max-width:60ch}
+
+/* ===== Uygulamadaki Projeksiyon Odası (DirectorProjectionRoom.css), 1600×900 kutuya oturtuldu ===== */
+.dpr{--lamp:255 214 140;--shelf-h:170px;--head-h:150px;--side-l:64px;--side-r:34px;position:relative;isolation:isolate;box-sizing:border-box;width:100%;height:100%;overflow:hidden;color:#f2efe8;background:radial-gradient(70% 70% at 68% 34%,#1b1712,#0a0908 72%);font-family:var(--f-ui)}
+.dpr-stage{position:absolute;left:var(--side-l);right:var(--side-r);top:22px;bottom:calc(var(--shelf-h) + 8px);container-type:size;display:flex;align-items:stretch;z-index:2}
+.dpr-proj{--box-h:calc(100cqh - var(--head-h));position:relative;flex:none;width:calc(var(--box-h) * 360 / 520);display:flex;flex-direction:column;z-index:3}
+.dpr-head{position:relative;box-sizing:border-box;height:var(--head-h);width:min(480px,48cqw);display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.dpr-back{font:700 12px/1 var(--f-data);letter-spacing:.16em;color:rgba(242,239,232,.62)}
+.dpr-name{margin:0;font:800 36px/1.02 var(--f-ui);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpr-sub{margin:0;font:600 11.5px/1 var(--f-data);letter-spacing:.16em;color:rgb(var(--lamp) / .78)}
+.dpr-proj-box{position:relative;flex:none;width:100%;height:var(--box-h)}
+.dpr-proj-body{position:absolute;inset:0;width:100%;height:100%}
+.dpr-reel{position:absolute;left:16.667%;top:1.923%;width:65.556%;aspect-ratio:1}
+.dpr-reel-spin{position:absolute;inset:0;width:100%;height:100%;animation:dpr-spin 7s linear infinite;will-change:transform}
+.dpr-reel-hub{position:absolute;left:33.5%;top:33.5%;width:33%;height:33%;border-radius:50%;overflow:hidden;background:#2a2622;box-shadow:0 0 0 4px #2a2622,0 0 0 6px #6d665c}
+.dpr-reel-hub img{width:100%;height:100%;object-fit:cover}
+.dpr-beam{position:relative;flex:1 1 0;min-width:60px;clip-path:polygon(0 calc(var(--head-h) + (100% - var(--head-h)) * .769),100% 0,100% 100%);background:linear-gradient(90deg,rgb(255 236 190 / .5),rgb(255 236 190 / .18) 40%,rgb(255 236 190 / .05));pointer-events:none}
+.dpr-beam i{position:absolute;width:3px;height:3px;border-radius:50%;background:rgb(var(--lamp) / .75);animation:dpr-dust linear infinite;will-change:transform,opacity}
+.dpr-screen{position:relative;flex:none;width:min(100cqw - (100cqh - var(--head-h)) * 360 / 520 - 140px,100cqh * 16 / 9);height:100cqh;overflow:hidden;background:#000;box-shadow:0 0 0 8px #050505,0 0 110px rgb(var(--lamp) / .14)}
+.dpr-screen::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(120% 120% at 50% 50%,transparent 58%,rgba(0,0,0,.45) 100%),linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.45) 30%,transparent 52%)}
+.dpr-frame{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:0;transition:opacity .45s ease}
+.dpr-frame.on{opacity:1}
+.dpr-flicker{position:absolute;inset:0;z-index:1;pointer-events:none;background:rgb(var(--lamp) / .05);opacity:0;animation:dpr-flick 2.6s steps(1) infinite}
+.dpr-info{position:absolute;left:0;right:0;bottom:0;z-index:5;box-sizing:border-box;padding:0 32px 28px;display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
+.dpr-copy{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dpr-meta{margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;font:600 13px/1.2 var(--f-data);color:rgba(242,239,232,.75)}
+.dpr-meta span:first-child{color:rgb(var(--lamp))}
+.dpr-title{margin:0;font:800 42px/1.04 var(--f-ui);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.dpr-overview{margin:0;max-width:64ch;font-size:14.5px;line-height:1.5;color:rgba(242,239,232,.78);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dpr-actions{display:flex;gap:10px;flex:none}
+.dpr-btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:10px;border:1px solid rgba(242,239,232,.24);background:rgba(10,9,8,.55);color:#f2efe8;font:700 15px/1 var(--f-ui);cursor:pointer;white-space:nowrap}
+.dpr-btn svg{width:14px;height:14px}
+.dpr-btn--main{border-color:transparent;background:rgb(var(--lamp));color:#1a1306}
+.dpr-shelf{position:absolute;left:0;right:0;bottom:0;height:var(--shelf-h);overflow:hidden;z-index:3}
+.dpr-shelf::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:14px;background:linear-gradient(#3b342c,#211d18);box-shadow:0 8px 20px rgba(0,0,0,.7)}
+.dpr-track{--can:calc(var(--shelf-h) - 40px);position:absolute;left:var(--side-l);bottom:18px;display:flex;gap:calc(var(--can) * .19);transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform;z-index:1}
+.dpr-can{position:relative;flex:none;width:var(--can);height:var(--can);padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#c9ccd0,#7a7f86 45%,#3d4146 100%);box-shadow:inset 0 0 0 6px rgba(0,0,0,.25),inset 0 0 0 9px rgba(255,255,255,.18),0 10px 22px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dpr-can-center{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;overflow:hidden;background:#2a2622;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.dpr-can-center img{width:100%;height:100%;object-fit:cover;filter:grayscale(.6) brightness(.8)}
+.dpr-can-year{position:absolute;left:0;right:0;top:10%;text-align:center;font:700 11px/1 var(--f-data);color:rgba(20,20,20,.72)}
+.dpr-can-tape{position:absolute;left:-4%;right:-4%;top:40%;height:20%;min-height:24px;box-sizing:border-box;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;background:rgba(236,226,196,.95);color:#1c1914;font:400 13px/1 "Permanent Marker","Comic Sans MS",cursive;line-height:max(24px,calc(var(--can) * .2));transform:rotate(-7deg);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.dpr-can.is-on{transform:translateY(-8px) scale(1.04);box-shadow:inset 0 0 0 6px rgba(0,0,0,.25),inset 0 0 0 9px rgba(255,255,255,.18),0 0 0 3px rgb(var(--lamp)),0 0 40px rgb(var(--lamp) / .35)}
+.dpr-can.is-on .dpr-can-center img{filter:none}
+.dpr-can.is-on .dpr-can-year{color:#000}
+@keyframes dpr-spin{to{transform:rotate(360deg)}}
+@keyframes dpr-flick{0%,100%{opacity:0}48%{opacity:1}50%{opacity:0}82%{opacity:.6}84%{opacity:0}}
+@keyframes dpr-dust{from{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}to{transform:translate(160px,-24px);opacity:0}}
+
+/* ===== YENİ 1 · Makara değişimi: makara kalkar/iner, lamba kısılır, perdede geri sayım ===== */
+.dpr-reel{transition:transform .2s cubic-bezier(.4,0,.6,1),opacity .2s ease}
+.dpr-reel.is-out{transform:translateY(-34%) rotate(-12deg);opacity:0}
+.dpr-reel.is-in{transition-duration:.28s;transition-timing-function:cubic-bezier(.2,1.3,.4,1)}
+.dpr-beam{transition:opacity .18s ease}
+.dpr-beam.is-dim{opacity:.22}
+.dpr-leader{position:absolute;inset:0;z-index:3;background:#191816;opacity:0;transition:opacity .16s ease;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.dpr-leader.on{opacity:1}
+.dpr-leader .grain{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,#3a3832,#141311 80%)}
+.dpr-leader .cross{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(242,239,232,.35) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(0deg,transparent calc(50% - 1px),rgba(242,239,232,.35) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+.dpr-leader .ring{position:absolute;left:50%;top:50%;width:min(64%,62cqh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 0 3px rgba(242,239,232,.55),0 0 0 14px rgba(242,239,232,.06),0 0 0 17px rgba(242,239,232,.4)}
+.dpr-leader .sweep{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(rgba(242,239,232,.28) 0 90deg,transparent 90deg);animation:dpr-sweep .33s linear infinite;will-change:transform}
+.dpr-leader .num{position:relative;font:700 clamp(120px,30cqh,210px)/1 "Oswald","Arial Narrow",sans-serif;color:#f2efe8;text-shadow:0 0 30px rgba(0,0,0,.6)}
+.dpr-leader .tag{position:absolute;left:24px;top:20px;font:700 12px/1 var(--f-data);letter-spacing:.2em;color:rgba(242,239,232,.6)}
+@keyframes dpr-sweep{to{transform:rotate(360deg)}}
+
+/* ===== YENİ 4 · Gösterildi damgası + sayaç ===== */
+.dpr-count{display:flex;align-items:center;gap:12px;margin-top:6px;font:600 12px/1 var(--f-data);letter-spacing:.06em;color:rgba(242,239,232,.7)}
+.dpr-count b{color:#e8473c;font-weight:800}
+.dpr-segs{display:flex;gap:2px;height:8px;width:180px}
+.dpr-segs i{flex:1;border-radius:1px;background:rgba(242,239,232,.14);transition:background-color .3s}
+.dpr-segs i.w{background:#e8473c}
+.dpr-segs i.c{box-shadow:0 0 0 1px rgb(var(--lamp))}
+.dpr-stamp{position:absolute;left:50%;top:80%;z-index:3;padding:4px 7px 3px;transform:translate(-50%,-50%) rotate(-8deg) scale(1);border:2px solid #ff5a4e;border-radius:5px;color:#ff6a5e;font:700 11px/1 "Oswald","Arial Narrow",sans-serif;letter-spacing:.16em;background:rgba(18,8,6,.82);box-shadow:0 2px 6px rgba(0,0,0,.4);white-space:nowrap;pointer-events:none;opacity:0}
+.dpr-can.is-watched .dpr-stamp{opacity:.95}
+.dpr-can.is-watched .dpr-can-center img{filter:grayscale(1) brightness(.6)}
+.dpr-can.stamp-now .dpr-stamp{animation:dpr-stampin .38s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes dpr-stampin{from{transform:translate(-50%,-50%) rotate(-8deg) scale(2.2);opacity:0}to{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:.95}}
+.dpr-seen{display:inline-flex;align-items:center;gap:6px;color:#ff7a6e !important}
+.dpr-btn--main .re{display:none}
+.dpr.watched-cur .dpr-btn--main .re{display:inline}
+.dpr.watched-cur .dpr-btn--main .first{display:none}
+
+/* ===== YENİ 8 · ↑↓ 5 makara atla: rafta ipucu + atlama izi ===== */
+.dpr-jump{position:absolute;right:var(--side-r);bottom:calc(var(--shelf-h) - 12px);z-index:4;display:flex;gap:8px;align-items:center;font:600 11px/1 var(--f-data);letter-spacing:.12em;color:rgba(242,239,232,.5)}
+.dpr-jump kbd{font:700 11px/1 var(--f-data);color:#f2efe8;border:1px solid rgba(242,239,232,.3);border-radius:5px;padding:4px 6px}
+.dpr-trail{position:absolute;top:-12px;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,rgb(var(--lamp)));opacity:0;transform-origin:left;pointer-events:none}
+.dpr-trail.go{animation:dpr-trail .5s ease-out}
+.dpr-trail.rev{background:linear-gradient(270deg,transparent,rgb(var(--lamp)))}
+@keyframes dpr-trail{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+
+.toast{position:absolute;left:50%;top:26px;z-index:80;transform:translate(-50%,-14px);opacity:0;transition:opacity .2s,transform .25s;padding:12px 20px;border-radius:999px;background:rgba(10,9,7,.92);border:1px solid var(--line);font-weight:700;font-size:15px;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  .dpr-reel-spin,.dpr-flicker,.dpr-beam i,.dpr-leader .sweep{animation:none}
+  .dpr-track,.dpr-can,.dpr-reel,.dpr-beam,.dpr-leader,.dpr-frame{transition:none}
+  .dpr-can.stamp-now .dpr-stamp,.dpr-trail.go{animation:none}
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Projeksiyon Odası · 3 ek</h1>
+    <p>Uygulamadaki ekranın birebir hâli, üstüne: <b>1</b> makara değişim anı, <b>4</b> gösterildi damgası, <b>8</b> ↑↓ ile 5'er makara atlama. İzlenen filmler taslakta örnek; uygulamada izleme kaydından gelir.</p>
+  </div>
+  <div class="row" id="dirs"><span>YÖNETMEN</span></div>
+  <div id="stage"><div id="screen"></div></div>
+  <div class="keys"><span><b>← →</b> makara</span><span><b>↑ ↓</b> 5 makara atla</span><span><b>Enter</b> gösterime başla</span><span><b>G</b> seçiliyi gösterildi işaretle / kaldır (taslak denemesi)</span><span>Fareyle bir kutuya tıkla; seçiliye tekrar tıklayınca açılır.</span></div>
+  <div class="row"><span>DENE</span>
+    <button class="pill" id="b-mark"><kbd>G</kbd>Seçiliyi gösterildi yap</button>
+    <button class="pill" id="b-jump"><kbd>↓</kbd>5 makara atla</button>
+  </div>
+  <div class="notes">
+    <div><h3><b>1</b>Makara değişimi</h3><p>Film değişince projektördeki makara yukarı kalkıp kaybolur, lamba kısılır, perdeye eski film başlarındaki geri sayım karesi gelir. Ok tuşunu basılı tutarken geri sayım bekler, makara havada kalır; bıraktığın an yeni makara takılır, 3-2-1 sayılır, lamba açılır ve filmin karesi gelir. Film adı ve bilgiler hiç beklemeden anında değişir.</p></div>
+    <div><h3><b>4</b>Gösterildi damgası</h3><p>İzlediğin filmlerin makara kutusuna kırmızı "GÖSTERİLDİ" damgası basılır, afişi soluklaşır. Başlığın altında "13 makaradan 5'i gösterildi" ve her film için bir çentik; seçili film çentikte işaretli. Seçili film izlendiyse perdede "✓ GÖSTERİLDİ" yazar, düğme "Yeniden Göster" olur. Uygulamada veri mevcut izleme kaydından (watchedStore) gelir, yeni istek yok.</p></div>
+    <div><h3><b>8</b>Hızlı atlama</h3><p>↑ ve ↓ beşer makara atlar; rafta kısa bir ışık izi atlamanın yönünü gösterir. 52 filmlik Hitchcock'ta baştan sona 10 basışta gidilir. Sağ altta küçük bir ipucu durur.</p></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const ALL = window.FILMO;
+  const screen = document.getElementById("screen"), stage = document.getElementById("stage");
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hm = (min) => `${Math.floor(min / 60)}s ${pad2(min % 60)}dk`;
+  const PLAY = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  const REEL = (() => {
+    let h = "";
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; h += `<circle cx="${(118 + Math.cos(a) * 70).toFixed(1)}" cy="${(118 + Math.sin(a) * 70).toFixed(1)}" r="24" fill="#120f0c"/>`; }
+    return `<svg class="dpr-reel-spin" viewBox="0 0 236 236"><circle cx="118" cy="118" r="116" fill="#8d8a84"/><circle cx="118" cy="118" r="110" fill="#2d241b"/><circle cx="118" cy="118" r="100" fill="none" stroke="#3d3126" stroke-width="2"/><circle cx="118" cy="118" r="88" fill="none" stroke="#3d3126" stroke-width="2"/><circle cx="118" cy="118" r="104" fill="none" stroke="#b5b0a6" stroke-width="3" stroke-dasharray="2 10"/>${h}<circle cx="118" cy="118" r="44" fill="#a7a39b"/></svg>`;
+  })();
+  const PROJ = `<svg class="dpr-proj-body" viewBox="0 0 360 520"><line x1="178" y1="128" x2="178" y2="300" stroke="#3b3631" stroke-width="10"/><rect x="30" y="300" width="280" height="150" rx="16" fill="#2a2724"/><rect x="30" y="300" width="280" height="22" rx="10" fill="#3a3632"/><rect x="52" y="342" width="124" height="74" rx="8" fill="#1d1b19"/>${[0,1,2,3,4].map((k) => `<rect x="${62 + k * 22}" y="352" width="10" height="54" rx="4" fill="#2f2b27"/>`).join("")}<rect x="194" y="342" width="90" height="40" rx="6" fill="#1d1b19"/><circle cx="262" cy="362" r="6" fill="#ff783c"/><rect x="300" y="376" width="34" height="48" rx="6" fill="#33302c"/><circle cx="342" cy="400" r="17" fill="#191715" stroke="#55504a" stroke-width="4"/><circle cx="342" cy="400" r="8.5" fill="#ffecbe"/><rect x="52" y="450" width="22" height="70" fill="#1f1c19"/><rect x="266" y="450" width="22" height="70" fill="#1f1c19"/></svg>`;
+  const DUST = Array.from({ length: 10 }, (_, k) => `<i style="left:${8 + ((k * 37) % 70)}%;top:${30 + ((k * 53) % 46)}%;animation-duration:${5 + (k % 5)}s;animation-delay:${-k * 0.7}s"></i>`).join("");
+
+  // Örnek izleme kaydı: her yönetmende birkaç film izlenmiş (uygulamada watchedStore).
+  const watched = ALL.map((d) => new Set(d.films.map((f, i) => i).filter((i) => (i * 7 + d.name.length) % 3 === 0 && i < d.films.length - 2)));
+  let st = { d: 0, i: 0 };
+  try { const v = JSON.parse(localStorage.getItem("sali_proj3") || "{}"); if (v.d >= 0 && v.d < ALL.length) st.d = v.d; } catch {}
+  const D = () => ALL[st.d], F = () => D().films[st.i], W = () => watched[st.d];
+  let el = {}, metrics = null;
+
+  const toast = (() => { let t = 0; return (msg) => { const n = el.toast; n.textContent = msg; n.classList.add("on"); clearTimeout(t); t = setTimeout(() => n.classList.remove("on"), 1500); }; })();
+
+  const build = () => {
+    const d = D(), films = d.films;
+    screen.innerHTML = `<div class="dpr" id="dpr">
+      <div class="dpr-stage">
+        <div class="dpr-proj">
+          <header class="dpr-head"><span class="dpr-back">← YÖNETMENLER</span><h1 class="dpr-name">${esc(d.name)}</h1>
+            <p class="dpr-sub">PROJEKSİYON ODASI · ${films.length} MAKARA · ${films[0].y}–${films[films.length - 1].y}</p>
+            <div class="dpr-count"><span id="cnt"></span><span class="dpr-segs" id="segs">${films.map(() => "<i></i>").join("")}</span></div></header>
+          <div class="dpr-proj-box">${PROJ}<div class="dpr-reel" id="reel">${REEL}<span class="dpr-reel-hub"><img id="hub" alt=""></span></div></div>
+        </div>
+        <div class="dpr-beam" id="beam">${DUST}</div>
+        <div class="dpr-screen" id="scr">
+          <div class="dpr-frame" id="fa"></div><div class="dpr-frame" id="fb"></div>
+          <span class="dpr-flicker"></span>
+          <div class="dpr-leader" id="leader"><span class="grain"></span><span class="cross"></span><span class="ring"><span class="sweep"></span></span><span class="num" id="lnum">3</span><span class="tag" id="ltag"></span></div>
+          <div class="dpr-info"><div class="dpr-copy"><p class="dpr-meta" id="meta"></p><h2 class="dpr-title" id="ttl"></h2><p class="dpr-overview" id="ov"></p></div>
+            <div class="dpr-actions"><span class="dpr-btn dpr-btn--main" data-act="play">${PLAY}<span class="first">Gösterime Başla</span><span class="re">Yeniden Göster</span></span><span class="dpr-btn" data-act="det">Detaylar</span></div></div>
+        </div>
+      </div>
+      <div class="dpr-jump"><kbd>↑</kbd><kbd>↓</kbd> 5 MAKARA ATLA</div>
+      <div class="dpr-shelf" id="shelf"><div class="dpr-track" id="track">${films.map((f, i) => `<button class="dpr-can" data-i="${i}"><span class="dpr-can-center"><img src="${f.p}" alt="" loading="lazy" decoding="async"></span><span class="dpr-can-year">${f.y}</span><span class="dpr-can-tape">${esc(f.t)}</span><span class="dpr-stamp">GÖSTERİLDİ</span></button>`).join("")}<span class="dpr-trail" id="trail"></span></div></div>
+      <div class="toast" id="toast"></div>
+    </div>`;
+    el = { dpr: document.getElementById("dpr"), reel: document.getElementById("reel"), hub: document.getElementById("hub"), beam: document.getElementById("beam"), leader: document.getElementById("leader"), lnum: document.getElementById("lnum"), ltag: document.getElementById("ltag"), fa: document.getElementById("fa"), fb: document.getElementById("fb"), track: document.getElementById("track"), shelf: document.getElementById("shelf"), trail: document.getElementById("trail"), toast: document.getElementById("toast"), meta: document.getElementById("meta"), ttl: document.getElementById("ttl"), ov: document.getElementById("ov"), cnt: document.getElementById("cnt"), segs: document.getElementById("segs") };
+    const cans = el.track.querySelectorAll(".dpr-can");
+    metrics = { can: cans[0].offsetWidth, step: cans[1] ? cans[1].offsetLeft - cans[0].offsetLeft : cans[0].offsetWidth, view: el.shelf.clientWidth };
+    el.hub.src = F().p;
+    showFrame(F().b, true);
+    paintWatched();
+    focus(null);
+  };
+
+  /* --- perde katmanları: yeni kare decode edilince üstteki katmana gelir --- */
+  let frontA = true, frameUrl = "";
+  const showFrame = (url, instant) => {
+    if (url === frameUrl) return Promise.resolve();
+    frameUrl = url;
+    return new Promise((resolve) => {
+      const img = new Image();
+      const go = () => { if (frameUrl !== url) return resolve(); const next = frontA ? el.fb : el.fa, prev = frontA ? el.fa : el.fb; next.style.backgroundImage = `url(${url})`; if (instant) next.style.transition = "none"; next.classList.add("on"); prev.classList.remove("on"); if (instant) requestAnimationFrame(() => (next.style.transition = "")); frontA = !frontA; resolve(); };
+      img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(go);
+      img.onerror = go;
+      img.src = url;
+    });
+  };
+
+  /* --- 1 · makara değişimi --- */
+  let settleTimer = 0, countTimers = [], changeId = 0, reelOut = false;
+  const clearCount = () => { countTimers.forEach(clearTimeout); countTimers = []; };
+  const changeReel = () => {
+    const id = ++changeId;
+    clearTimeout(settleTimer); clearCount();
+    if (!reelOut) { reelOut = true; el.reel.classList.remove("is-in"); el.reel.classList.add("is-out"); }
+    el.beam.classList.add("is-dim");
+    el.leader.classList.add("on");
+    el.lnum.textContent = pad2(st.i + 1);
+    el.ltag.textContent = `MAKARA ${pad2(st.i + 1)} · ${F().y}`;
+    // Basılı tutarken burada bekler; bırakınca makara takılır ve sayım başlar.
+    settleTimer = setTimeout(() => {
+      if (id !== changeId) return;
+      const f = F();
+      el.hub.src = f.p;
+      const ready = new Image(); ready.src = f.b;
+      const frameReady = (ready.decode ? ready.decode().catch(() => {}) : Promise.resolve());
+      el.reel.classList.add("is-in"); el.reel.classList.remove("is-out"); reelOut = false;
+      ["3", "2", "1"].forEach((n, k) => countTimers.push(setTimeout(() => { if (id === changeId) el.lnum.textContent = n; }, k * 110)));
+      countTimers.push(setTimeout(() => {
+        frameReady.then(() => showFrame(f.b)).then(() => {
+          if (id !== changeId) return;
+          el.leader.classList.remove("on");
+          el.beam.classList.remove("is-dim");
+        });
+      }, 330));
+    }, 230);
+  };
+
+  /* --- 4 · gösterildi --- */
+  const paintWatched = (stampIndex) => {
+    const w = W(), n = D().films.length;
+    el.track.querySelectorAll(".dpr-can").forEach((c) => { const i = +c.dataset.i; c.classList.toggle("is-watched", w.has(i)); c.classList.toggle("stamp-now", i === stampIndex && w.has(i)); });
+    el.segs.querySelectorAll("i").forEach((s, i) => { s.classList.toggle("w", w.has(i)); s.classList.toggle("c", i === st.i); });
+    el.cnt.innerHTML = `${n} makaradan <b>${w.size}</b>'${w.size === 1 ? "i" : "i"} gösterildi`;
+    el.dpr.classList.toggle("watched-cur", w.has(st.i));
+  };
+
+  /* --- odak --- */
+  const focus = (from) => {
+    const f = F(), d = D();
+    const seen = W().has(st.i);
+    el.meta.innerHTML = [`<span>MAKARA ${pad2(st.i + 1)} / ${pad2(d.films.length)}</span>`, `<span>${f.y}</span>`, `<span>${hm(f.rt)}</span>`, `<span>${esc(f.g.slice(0, 2).join(", "))}</span>`, f.r ? `<span>★ ${f.r.toFixed(1)}</span>` : "", seen ? `<span class="dpr-seen">✓ GÖSTERİLDİ</span>` : ""].join("");
+    el.ttl.textContent = f.t;
+    el.ov.textContent = f.ov;
+    el.track.querySelectorAll(".dpr-can").forEach((c) => c.classList.toggle("is-on", +c.dataset.i === st.i));
+    const { can, step, view } = metrics, total = (d.films.length - 1) * step + can;
+    const shift = Math.max(0, Math.min(st.i * step + can / 2 - view / 2, total - view));
+    el.track.style.transform = `translate3d(${-shift}px,0,0)`;
+    paintWatched();
+    if (from !== null && from !== st.i) {
+      changeReel();
+      // 8 · atlama izi: iki makara arasında kısa ışık çizgisi
+      if (Math.abs(st.i - from) > 1) {
+        const a = Math.min(from, st.i), b = Math.max(from, st.i);
+        const t = el.trail; t.classList.remove("go", "rev"); void t.offsetWidth;
+        t.style.left = `${a * step + can / 2}px`; t.style.width = `${(b - a) * step}px`;
+        t.classList.toggle("rev", st.i < from); t.classList.add("go");
+      }
+    }
+  };
+  const go = (i) => { i = Math.max(0, Math.min(D().films.length - 1, i)); if (i === st.i) return; const from = st.i; st.i = i; focus(from); };
+  const play = () => toast(`${F().t} · ${W().has(st.i) ? "yeniden gösteriliyor" : "gösterime başlıyor"}`);
+  const mark = () => { const w = W(); if (w.has(st.i)) w.delete(st.i); else w.add(st.i); paintWatched(st.i); focus(null); };
+
+  screen.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]");
+    if (act) return act.dataset.act === "play" ? play() : toast(`${F().t} · bilgi ekranı`);
+    const c = e.target.closest(".dpr-can"); if (!c) return;
+    +c.dataset.i === st.i ? play() : go(+c.dataset.i);
+  });
+  document.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 5, ArrowUp: -5 }[e.key];
+    if (step) { e.preventDefault(); return go(st.i + step); }
+    if (e.key === "Enter") { e.preventDefault(); return play(); }
+    if (e.key === "g" || e.key === "G") return mark();
+  });
+  document.getElementById("b-mark").addEventListener("click", mark);
+  document.getElementById("b-jump").addEventListener("click", () => go(st.i + 5));
+
+  const dirs = document.getElementById("dirs");
+  dirs.insertAdjacentHTML("beforeend", ALL.map((d, k) => `<button class="pill" data-d="${k}" aria-pressed="${k === st.d}">${esc(d.name.split(" ").slice(-1)[0])} <small>${d.films.length}</small></button>`).join(""));
+  dirs.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => {
+    st.d = +b.dataset.d; st.i = 0; frameUrl = ""; reelOut = false; clearTimeout(settleTimer); clearCount();
+    try { localStorage.setItem("sali_proj3", JSON.stringify({ d: st.d })); } catch {}
+    dirs.querySelectorAll("[data-d]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    build();
+  }));
+  const fit = () => { const w = stage.clientWidth; stage.style.height = (w * 900 / 1600) + "px"; screen.style.transform = `scale(${w / 1600})`; };
+  new ResizeObserver(fit).observe(stage); fit();
+  build();
+})();
+</script>

@@ -1,0 +1,14 @@
+[
+  {
+    "title": "the_wire",
+    "season": 5,
+    "episode": 1,
+    "input": "input_subtitles\\the_wire_s05\\The.Wire.S05E01.en.srt",
+    "language": "tr",
+    "profile": "crime_slang",
+    "polish_model": "qwen3:8b",
+    "device": "cuda",
+    "source": "ai-local",
+    "title_glossary": "glossaries/title/the_wire.json"
+  }
+]

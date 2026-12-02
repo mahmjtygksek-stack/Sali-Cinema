@@ -1,0 +1,17 @@
+{
+  "name": "historical",
+  "description": "Historical drama with period feeling",
+  "style_rules": [
+    "Preserve period feeling.",
+    "Do not use modern slang.",
+    "Avoid excessively archaic Turkish.",
+    "Keep lines readable.",
+    "Use dignified but natural Turkish."
+  ],
+  "tone": "readable historical drama",
+  "avoid": [
+    "modern slang",
+    "excessively Ottomanized Turkish",
+    "literal translation"
+  ]
+}

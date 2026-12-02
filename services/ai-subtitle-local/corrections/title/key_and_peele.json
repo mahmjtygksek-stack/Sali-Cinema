@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "exact_source": [
+    {
+      "source": "- Some of us need to leave",
+      "preferred_tr": "- Bugün bazılarımızın birkaç dakika",
+      "cue_id": "138",
+      "profile": "comedy",
+      "note": "S03E01 classroom split sentence; pairs with cue 139"
+    },
+    {
+      "source": "a few minutes early today.",
+      "preferred_tr": "erken çıkması gerekiyor.",
+      "cue_id": "139",
+      "profile": "comedy",
+      "note": "S03E01 classroom split sentence; completes cue 138"
+    },
+    {
+      "source": "- And what, pray tell...",
+      "preferred_tr": "- Peki söyle bakalım...",
+      "cue_id": "143",
+      "profile": "comedy",
+      "note": "Preserve pompous substitute-teacher tone naturally"
+    },
+    {
+      "source": "is the reason",
+      "preferred_tr": "Bu vakitsiz firarın",
+      "cue_id": "144",
+      "profile": "comedy",
+      "note": "Split across cue 145"
+    },
+    {
+      "source": "for this premature exodus?",
+      "preferred_tr": "sebebi ne?",
+      "cue_id": "145",
+      "profile": "comedy",
+      "note": "Fix literal 'erken göç'"
+    },
+    {
+      "source": "- Yearbook photos.",
+      "preferred_tr": "- Yıllık fotoğraf çekimi.",
+      "cue_id": "146",
+      "profile": "comedy",
+      "note": "Natural school context"
+    },
+    {
+      "source": "Um, we have to leave",
+      "preferred_tr": "Şey, kulüplerimizle buluşmak için",
+      "cue_id": "147",
+      "profile": "comedy",
+      "note": "Split across cues 148-149"
+    },
+    {
+      "source": "15 minutes early",
+      "preferred_tr": "15 dakika erken",
+      "cue_id": "148",
+      "profile": "comedy",
+      "note": "Split across cue 149"
+    },
+    {
+      "source": "to meet up with our clubs.",
+      "preferred_tr": "çıkmamız gerekiyor.",
+      "cue_id": "149",
+      "profile": "comedy",
+      "note": "Completes cue 147-148"
+    },
+    {
+      "source": "All right, you know what?",
+      "preferred_tr": "Tamam, ne var biliyor musunuz?",
+      "cue_id": "150",
+      "profile": "comedy",
+      "note": "Natural spoken Turkish"
+    },
+    {
+      "source": "That might work",
+      "preferred_tr": "Bu numara",
+      "cue_id": "151",
+      "profile": "comedy",
+      "note": "Split across cue 152"
+    },
+    {
+      "source": "with other substitute teachers,",
+      "preferred_tr": "başka vekil öğretmenlerde işe yarayabilir,",
+      "cue_id": "152",
+      "profile": "comedy",
+      "note": "Completes cue 151"
+    },
+    {
+      "source": "but I taught",
+      "preferred_tr": "ama ben",
+      "cue_id": "153",
+      "profile": "comedy",
+      "note": "Split across cues 154-155"
+    },
+    {
+      "source": "in the inner city",
+      "preferred_tr": "varoşlarda",
+      "cue_id": "154",
+      "profile": "comedy",
+      "note": "Natural Turkish for context"
+    },
+    {
+      "source": "for over 20 years.",
+      "preferred_tr": "20 yıldan fazla öğretmenlik yaptım.",
+      "cue_id": "155",
+      "profile": "comedy",
+      "note": "Completes cue 153-154"
+    },
+    {
+      "source": "Now, y'all wanna",
+      "preferred_tr": "Şimdi siz",
+      "cue_id": "156",
+      "profile": "comedy",
+      "note": "Split across cues 157-159"
+    },
+    {
+      "source": "leave my class early,",
+      "preferred_tr": "sınıfımdan erken çıkıp",
+      "cue_id": "157",
+      "profile": "comedy",
+      "note": "Natural spoken Turkish"
+    },
+    {
+      "source": "so y'all can go meet up",
+      "preferred_tr": "kulübe gitmek",
+      "cue_id": "158",
+      "profile": "comedy",
+      "note": "Teacher misunderstands school clubs as nightclub"
+    },
+    {
+      "source": "at the club.",
+      "preferred_tr": "istiyorsunuz, öyle mi?",
+      "cue_id": "159",
+      "profile": "comedy",
+      "note": "Completes cue 156-158"
+    },
+    {
+      "source": "Ain't none of y'all",
+      "preferred_tr": "Hiçbirinizin",
+      "cue_id": "160",
+      "profile": "comedy",
+      "note": "Split across cues 161-162"
+    },
+    {
+      "source": "old enough",
+      "preferred_tr": "o lanet kulübe gidecek",
+      "cue_id": "161",
+      "profile": "comedy",
+      "note": "Split across cue 162"
+    },
+    {
+      "source": "to go to the damn club!",
+      "preferred_tr": "yaşı yok!",
+      "cue_id": "162",
+      "profile": "comedy",
+      "note": "Completes teacher rant"
+    }
+  ],
+  "bad_patterns": [],
+  "phrases": []
+}

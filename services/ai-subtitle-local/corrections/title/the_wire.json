@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "exact_source": [
+    {
+      "source": "False. Load 'em up.",
+      "preferred_tr": "Yanlış. Bağlayın.",
+      "profile": "crime_slang",
+      "note": "cue 26 / 00:01:55,115 --> 00:01:57,617"
+    },
+    {
+      "source": "This stuff works if you're a criminal mastermind.",
+      "preferred_tr": "Bu iş, suçtan anlıyorsan işe yarar.",
+      "profile": "crime_slang",
+      "note": "Avoid literal crime mastermind wording."
+    },
+    {
+      "source": "Two quarter pounders, large fries",
+      "preferred_tr": "İki Quarter Pounder, büyük patates.",
+      "profile": "crime_slang",
+      "note": "Fast food order."
+    },
+    {
+      "source": "Where we going? - To the break room.",
+      "preferred_tr": "Nereye gidiyoruz? - Dinlenme odasına.",
+      "profile": "crime_slang",
+      "note": "Natural room direction."
+    },
+    {
+      "source": "If Marnell says I had the gun, he's lying.",
+      "preferred_tr": "Marnell silahın bende olduğunu söylüyorsa yalan söylüyor.",
+      "profile": "crime_slang",
+      "note": "Keep meaning."
+    },
+    {
+      "source": "The machine never lies, son.",
+      "preferred_tr": "Makine asla yanılmaz, evlat.",
+      "profile": "crime_slang",
+      "note": "Polygraph line."
+    },
+    {
+      "source": "The bigger the lie, the more they believe.",
+      "preferred_tr": "Yalan büyüdükçe,\ninsanlar daha çok inanır.",
+      "profile": "crime_slang",
+      "note": "cue 50 / 00:03:34,506 --> 00:03:37,466",
+      "cue_id": "50"
+    },
+    {
+      "source": "All the running around, it makes money, right?",
+      "preferred_tr": "Bütün bu koşuşturma para kazandırıyor, değil mi?",
+      "profile": "crime_slang",
+      "note": "Street/business context."
+    },
+    {
+      "source": "If I'm taking your package, split it fair.",
+      "preferred_tr": "Paketimi alacaksan, payı adil bölüşelim.",
+      "profile": "crime_slang",
+      "note": "Deal split context."
+    },
+    {
+      "source": "Short yourself.",
+      "preferred_tr": "Kendinden kes.",
+      "profile": "crime_slang",
+      "note": "Payment split context."
+    },
+    {
+      "source": "Nah. Nah.",
+      "preferred_tr": "Yok, yok.",
+      "profile": "crime_slang",
+      "note": "Natural short answer."
+    },
+    {
+      "source": "that work when you some kind\nof criminal mastermind...",
+      "preferred_tr": "Bu iş, suçtan anlıyorsan işe yarar.",
+      "cue_id": "8",
+      "profile": "crime_slang",
+      "note": "cue 8 / 00:00:30,447 --> 00:00:34,534"
+    },
+    {
+      "source": "When your own fuckin' running partner\nain't in the next room,",
+      "preferred_tr": "Ortağın yan odadayken,",
+      "cue_id": "10",
+      "profile": "crime_slang",
+      "note": "cue 10 / 00:00:38,122 --> 00:00:42,208"
+    },
+    {
+      "source": "putting you in.",
+      "preferred_tr": "seni içeri alıyorum.",
+      "cue_id": "11",
+      "profile": "crime_slang",
+      "note": "cue 11 / 00:00:42,292 --> 00:00:44,293"
+    },
+    {
+      "source": "He's telling it like a little bitch.",
+      "preferred_tr": "Bülbül gibi ötüyor.",
+      "cue_id": "14",
+      "profile": "crime_slang",
+      "note": "cue 14 / 00:00:55,639 --> 00:00:58,224"
+    },
+    {
+      "source": "Two quarter pounders, big fries,",
+      "preferred_tr": "İki Quarter Pounder,\nbüyük patates kızartması.",
+      "cue_id": "16",
+      "profile": "crime_slang",
+      "note": "cue 16 / 00:01:04,565 --> 00:01:06,858"
+    },
+    {
+      "source": "- Where we going?\n- Break room. So you can enjoy that, huh?",
+      "preferred_tr": "- Nereye gidiyoruz?\n- Dinlenme odasına.",
+      "cue_id": "20",
+      "profile": "crime_slang",
+      "note": "cue 20 / 00:01:23,709 --> 00:01:27,754"
+    },
+    {
+      "source": "- So, it can feel my heartbeat?\n- Pulse, yeah.",
+      "preferred_tr": "- Nabzımı hissedebiliyor musun?\n- Atıyor, evet.",
+      "cue_id": "30",
+      "profile": "crime_slang",
+      "note": "cue 30 / 00:02:09,922 --> 00:02:13,424"
+    },
+    {
+      "source": "If Marnell say I had the gun, he lying.",
+      "preferred_tr": "Marnell silahın bende olduğunu söylüyorsa\nyalan söylüyor.",
+      "cue_id": "31",
+      "profile": "crime_slang",
+      "note": "cue 31 / 00:02:14,343 --> 00:02:16,344"
+    },
+    {
+      "source": "The machine tells the tale, son.",
+      "preferred_tr": "Makine gerçeği söyler, evlat.",
+      "cue_id": "32",
+      "profile": "crime_slang",
+      "note": "cue 32 / 00:02:17,721 --> 00:02:20,181"
+    },
+    {
+      "source": "- Mm. Mm-mm.\n- Machine is never wrong, son.",
+      "preferred_tr": "- Hmm. Hmm-hmm.\n- Makine asla yanılmaz, evlat.",
+      "cue_id": "45",
+      "profile": "crime_slang",
+      "note": "cue 45 / 00:03:09,982 --> 00:03:13,484"
+    },
+    {
+      "source": "All the running shit pay, don't it?",
+      "preferred_tr": "Bütün bu koşuşturma para kazandırıyor,\ndeğil mi?",
+      "cue_id": "74",
+      "profile": "crime_slang",
+      "note": "cue 74 / 00:05:32,749 --> 00:05:34,250"
+    },
+    {
+      "source": "if I'm gonna take your package,\nsplit me and be fair.",
+      "preferred_tr": "Paketini alacaksam,\npayı adil bölüşelim.",
+      "cue_id": "87",
+      "profile": "crime_slang",
+      "note": "cue 87 / 00:06:25,927 --> 00:06:29,055"
+    },
+    {
+      "source": "Split it 60/40. You want better?\nYou need to tool up.",
+      "preferred_tr": "Payı 60/40 yap. Daha iyisini istiyorsan,\nriski üstlen.",
+      "cue_id": "91",
+      "profile": "crime_slang",
+      "note": "cue 91 / 00:06:37,939 --> 00:06:41,567"
+    },
+    {
+      "source": "- Look at this pretty bitch.\n- Ten-hut!",
+      "preferred_tr": "- Şu güzel kıza bak.\n- Dikkat!",
+      "cue_id": "99",
+      "profile": "crime_slang",
+      "note": "cue 99 / 00:07:37,040 --> 00:07:40,376"
+    },
+    {
+      "source": "You gotta keep the devil way down in a hole",
+      "preferred_tr": "Şeytanı çukurun dibinde tut.",
+      "cue_id": "57",
+      "profile": "crime_slang",
+      "note": "cue 57 / 00:04:06,163 --> 00:04:11,459"
+    },
+    {
+      "source": "We will be brief with all you motherfuckers.\nI think you know.",
+      "preferred_tr": "Sizinle k?sa kesece?iz.\nBunu biliyorsunuz.",
+      "cue_id": "93",
+      "profile": "crime_slang",
+      "note": "cue 93 / 00:06:45,155 --> 00:06:50,117"
+    },
+    {
+      "source": "Just sit the fuck down.\nI'm not gonna pretend to be insulted",
+      "preferred_tr": "Yere otur. Suratımı buruşturmayacağım.",
+      "cue_id": "100",
+      "profile": "crime_slang",
+      "note": "cue 100 / 00:07:46,383 --> 00:07:49,718"
+    },
+    {
+      "source": "All right.",
+      "preferred_tr": "- Tamam.",
+      "cue_id": "29",
+      "profile": "crime_slang",
+      "note": "cue 29 / 00:02:02,915 --> 00:02:04,874"
+    },
+    {
+      "source": "- This shit actually works?\n- Hell, yeah.",
+      "preferred_tr": "- Bu ?ey ger?ekten ?al???yor mu?\n- Aynen.",
+      "cue_id": "27",
+      "profile": "crime_slang",
+      "note": "cue 27 / 00:01:57,701 --> 00:01:59,619"
+    },
+    {
+      "source": "Americans are stupid people.\nWe believe what we're told.",
+      "preferred_tr": "Amerikal?lar aptal, s?ylenene inanır?z.",
+      "cue_id": "28",
+      "profile": "crime_slang",
+      "note": "cue 28 / 00:01:59,703 --> 00:02:02,830"
+    }
+  ],
+  "bad_patterns": [
+    {
+      "bad_pattern": "Yalan, yükle.",
+      "preferred_tr": "Yanlış. Bağlayın.",
+      "reason": "Bad literal translation of Load 'em up."
+    },
+    {
+      "bad_pattern": "Yalan, yükleyin.",
+      "preferred_tr": "Yanlış. Bağlayın.",
+      "reason": "Bad literal translation of Load 'em up."
+    },
+    {
+      "bad_pattern": "Şu susma işi anlatıldığı gibi değil.",
+      "preferred_tr": "Şu susma işi anlattıkları gibi değil.",
+      "reason": "Natural The Wire opening line."
+    },
+    {
+      "bad_pattern": "Yanlış. Bağlayın.",
+      "preferred_tr": "Yanlış. Bağlayın.",
+      "reason": "cue 26 / 00:01:55,115 --> 00:01:57,617"
+    },
+    {
+      "bad_pattern": "Bir suç dehasıysan bu iş işe yarar.",
+      "preferred_tr": "Bu iş, suçtan anlıyorsan işe yarar.",
+      "cue_id": "8",
+      "reason": "cue 8 / 00:00:30,447 --> 00:00:34,534"
+    },
+    {
+      "bad_pattern": "Kendi koşu ortağın yan odada değilken,",
+      "preferred_tr": "Ortağın yan odadayken,",
+      "cue_id": "10",
+      "reason": "cue 10 / 00:00:38,122 --> 00:00:42,208"
+    },
+    {
+      "bad_pattern": "Kendi koşu ortağın yan odada değilse,\nseni içeri alıyorum.",
+      "preferred_tr": "seni içeri alıyorum.",
+      "cue_id": "11",
+      "reason": "cue 11 / 00:00:42,292 --> 00:00:44,293"
+    },
+    {
+      "bad_pattern": "Küçük bir kaltak gibi anlatıyor.",
+      "preferred_tr": "Bülbül gibi ötüyor.",
+      "cue_id": "14",
+      "reason": "cue 14 / 00:00:55,639 --> 00:00:58,224"
+    },
+    {
+      "bad_pattern": "İki çeyrek pound,\nbüyük patates kızartması,",
+      "preferred_tr": "İki Quarter Pounder,\nbüyük patates kızartması.",
+      "cue_id": "16",
+      "reason": "cue 16 / 00:01:04,565 --> 00:01:06,858"
+    },
+    {
+      "bad_pattern": "- Nereye gidiyoruz? - Dinlenme odası.",
+      "preferred_tr": "- Nereye gidiyoruz?\n- Dinlenme odasına.",
+      "cue_id": "20",
+      "reason": "cue 20 / 00:01:23,709 --> 00:01:27,754"
+    },
+    {
+      "bad_pattern": "- Kalp atışımı hissedebiliyor musun?\n- Atış, evet.",
+      "preferred_tr": "- Nabzımı hissedebiliyor musun?\n- Atıyor, evet.",
+      "cue_id": "30",
+      "reason": "cue 30 / 00:02:09,922 --> 00:02:13,424"
+    },
+    {
+      "bad_pattern": "Marnell silahın bende olduğunu\nsöylüyorsa, yalan söylüyor.",
+      "preferred_tr": "Marnell silahın bende olduğunu söylüyorsa\nyalan söylüyor.",
+      "cue_id": "31",
+      "reason": "cue 31 / 00:02:14,343 --> 00:02:16,344"
+    },
+    {
+      "bad_pattern": "Makine hikayeyi anlatıyor, evlat.",
+      "preferred_tr": "Makine gerçeği söyler, evlat.",
+      "cue_id": "32",
+      "reason": "cue 32 / 00:02:17,721 --> 00:02:20,181"
+    },
+    {
+      "bad_pattern": "- Hmm. Hmm-hmm.\n- Makine asla yanlış değil.",
+      "preferred_tr": "- Hmm. Hmm-hmm.\n- Makine asla yanılmaz, evlat.",
+      "cue_id": "45",
+      "reason": "cue 45 / 00:03:09,982 --> 00:03:13,484"
+    },
+    {
+      "bad_pattern": "Yalan büyüdükçe, insanlar daha çok inanır.",
+      "preferred_tr": "Yalan büyüdükçe,\ninsanlar daha çok inanır.",
+      "cue_id": "50",
+      "reason": "cue 50 / 00:03:34,506 --> 00:03:37,466"
+    },
+    {
+      "bad_pattern": "Bu koşuşturmalar para\nkazandırıyor, değil mi?",
+      "preferred_tr": "Bütün bu koşuşturma para kazandırıyor,\ndeğil mi?",
+      "cue_id": "74",
+      "reason": "cue 74 / 00:05:32,749 --> 00:05:34,250"
+    },
+    {
+      "bad_pattern": "Paketini alacaksam, payı adil bölüşelim.",
+      "preferred_tr": "Paketini alacaksam,\npayı adil bölüşelim.",
+      "cue_id": "87",
+      "reason": "cue 87 / 00:06:25,927 --> 00:06:29,055"
+    },
+    {
+      "bad_pattern": "Payı 60/40 yap. Daha iyisini istiyorsan,\nyüklenmen gerek.",
+      "preferred_tr": "Payı 60/40 yap. Daha iyisini istiyorsan,\nriski üstlen.",
+      "cue_id": "91",
+      "reason": "cue 91 / 00:06:37,939 --> 00:06:41,567"
+    },
+    {
+      "bad_pattern": "- Şu güzel kızı bak. - Dikkat!",
+      "preferred_tr": "- Şu güzel kıza bak.\n- Dikkat!",
+      "cue_id": "99",
+      "reason": "cue 99 / 00:07:37,040 --> 00:07:40,376"
+    }
+  ],
+  "phrases": [
+    {
+      "source": "Roger that.",
+      "preferred_tr": "Anlaşıldı.",
+      "note": "Common police command."
+    },
+    {
+      "source": "Copy that.",
+      "preferred_tr": "Anlaşıldı.",
+      "note": "Common police command."
+    },
+    {
+      "source": "Ten-hut!",
+      "preferred_tr": "Dikkat!",
+      "note": "Command."
+    },
+    {
+      "source": "Nah. Nah.",
+      "preferred_tr": "Yok, yok.",
+      "note": "Short spoken answer."
+    },
+    {
+      "source": "Stay sharp.",
+      "preferred_tr": "Ayık ol.",
+      "note": "Street/police tone."
+    }
+  ]
+}

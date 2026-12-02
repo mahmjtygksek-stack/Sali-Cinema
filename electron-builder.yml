@@ -1,0 +1,76 @@
+appId: com.salicinema.desktop
+productName: Sali Cinema
+electronDist: node_modules/electron/dist
+copyright: Copyright 2026 Sali Cinema
+asar: true
+npmRebuild: false
+compression: normal
+publish:
+  provider: generic
+  url: https://updates.invalid/sali-cinema/windows
+
+directories:
+  output: release/desktop
+
+files:
+  - dist/**/*
+  - desktop/main.cjs
+  - desktop/media-bridge.cjs
+  - desktop/preload.cjs
+  - desktop/player-overlay.html
+  - desktop/player-overlay.css
+  - desktop/player-overlay.js
+  - desktop/player-overlay-preload.cjs
+  - desktop/desktop.env.example
+  - build/icon.ico
+  - personal-media.mjs
+  - addon-registry.mjs
+  - alldebrid.mjs
+  - source-subtitles.mjs
+  - episode-intro.mjs
+  - desktop/backend-port.cjs
+  - desktop/player-ice-glass.css
+  - server.mjs
+  - package.json
+  - "!**/*.map"
+  - "!**/.env"
+  - "!**/.env.*"
+  - "!node_modules/ffprobe-static/bin/darwin/**/*"
+  - "!node_modules/ffprobe-static/bin/linux/**/*"
+  - "!node_modules/ffprobe-static/bin/win32/ia32/**/*"
+
+asarUnpack:
+  - node_modules/ffmpeg-static/**/*
+  - node_modules/ffprobe-static/bin/win32/x64/**/*
+
+extraResources:
+  - from: desktop/native-video-host/SaliVideoHost.exe
+    to: native-video-host/SaliVideoHost.exe
+  - from: release/android/current/Sali-Cinema-Android-arm64.apk
+    to: android/Sali-Cinema-Android-arm64.apk
+  - from: release/android/current/manifest.json
+    to: android/manifest.json
+
+win:
+  executableName: SaliCinema
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Sali Cinema
+  runAfterFinish: true
+  artifactName: Sali-Cinema-Setup-${version}-${arch}.${ext}
+
+portable:
+  artifactName: Sali-Cinema-Portable-${version}-${arch}.${ext}

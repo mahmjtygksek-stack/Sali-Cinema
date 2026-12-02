@@ -1,0 +1,18 @@
+{
+  "name": "default",
+  "description": "General subtitle polish for natural Turkish",
+  "style_rules": [
+    "Use natural Turkish subtitle language.",
+    "Keep sentences short and readable.",
+    "Keep meaning faithful to the English source.",
+    "Do not translate word by word.",
+    "Use subtitle-friendly Turkish."
+  ],
+  "tone": "natural Turkish subtitle",
+  "avoid": [
+    "literal translation",
+    "overly formal Turkish",
+    "long explanatory lines",
+    "unnecessary slang"
+  ]
+}

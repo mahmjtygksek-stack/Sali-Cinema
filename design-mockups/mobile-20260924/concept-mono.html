@@ -1,0 +1,261 @@
+<div id="@@ROOT@@" class="sali-mobile-concept" data-design="@@DESIGN@@" aria-label="@@NAME@@ telefon uygulaması taslağı">
+  <style>
+    #@@ROOT@@{font-family:Inter,"Segoe UI",sans-serif;color:light-dark(#17202c,#e7edf3);width:100%;padding:8px 0 20px}
+    #@@ROOT@@ *{box-sizing:border-box}
+    #@@ROOT@@ button,#@@ROOT@@ input{font:inherit}
+    #@@ROOT@@ button{cursor:inherit}
+    #@@ROOT@@ .design-label{max-width:420px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+    #@@ROOT@@ .design-label strong{font-size:24px;letter-spacing:-1px;font-weight:650}
+    #@@ROOT@@ .design-label span{font-size:11px;letter-spacing:1.5px;opacity:.7}
+    #@@ROOT@@ .phone{--bg:#080f18;--surface:#101d2a;--text:#eef5fb;--muted:#a0b2c3;--stroke:#243544;--accent:#c1e6ff;--on-accent:#102333;--radius:18px;position:relative;max-width:420px;margin:auto;background:var(--bg);color:var(--text);border-radius:30px;overflow:hidden;border:1px solid var(--stroke);box-shadow:0 18px 50px #0002;isolation:isolate}
+    #@@ROOT@@[data-design="frame"] .phone{--bg:#f2efe8;--surface:#e8e4dc;--text:#202126;--muted:#67645f;--stroke:#d4d0c8;--accent:#6650dc;--on-accent:#fff;--radius:8px}
+    #@@ROOT@@ .status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 25px;font-size:12px;font-weight:600;position:relative;z-index:3;background:var(--bg)}
+    #@@ROOT@@ .status-right{display:flex;gap:6px;align-items:center}
+    #@@ROOT@@ svg{width:20px;height:20px;stroke-width:1.65;flex-shrink:0}
+    #@@ROOT@@ .status svg{width:14px;height:14px}
+    #@@ROOT@@ .page{min-height:720px}
+    #@@ROOT@@ .app-header{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 5px;gap:8px}
+    #@@ROOT@@ .wordmark{font-size:12px;letter-spacing:3px;font-weight:650}
+    #@@ROOT@@ .tools{display:flex;gap:3px}
+    #@@ROOT@@ .icon{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;padding:0}
+    #@@ROOT@@ .chipbar{display:flex;gap:24px;padding:0 22px 15px;align-items:center}
+    #@@ROOT@@ .chipbar button{background:none;color:var(--muted);border:0;border-bottom:2px solid transparent;min-height:40px;padding:0;font-size:12px}
+    #@@ROOT@@ .chipbar button[aria-pressed="true"]{color:var(--text);border-color:var(--accent)}
+    #@@ROOT@@ .hero{position:relative;height:340px;margin:0 12px;border-radius:24px;overflow:hidden;background:#162735;color:#fff}
+    #@@ROOT@@ .hero>img{width:100%;height:100%;object-fit:cover;object-position:58% center;position:absolute;inset:0}
+    #@@ROOT@@ .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#02091215 20%,#02091225 35%,#020912ed 100%);pointer-events:none}
+    #@@ROOT@@ .hero-content{position:absolute;inset:auto 20px 20px;z-index:1}
+    #@@ROOT@@ .eyebrow{font-size:10px;letter-spacing:2px;font-weight:600;color:var(--accent);display:block;margin-bottom:10px}
+    #@@ROOT@@ .hero h2{font-size:34px;letter-spacing:-1.5px;font-weight:550;line-height:1.02;margin:0 0 12px}
+    #@@ROOT@@ .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);line-height:1.5}
+    #@@ROOT@@ .hero .meta{color:#c8d6df}
+    #@@ROOT@@ .tag{display:inline-block;border:1px solid currentColor;padding:1px 5px;font-size:9px;letter-spacing:1px;border-radius:3px}
+    #@@ROOT@@ .hero-actions{display:flex;align-items:center;gap:9px;margin-top:18px}
+    #@@ROOT@@ .cta{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:0;border-radius:var(--radius);padding:0 22px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:650;text-decoration:none}
+    #@@ROOT@@ .cta.secondary{background:var(--surface);color:var(--text);border:1px solid var(--stroke)}
+    #@@ROOT@@ .hero-actions .cta{flex:1}
+    #@@ROOT@@ .hero-actions .secondary{background:#172736;color:#e4eef5;border-color:#425364}
+    #@@ROOT@@ .section{padding:22px 22px 0}
+    #@@ROOT@@ .section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    #@@ROOT@@ .section-heading h3{font-size:16px;letter-spacing:-.3px;margin:0;font-weight:550}
+    #@@ROOT@@ .text-action{border:0;background:none;color:var(--muted);font-size:11px;min-height:30px;padding:0}
+    #@@ROOT@@ .resume{display:grid;grid-template-columns:100px 1fr 38px;gap:13px;align-items:center;text-align:left;width:100%;border:0;border-radius:var(--radius);background:var(--surface);color:var(--text);padding:8px}
+    #@@ROOT@@ .resume img{width:100px;height:64px;object-fit:cover;border-radius:10px}
+    #@@ROOT@@ .resume strong{font-size:13px;font-weight:550;display:block;margin-bottom:5px}
+    #@@ROOT@@ .resume small{font-size:10px;color:var(--muted)}
+    #@@ROOT@@ .bar{display:block;height:3px;background:var(--stroke);margin-top:9px;overflow:hidden;border-radius:3px}
+    #@@ROOT@@ .bar span{display:block;height:100%;width:62%;background:var(--accent)}
+    #@@ROOT@@ .series-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    #@@ROOT@@ .series{color:var(--text);text-align:left;border:0;background:transparent;min-width:0;padding:0}
+    #@@ROOT@@ .series-art{height:158px;position:relative;overflow:hidden;border-radius:var(--radius);background:var(--surface)}
+    #@@ROOT@@ .series-art img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+    #@@ROOT@@ .series-number{position:absolute;top:9px;left:9px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#07111ae8;color:#e4f2fd;font-size:11px}
+    #@@ROOT@@ .watched{position:absolute;bottom:8px;left:8px;background:#07111ae8;color:#c4e8d8;border-radius:5px;padding:5px 7px;font-size:9px;display:flex;gap:4px;align-items:center}
+    #@@ROOT@@ .watched svg{width:12px;height:12px}
+    #@@ROOT@@ .series strong{font-size:12px;font-weight:550;display:block;margin:9px 0 4px}
+    #@@ROOT@@ .series small{font-size:10px;color:var(--muted)}
+    #@@ROOT@@ .bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 10px 10px;margin-top:24px;background:var(--bg);border-top:1px solid var(--stroke);position:relative;z-index:2}
+    #@@ROOT@@ .bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 3px 2px;border:0;background:none;color:var(--muted);font-size:10px;position:relative;min-height:50px}
+    #@@ROOT@@ .bottom-nav button.active{color:var(--accent)}
+    #@@ROOT@@ .bottom-nav button.active:before{content:"";position:absolute;top:-12px;width:24px;height:2px;background:var(--accent)}
+    #@@ROOT@@ .gesture{width:94px;height:4px;background:var(--text);opacity:.45;border-radius:8px;margin:8px auto 10px}
+    #@@ROOT@@ .editorial-title{font-size:37px;letter-spacing:-1.8px;font-weight:700;line-height:1.02;margin:20px 22px 22px;display:none}
+    #@@ROOT@@[data-design="frame"] .editorial-title{display:block}
+    #@@ROOT@@[data-design="frame"] .chipbar{padding-top:6px;padding-bottom:2px}
+    #@@ROOT@@[data-design="frame"] .hero{height:286px;margin:0 22px;border-radius:6px}
+    #@@ROOT@@[data-design="frame"] .hero>img{object-position:45% center}
+    #@@ROOT@@[data-design="frame"] .hero h2{font-size:65px;font-weight:800;letter-spacing:-4px}
+    #@@ROOT@@[data-design="frame"] .hero-content{left:15px;right:15px;bottom:16px}
+    #@@ROOT@@[data-design="frame"] .hero .eyebrow{color:#eee7ff;letter-spacing:1.4px}
+    #@@ROOT@@[data-design="frame"] .hero-actions .secondary{background:#fff;color:#222;border:0}
+    #@@ROOT@@[data-design="frame"] .hero-actions{margin-top:12px}
+    #@@ROOT@@[data-design="frame"] .series-art{border-radius:4px}
+    #@@ROOT@@[data-design="frame"] .series-number{background:#f2efe8;color:#202126;border-radius:0;font-size:20px;font-weight:650;top:0;left:0;width:36px;height:35px}
+    #@@ROOT@@[data-design="frame"] .resume{background:transparent;padding:0;border-bottom:1px solid var(--stroke);padding-bottom:16px;border-radius:0}
+    #@@ROOT@@[data-design="frame"] .resume img{border-radius:4px}
+    #@@ROOT@@ .detail-art{height:310px;position:relative;overflow:hidden;background:#132338}
+    #@@ROOT@@ .detail-art>img{width:100%;height:100%;object-fit:cover;object-position:center}
+    #@@ROOT@@ .detail-top{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between}
+    #@@ROOT@@ .detail-top .icon{background:#091521df;color:white}
+    #@@ROOT@@ .detail-copy{padding:24px 22px 6px}
+    #@@ROOT@@ .detail-copy h2{font-size:33px;line-height:1.04;letter-spacing:-1.3px;margin:0 0 12px;font-weight:600}
+    #@@ROOT@@ .detail-copy>.cta{width:100%;margin-top:20px}
+    #@@ROOT@@ .synopsis{font-size:13px;line-height:1.75;color:var(--muted);margin:20px 0 8px}
+    #@@ROOT@@ .details-row{display:flex;justify-content:space-between;padding:16px 0;border-top:1px solid var(--stroke);font-size:12px;color:var(--muted)}
+    #@@ROOT@@ .details-row strong{color:var(--text);font-weight:500}
+    #@@ROOT@@ .player-page{padding:15px 0 0;background:#060c13;color:#eaf2f8;min-height:720px}
+    #@@ROOT@@ .player-top{display:flex;align-items:center;gap:10px;padding:0 14px 15px}
+    #@@ROOT@@ .player-top strong{font-size:14px;font-weight:550}
+    #@@ROOT@@ .player-top small{display:block;font-size:10px;color:#a1b2c3;margin-top:5px}
+    #@@ROOT@@ .video{position:relative;aspect-ratio:16/10;background:#15222d;overflow:hidden}
+    #@@ROOT@@ .video>img{width:100%;height:100%;object-fit:cover;opacity:.85}
+    #@@ROOT@@ .video-controls{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:22px;background:linear-gradient(transparent,#040b1455)}
+    #@@ROOT@@ .video-controls .icon{width:48px;height:48px;background:#0a1828d9;color:#e5f2ff;border-radius:14px}
+    #@@ROOT@@ .video-controls .pause{width:60px;height:60px;background:var(--accent);color:var(--on-accent);border-radius:18px}
+    #@@ROOT@@ .subtitle-line{position:absolute;bottom:16px;left:12px;right:12px;text-align:center;font-size:13px;color:white;text-shadow:0 2px 4px #000}
+    #@@ROOT@@ .rail{padding:20px 22px 18px}
+    #@@ROOT@@ .rail input{width:100%;accent-color:var(--accent);height:28px;margin:0;display:block}
+    #@@ROOT@@ .rail-times{display:flex;justify-content:space-between;font-size:10px;color:#aebdcb;font-variant-numeric:tabular-nums;margin-top:4px}
+    #@@ROOT@@ .player-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px 22px;border-bottom:1px solid #23313f}
+    #@@ROOT@@ .player-option{display:flex;flex-direction:column;align-items:center;gap:8px;color:#d7e6f3;background:#11202e;border:0;border-radius:12px;padding:13px 5px;font-size:11px;min-height:60px}
+    #@@ROOT@@ .player-option small{font-size:10px;color:#9bb7ca}
+    #@@ROOT@@ .watch-next{padding:26px 22px}
+    #@@ROOT@@ .watch-next h3{font-size:17px;font-weight:550;margin:0 0 17px}
+    #@@ROOT@@ .watch-next>img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+    #@@ROOT@@ .watch-next p{font-size:12px;color:#b9c7d3;margin-top:11px}
+    #@@ROOT@@ .scrim{position:absolute;inset:40px 0 0;background:#0009;z-index:5;display:flex;align-items:flex-end}
+    #@@ROOT@@ .sheet{background:var(--bg);color:var(--text);width:100%;padding:10px 22px 28px;border-radius:26px 26px 0 0;border-top:1px solid var(--stroke)}
+    #@@ROOT@@ .handle{height:4px;width:34px;background:var(--muted);opacity:.5;border-radius:6px;margin:0 auto 10px}
+    #@@ROOT@@ .sheet-title{display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:550}
+    #@@ROOT@@ .sheet-tabs{display:flex;gap:25px;margin:12px 0 8px;border-bottom:1px solid var(--stroke)}
+    #@@ROOT@@ .sheet-tabs button{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);min-height:46px;padding:0 4px;font-size:13px}
+    #@@ROOT@@ .sheet-tabs button.active{color:var(--accent);border-color:var(--accent)}
+    #@@ROOT@@ .track{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:65px;border-bottom:1px solid var(--stroke);padding:12px 4px;font-size:14px}
+    #@@ROOT@@ .track small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+    #@@ROOT@@ .track input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
+    #@@ROOT@@ .sheet>.cta{width:100%;margin-top:22px}
+    #@@ROOT@@ .search-box{display:flex;align-items:center;gap:10px;margin:20px 22px;padding:0 14px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--stroke);min-height:50px}
+    #@@ROOT@@ .search-box input{background:none;border:0;color:var(--text);width:100%;min-width:0;font-size:16px;outline-offset:4px}
+    #@@ROOT@@ .simple-title{font-size:28px;letter-spacing:-1px;margin:25px 22px 8px}
+    #@@ROOT@@ .empty-copy{font-size:13px;color:var(--muted);line-height:1.7;padding:0 22px}
+    #@@ROOT@@ .profile-row{display:flex;align-items:center;gap:15px;margin:22px;padding:20px 0;border-bottom:1px solid var(--stroke)}
+    #@@ROOT@@ .avatar{display:grid;place-items:center;background:var(--accent);color:var(--on-accent);width:54px;height:54px;border-radius:18px;font-size:20px}
+    #@@ROOT@@ .phone-notice{padding:12px 22px;color:var(--muted);font-size:11px;line-height:1.6}
+    #@@ROOT@@ .view-nav{display:flex;gap:7px;max-width:420px;margin:0 auto 12px}
+    #@@ROOT@@ .view-nav button{flex:1;border:1px solid light-dark(#d8dde3,#34404d);background:transparent;color:inherit;font-size:11px;min-height:36px;border-radius:8px;padding:6px}
+    #@@ROOT@@ .view-nav button[aria-pressed="true"]{background:light-dark(#192533,#dce8f3);color:light-dark(#fff,#152333)}
+    #@@ROOT@@ [hidden]{display:none!important}
+    @media(max-width:359px){#@@ROOT@@ .hero h2{font-size:28px}#@@ROOT@@ .hero-actions{gap:6px}#@@ROOT@@ .cta{padding:0 14px}#@@ROOT@@ .section{padding-left:17px;padding-right:17px}#@@ROOT@@ .resume{grid-template-columns:82px 1fr 25px;gap:9px}#@@ROOT@@ .resume img{width:82px}#@@ROOT@@ .wordmark{letter-spacing:2px}#@@ROOT@@ .view-nav button{font-size:10px}}
+    #@@ROOT@@ .phone{--bg:#101010;--surface:#222;--text:#f7f5ef;--muted:#aaa9a5;--stroke:#353535;--accent:#f0ede5;--on-accent:#111;--radius:16px;border-color:#363636;border-radius:34px}
+    #@@ROOT@@ .page{min-height:690px}
+    #@@ROOT@@ .app-header{padding:8px 24px 14px}
+    #@@ROOT@@ .wordmark{font-size:24px;letter-spacing:-1.3px;font-weight:750;line-height:1}
+    #@@ROOT@@ .wordmark span{font-weight:400;font-size:11px;letter-spacing:2.5px;display:block;margin-top:5px}
+    #@@ROOT@@ .profile-letter{height:38px;width:38px;min-height:38px;background:#eeeae1;color:#181818;font-size:13px;font-weight:650;margin-left:8px}
+    #@@ROOT@@ .mono-feature{position:relative;margin:0 12px;height:400px;border-radius:24px;overflow:hidden;background:#292d2f}
+    #@@ROOT@@ .mono-feature>img{height:100%;width:100%;object-fit:cover;object-position:60% center}
+    #@@ROOT@@ .mono-feature:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0005,transparent 25%,#0003 45%,#000e);pointer-events:none}
+    #@@ROOT@@ .feature-kicker{position:absolute;top:23px;left:22px;right:22px;display:flex;justify-content:space-between;z-index:1;font-size:10px;letter-spacing:2px;color:#fff}
+    #@@ROOT@@ .feature-copy{position:absolute;bottom:23px;left:22px;right:22px;z-index:1}
+    #@@ROOT@@ .feature-copy h2{font-size:44px;line-height:1.03;letter-spacing:-2px;font-weight:550;margin:0 0 14px}
+    #@@ROOT@@ .feature-copy .meta{color:#d1d0ca;font-size:11px;gap:6px}
+    #@@ROOT@@ .feature-bottom{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:23px}
+    #@@ROOT@@ .feature-detail{background:transparent;color:#f5f2eb;border:0;padding:0;min-height:44px;font-size:12px;text-align:left}
+    #@@ROOT@@ .feature-detail span{display:block;margin-top:4px;color:#aaa9a5;font-size:10px;letter-spacing:1px}
+    #@@ROOT@@ .feature-play{border-radius:50%;width:55px;height:55px;background:var(--accent);color:#151515;border:0;display:grid;place-items:center;flex-shrink:0}
+    #@@ROOT@@ .feature-play svg{width:21px;height:21px;fill:currentColor;stroke-width:1}
+    #@@ROOT@@ .paper{background:#efeee8;color:#171818;border-radius:28px 28px 0 0;margin-top:19px;padding:0 24px 25px;--text:#171818;--muted:#73736d;--stroke:#d6d6cd;--surface:#e3e2dc;--accent:#242523;--on-accent:#fff}
+    #@@ROOT@@ .paper .section{padding:0}
+    #@@ROOT@@ .paper .section-heading{margin:0 0 15px}
+    #@@ROOT@@ .paper h3{font-size:20px;font-weight:550;letter-spacing:-.65px}
+    #@@ROOT@@ .paper-tabs{display:flex;gap:26px;margin-bottom:22px;border-bottom:1px solid #d6d6cd}
+    #@@ROOT@@ .paper-tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:0;min-height:57px;color:#777770;font-size:12px}
+    #@@ROOT@@ .paper-tabs button[aria-pressed=true]{border-color:#171818;color:#171818;font-weight:650}
+    #@@ROOT@@ .paper .resume{background:none;padding:0;border-radius:0;grid-template-columns:80px 1fr 34px;gap:13px;margin-bottom:27px}
+    #@@ROOT@@ .paper .resume img{width:80px;height:62px;border-radius:10px}
+    #@@ROOT@@ .paper .resume>svg{border:1px solid #b4b4ac;width:34px;height:34px;padding:9px;border-radius:50%}
+    #@@ROOT@@ .paper .bar{height:2px;margin-top:10px}
+    #@@ROOT@@ .paper .series-grid{gap:12px}
+    #@@ROOT@@ .paper .series-art{height:150px;border-radius:12px}
+    #@@ROOT@@ .series-number{background:#f0eee8;color:#171818;border-radius:50%;font-size:10px;width:25px;height:25px;top:10px;left:10px}
+    #@@ROOT@@ .watched{background:#171818;color:#f0eee8;border-radius:4px;font-size:9px}
+    #@@ROOT@@ .paper .series strong{font-size:12px;margin-top:10px}
+    #@@ROOT@@ .paper .series small{font-size:10px}
+    #@@ROOT@@ .bottom-nav{margin:0;border:0;padding:14px 13px 7px;gap:3px;grid-template-columns:1.3fr 1fr 1fr 1fr;background:#101010}
+    #@@ROOT@@ .bottom-nav button{display:flex;justify-content:center;min-height:44px;border-radius:24px;padding:0 5px;font-size:11px;color:#aaa9a5;letter-spacing:-.15px}
+    #@@ROOT@@ .bottom-nav button.active{background:#efeee8;color:#181818;font-weight:650}
+    #@@ROOT@@ .bottom-nav button.active:before{display:none}
+    #@@ROOT@@ .gesture{height:3px;width:85px;opacity:.7;margin-top:11px;margin-bottom:12px}
+    #@@ROOT@@ .cta{border-radius:30px;font-weight:600}
+    #@@ROOT@@ .detail-top .icon{background:#151515e8}
+    #@@ROOT@@ .player-page{background:#101010;color:#f0eee8}
+    #@@ROOT@@ .player-top small,#@@ROOT@@ .rail-times{color:#b5b3ac}
+    #@@ROOT@@ .video{aspect-ratio:4/3}
+    #@@ROOT@@ .video-controls .icon{background:#161616e0;border-radius:50%}
+    #@@ROOT@@ .video-controls .pause{background:var(--accent);color:#161616;width:66px;height:66px;border-radius:50%}
+    #@@ROOT@@ .player-options{gap:0;border-bottom:1px solid #333;padding:4px 18px 23px}
+    #@@ROOT@@ .player-option{background:none;color:#eeeae1;border-radius:0;border-right:1px solid #333;font-size:12px}
+    #@@ROOT@@ .player-option:last-child{border-right:0}
+    #@@ROOT@@ .player-option small{color:#aaa9a5;font-size:11px}
+    #@@ROOT@@ .watch-next p{color:#aaa9a5}
+    #@@ROOT@@ .sheet{background:#efeee8;color:#171818;--muted:#66665f;--stroke:#d5d5cc;--accent:#222;--on-accent:#f6f5ef;border-radius:28px 28px 0 0}
+    #@@ROOT@@ .sheet .track input{accent-color:#222}
+    @media(max-width:359px){#@@ROOT@@ .paper{padding-left:19px;padding-right:19px}#@@ROOT@@ .feature-copy h2{font-size:38px}#@@ROOT@@ .feature-copy{left:19px;right:19px}#@@ROOT@@ .mono-feature{height:380px}#@@ROOT@@ .paper .series-art{height:137px}#@@ROOT@@ .paper-tabs{gap:22px}#@@ROOT@@ .bottom-nav{padding-left:9px;padding-right:9px}}
+  </style>
+  <div class="design-label"><strong>@@NUMBER@@ — @@NAME@@</strong><span>ANDROID / TASLAK</span></div>
+  <div class="view-nav" aria-label="Taslak ekranları"><button data-view="home" aria-pressed="true">Ana sayfa</button><button data-view="detail" aria-pressed="false">İçerik detayı</button><button data-view="player" aria-pressed="false">Oynatıcı</button></div>
+  <div class="phone" aria-label="Sali Cinema telefon ekranı">
+    <div class="status"><span>9:41</span><span class="status-right"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+    <div class="page"></div><div class="nav-slot"></div><div class="gesture"></div><div class="sheet-slot"></div>
+  </div>
+  <script>
+  (()=>{
+    const root=document.getElementById('@@ROOT@@'),phone=root.querySelector('.phone'),page=root.querySelector('.page');
+    const images=@@IMAGES@@;
+    const frame=root.dataset.design==='frame';
+    const saved=window.openai?.widgetState?.privateContent;
+    const state={view:['home','detail','player','search','list','profile'].includes(saved?.view)?saved.view:'home',sheet:'',audio:saved?.audio||'Türkçe',subtitle:saved?.subtitle||'Türkçe',playing:false,position:843,bookmarked:Boolean(saved?.bookmarked),category:'Senin için',query:''};
+    const design={accent:'#f0ede5',radius:16};
+    const title=frame?'Dune':'Yıldızlararası';
+    const hero=frame?images.dune:images.interstellar;
+    const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const persist=()=>window.openai?.setWidgetState?.({modelContent:{concept:'Mono',view:state.view,audio:state.audio,subtitle:state.subtitle},privateContent:{view:state.view,audio:state.audio,subtitle:state.subtitle,bookmarked:state.bookmarked}})?.catch(()=>{});
+    const icons=()=>globalThis.lucide?.createIcons({attrs:{width:20,height:20}});
+    const img=(src,alt,extra='')=>`<img src="${src}" alt="${alt}" ${extra}>`;
+    const header=()=>`<div class="app-header"><div class="wordmark">salı<span>CINEMA</span></div><div class="tools"><button class="icon" data-action="search" aria-label="Ara">${icon('search')}</button><button class="icon profile-letter" data-action="profile" aria-label="Profil">S</button></div></div>`;
+    const series=()=>`<div class="series-grid"><button class="series" data-action="collection"><div class="series-art">${img(images.lotr,'Yüzüklerin Efendisi koleksiyonu')}<span class="series-number">01</span><span class="watched">${icon('check')} 2 / 3 izlendi</span></div><strong>Yüzüklerin Efendisi</strong><small>3 film · Orta Dünya</small></button><button class="series" data-action="detail"><div class="series-art">${img(images.dunePoster,'Dune koleksiyonu')}<span class="series-number">02</span></div><strong>Dune</strong><small>Arrakis koleksiyonu</small></button></div>`;
+    const resume=()=>`<button class="resume" data-action="player">${img(images.dune,'Dune sahnesi')}<span><strong>Dune</strong><small>1 sa 12 dk kaldı</small><span class="bar"><span></span></span></span>${icon('play')}</button>`;
+    const home=()=>`${header()}<section class="mono-feature">${img(hero,'Yıldızlararası — uzay yolculuğu')}<div class="feature-kicker"><span>BU AKŞAMIN FİLMİ</span><span>01 / 03</span></div><div class="feature-copy"><h2>Yıldızların<br>ötesinde.</h2><div class="meta">Yıldızlararası · 2014 · Bilim Kurgu</div><div class="feature-bottom"><button class="feature-detail" data-action="detail">Filmi keşfet ↗<span>CHRISTOPHER NOLAN</span></button><button class="feature-play" data-action="player" aria-label="Yıldızlararası filmini oynat">${icon('play')}</button></div></div></section><div class="paper"><div class="paper-tabs">${['Senin için','Filmler','Diziler'].map(c=>`<button data-category="${c}" aria-pressed="${state.category===c}">${c}</button>`).join('')}</div><section class="section"><div class="section-heading"><h3>Hikâyen devam ediyor.</h3></div>${resume()}</section><section class="section"><div class="section-heading"><h3>Bir evrene gir.</h3><button class="text-action" data-action="search">Seriler ↗</button></div>${series()}</section></div>`;
+    const detail=()=>`<div class="detail-art">${img(hero,title)}<div class="detail-top"><button class="icon" data-action="home" aria-label="Ana sayfaya dön">${icon('arrow-left')}</button><button class="icon" data-action="bookmark" aria-label="${state.bookmarked?'Listemden çıkar':'Listeme ekle'}" aria-pressed="${state.bookmarked}">${icon(state.bookmarked?'bookmark-check':'bookmark')}</button></div></div><div class="detail-copy"><span class="eyebrow">${frame?'ARRAKIS GÜNLÜKLERİ':'UZAYIN ÖTESİNDE, İNSANA DAİR'}</span><h2>${title}</h2><div class="meta"><span>${frame?'2021 · 2 sa 35 dk':'2014 · 2 sa 49 dk'}</span><span>· Bilim Kurgu</span><span class="tag">4K</span></div><button class="cta" data-action="player">${icon('play')} Filmi izle</button><p class="synopsis">${frame?'Çöl gezegeni Arrakis’te, genç Paul Atreides kendisini insanlığın geleceğini değiştirecek bir yolculuğun içinde bulur.':'Dünya yaşanabilirliğini kaybederken bir grup kâşif, insanlığa yeni bir yuva bulmak için yıldızların ötesine yolculuk eder.'}</p><div class="details-row"><span>Yönetmen</span><strong>${frame?'Denis Villeneuve':'Christopher Nolan'}</strong></div><div class="details-row"><span>Listem</span><button class="text-action" data-action="bookmark">${state.bookmarked?'✓ Eklendi':'+ Listeme ekle'}</button></div></div><section class="section"><div class="section-heading"><h3>Bu evreni keşfet</h3></div>${series()}</section>`;
+    const time=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+    const player=()=>`<div class="player-page"><div class="player-top"><button class="icon" data-action="detail" aria-label="İçeriğe dön">${icon('arrow-left')}</button><div><strong>${title}</strong><small>Oynatıcı görünümü</small></div></div><div class="video">${img(hero,title+' oynatıcı görseli')}<div class="video-controls"><button class="icon" data-seek="-10" aria-label="10 saniye geri">${icon('rotate-ccw')}</button><button class="icon pause" data-action="pause" aria-label="${state.playing?'Duraklat':'Oynat'}">${icon(state.playing?'pause':'play')}</button><button class="icon" data-seek="10" aria-label="10 saniye ileri">${icon('rotate-cw')}</button></div>${state.subtitle==='Kapalı'?'':'<div class="subtitle-line">Bizi ileriye taşıyan, merakımız.</div>'}</div><div class="rail"><input type="range" min="0" max="10140" step="1" value="${state.position}" aria-label="Oynatma konumu"><div class="rail-times"><span class="elapsed">${time(state.position)}</span><span>2:49:00</span></div></div><div class="player-options"><button class="player-option" data-sheet="audio">${icon('volume-2')} Ses<small>${state.audio}</small></button><button class="player-option" data-sheet="subtitle">${icon('captions')} Altyazı<small>${state.subtitle}</small></button><button class="player-option" data-sheet="speed">${icon('gauge')} Hız<small>${state.speed||'1×'}</small></button></div><div class="watch-next"><h3>Sıradaki dünyan</h3>${img(images.dune,'Dune önerisi')}<p>Dune · Bilim Kurgu</p><button class="cta" data-action="detail">İçeriği incele ${icon('arrow-up-right')}</button></div><div class="phone-notice">Tasarım önizlemesi · Video oynatılmaz.</div></div>`;
+    const browse=()=>`${header()}<h2 class="simple-title">Keşfet</h2><label class="search-box">${icon('search')}<input aria-label="Film veya dizi ara" placeholder="Türkçe veya İngilizce ara" value="${esc(state.query)}"></label><section class="section"><div class="section-heading"><h3>Sinema koleksiyonları</h3></div><div class="search-results">${series()}</div></section>`;
+    const list=()=>`${header()}<h2 class="simple-title">Listem</h2><section class="section"><div class="section-heading"><h3>İzlemeye devam et</h3></div>${resume()}</section><section class="section"><div class="section-heading"><h3>Kaydettiklerin</h3></div>${state.bookmarked?`<button class="resume" data-action="detail">${img(hero,title)}<strong>${title}</strong>${icon('bookmark-check')}</button>`:'<p class="empty-copy">Bir içeriği kaydetmek için detay ekranındaki yer imine dokun.</p>'}</section>`;
+    const profile=()=>`${header()}<h2 class="simple-title">Senin sineman.</h2><div class="profile-row"><span class="avatar">S</span><div><strong>Sali</strong><p class="meta">Kişisel profil</p></div></div><section class="section"><div class="details-row"><span>Tercih edilen ses</span><button class="text-action" data-sheet="audio">${state.audio} →</button></div><div class="details-row"><span>Altyazı</span><button class="text-action" data-sheet="subtitle">${state.subtitle} →</button></div><div class="details-row"><span>Görünüm</span><strong>Mono · Siyah ve kırık beyaz</strong></div></section>`;
+    function renderSheet(){
+      const slot=root.querySelector('.sheet-slot');
+      if(!state.sheet){slot.replaceChildren();return;}
+      const isAudio=state.sheet==='audio',isSpeed=state.sheet==='speed';
+      const choices=isSpeed?['0.75×','1×','1.25×','1.5×']:isAudio?['Türkçe','English']:['Türkçe','English','Kapalı'];
+      const selected=isSpeed?(state.speed||'1×'):isAudio?state.audio:state.subtitle;
+      slot.innerHTML=`<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-label="${isSpeed?'Oynatma hızı':'Ses ve altyazı'}"><div class="handle"></div><div class="sheet-title"><span>${isSpeed?'Oynatma hızı':'Ses ve altyazı'}</span><button class="icon" data-action="close-sheet" aria-label="Kapat">${icon('x')}</button></div>${isSpeed?'':`<div class="sheet-tabs"><button data-sheet="audio" class="${isAudio?'active':''}">Ses</button><button data-sheet="subtitle" class="${!isAudio?'active':''}">Altyazı</button></div>`}<div role="radiogroup" aria-label="${isAudio?'Ses dili':'Seçenekler'}">${choices.map((c,i)=>`<label class="track"><span>${c}<small>${isSpeed?'Oynatma hızı':c==='Kapalı'?'Altyazıları gösterme':isAudio?(i?'Orijinal ses':'Türkçe dublaj'):'Altyazı dili'}</small></span><input type="radio" name="@@ROOT@@-track" value="${c}" ${selected===c?'checked':''}></label>`).join('')}</div><button class="cta" data-action="close-sheet">Tamam</button></section></div>`;
+      page.inert=true;root.querySelector('.nav-slot').inert=true;
+      icons();slot.querySelector('input:checked')?.focus({preventScroll:true});
+    }
+    function render(){
+      phone.style.setProperty('--accent',design.accent);phone.style.setProperty('--radius',design.radius+'px');
+      page.innerHTML=({home,detail,player,search:browse,list,profile}[state.view]||home)();
+      root.querySelector('.nav-slot').innerHTML=state.view==='player'?'':`<nav class="bottom-nav" aria-label="Ana gezinme">${[['home','Ana Sayfa'],['search','Keşfet'],['list','Listem'],['profile','Profil']].map(([v,t])=>`<button data-action="${v}" class="${state.view===v?'active':''}" ${state.view===v?'aria-current="page"':''}><span>${t}</span></button>`).join('')}</nav>`;
+      root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+      page.inert=false;root.querySelector('.nav-slot').inert=false;
+      renderSheet();icons();
+    }
+    root.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.view){state.view=b.dataset.view;state.sheet='';}
+      else if(b.dataset.sheet){state.sheet=b.dataset.sheet;}
+      else if(b.dataset.category){state.category=b.dataset.category;}
+      else if(b.dataset.seek){state.position=Math.min(10140,Math.max(0,state.position+Number(b.dataset.seek)));}
+      else if(b.dataset.action==='pause'){state.playing=!state.playing;}
+      else if(b.dataset.action==='bookmark'){state.bookmarked=!state.bookmarked;}
+      else if(b.dataset.action==='close-sheet'){state.sheet='';}
+      else if(b.dataset.action==='collection'){state.view='search';}
+      else if(['home','detail','player','search','list','profile'].includes(b.dataset.action)){state.view=b.dataset.action;state.sheet='';}
+      render();persist();
+    });
+    root.addEventListener('input',e=>{
+      if(e.target.type==='range'){state.position=Number(e.target.value);root.querySelector('.elapsed').textContent=time(state.position);}
+      if(e.target.matches('.search-box input')){state.query=e.target.value;const q=state.query.toLocaleLowerCase('tr');root.querySelectorAll('.search-results .series').forEach((card,i)=>card.hidden=q.length>0&&!(i?'dune arrakis':'yüzüklerin efendisi lord of the rings lotr').includes(q));}
+    });
+    root.addEventListener('change',e=>{if(e.target.type==='radio'){if(state.sheet==='speed')state.speed=e.target.value;else state[state.sheet]=e.target.value;persist();}if(e.target.type==='range')persist();});
+    root.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&state.sheet){e.preventDefault();const previous=state.sheet;state.sheet='';render();root.querySelector(`[data-sheet="${previous}"]`)?.focus({preventScroll:true});persist();}
+      else if(e.key==='Tab'&&state.sheet){const items=[...root.querySelectorAll('.sheet button,.sheet input')],first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+    });
+    window.addEventListener('openai:set_globals',event=>{const value=event.detail?.globals?.widgetState?.privateContent;if(value&&['home','detail','player','search','list','profile'].includes(value.view)){Object.assign(state,value,{sheet:''});render();}});
+    render();
+    if(globalThis.Tweak){const tweak=new Tweak({container:phone,onChange:render});tweak.addColorPicker(design,'accent',{label:'Vurgu rengi',reference:'--accent'});tweak.addSlider(design,'radius',{label:'Köşe yuvarlaklığı',min:4,max:26,unit:'px'});}
+  })();
+  </script>
+</div>

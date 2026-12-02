@@ -1,0 +1,6 @@
+{
+  "name": "Sali Cinema",
+  "description": "Sali Cinema - Premium Sinematik Film ve Dizi Keşif Platformu. Apple TV ve HBO estetiğinde, tamamen kumanda/klavye ile kontrol edilebilen lüks ev sineması arayüzü.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

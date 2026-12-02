@@ -1,0 +1,17 @@
+{
+  "name": "superhero",
+  "description": "Superhero and comic-book cinematic language",
+  "style_rules": [
+    "Use cinematic Turkish, not childish Turkish.",
+    "Preserve power, universe, mission, team and threat language.",
+    "Keep heroic dialogue clear and punchy.",
+    "Avoid literal comic-book awkwardness.",
+    "Keep subtitles short and energetic."
+  ],
+  "tone": "cinematic superhero",
+  "avoid": [
+    "childish wording",
+    "flat literal translation",
+    "overly technical lore wording"
+  ]
+}

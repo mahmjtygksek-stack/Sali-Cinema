@@ -1,0 +1,495 @@
+<title>Yönetmen Filmografisi Taslakları</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@200;300;400;500;600;700;800&display=swap">
+<style>
+/* Düzen: üstte taslak + yönetmen seçici, ortada uygulama ekranı (1600×900 tasarım kutusu, genişliğe ölçeklenir), altta taslağın notu. Tek koyu dünya: uygulamanın kendisi gibi. */
+:root{
+  color-scheme:dark;
+  --ink:#f2efe8;
+  --muted:rgba(242,239,232,.64);
+  --faint:rgba(242,239,232,.38);
+  --ground:#0a0a0a;
+  --line:rgba(242,239,232,.12);
+  --f-ui:"Outfit",system-ui,"Segoe UI",sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --f-script:"Courier Prime","Courier New",monospace;
+  /* 1 · Kurgu Masası: dönem renkleri (klip etiketleri gibi) */
+  --e0:86 182 194; --e1:142 124 214; --e2:222 168 76; --e3:214 104 120;
+  --head:255 64 48;   /* oynatma kafası */
+  /* 2 · Senaryo */
+  --paper:#f4f3ee; --pink:#1a1916;
+  --hilite:255 226 74;
+}
+html,body{background:var(--ground);color:var(--ink)}
+body{font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 40px}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.pick{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row > span{font:600 11px/1 var(--f-data);letter-spacing:.16em;color:var(--faint);margin-right:2px}
+.tab,.dir{font:700 14px/1 var(--f-ui);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;display:flex;gap:9px;align-items:center}
+.tab kbd{font:600 11px/1 var(--f-data);color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:3px 5px}
+.tab[aria-selected="true"],.dir[aria-pressed="true"]{color:#0b0a08;background:var(--ink);border-color:transparent}
+.tab[aria-selected="true"] kbd{color:#0b0a08;border-color:rgba(0,0,0,.3)}
+.dir small{font:600 11px/1 var(--f-data);opacity:.7}
+.tab:focus-visible,.dir:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#stage{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+#screen{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#050505}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 12.5px/1.4 var(--f-data);color:var(--faint)}
+.keys b{color:var(--ink);font-weight:600}
+.note{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;color:var(--muted);font-size:14.5px;line-height:1.6}
+.note h2{grid-column:1/-1;margin:4px 0 0;color:var(--ink);font-size:19px;font-weight:800}
+.note h3{margin:0 0 4px;font-size:11px;letter-spacing:.2em;color:var(--ink);font-weight:800}
+.note p{margin:0;max-width:62ch}
+
+.scr{position:absolute;inset:0;font-family:var(--f-ui);color:var(--ink)}
+.toast{position:absolute;left:50%;top:40px;z-index:50;transform:translate(-50%,-14px);opacity:0;transition:opacity .2s,transform .25s;padding:12px 20px;border-radius:999px;background:rgba(10,9,7,.92);border:1px solid var(--line);font-weight:700;font-size:15px;pointer-events:none;color:var(--ink)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.swap{position:absolute;inset:0;overflow:hidden}
+.swap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.swap img.on{opacity:1}
+.back{font:700 12px/1 var(--f-data);letter-spacing:.16em;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:10px;font:700 15px/1 var(--f-ui);border:1px solid rgba(242,239,232,.22);background:rgba(242,239,232,.06);color:var(--ink);cursor:pointer}
+.btn svg{width:15px;height:15px}
+
+/* ---------- 1 · KURGU MASASI ---------- */
+.c1{background:#0d0e10}
+.c1-bar{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:#15171a;border-bottom:1px solid #23262b}
+.c1-bar .t{display:flex;gap:22px;align-items:center;font:600 13px/1 var(--f-data);letter-spacing:.08em;color:var(--muted)}
+.c1-bar .t b{color:var(--ink);font-weight:700}
+.c1-mon{position:absolute;left:32px;top:74px;width:912px;height:513px;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #23262b}
+.c1-mon .lab{position:absolute;left:14px;top:12px;z-index:2;font:700 11px/1 var(--f-data);letter-spacing:.18em;color:rgba(255,255,255,.7)}
+.c1-mon .tc{position:absolute;right:14px;bottom:12px;z-index:2;font:700 22px/1 var(--f-data);color:#fff;letter-spacing:.06em;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.c1-mon .ttl{position:absolute;left:18px;bottom:14px;z-index:2;font:800 30px/1 var(--f-ui);letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.8);max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c1-mon .safe{position:absolute;inset:6%;z-index:1;pointer-events:none;background:
+  linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 0/18px 1px no-repeat,linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 0/1px 18px no-repeat,
+  linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 100% 0/18px 1px no-repeat,linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 100% 0/1px 18px no-repeat,
+  linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 100%/18px 1px no-repeat,linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 100%/1px 18px no-repeat,
+  linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 100% 100%/18px 1px no-repeat,linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 100% 100%/1px 18px no-repeat}
+.c1-mon::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 30%);pointer-events:none}
+.c1-trans{position:absolute;left:32px;top:596px;width:912px;height:44px;display:flex;align-items:center;justify-content:space-between}
+.c1-trans .ctl{display:flex;gap:6px;align-items:center}
+.c1-trans .k{width:40px;height:34px;display:grid;place-items:center;border-radius:6px;background:#1a1c20;color:var(--muted);font:700 13px/1 var(--f-data)}
+.c1-trans .play{height:38px;padding:0 20px;border-radius:8px;background:rgb(var(--head));color:#fff;display:flex;align-items:center;gap:9px;font:700 14px/1 var(--f-ui);cursor:pointer}
+.c1-trans .play svg{width:13px;height:13px}
+.c1-trans .det{height:34px;padding:0 14px;border-radius:6px;border:1px solid #2c3036;color:var(--muted);display:flex;align-items:center;font:700 12px/1 var(--f-data);letter-spacing:.1em;cursor:pointer}
+.c1-trans .pos{font:600 12px/1 var(--f-data);letter-spacing:.1em;color:var(--faint)}
+.c1-ins{position:absolute;left:968px;top:74px;width:600px;height:566px;background:#131518;border:1px solid #23262b;border-radius:4px;padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.c1-ins h4{margin:0;font:700 11px/1 var(--f-data);letter-spacing:.2em;color:var(--faint)}
+.c1-ins .top2{display:flex;gap:20px}
+.c1-ins .top2 img{width:132px;height:198px;object-fit:cover;border-radius:4px;flex:none;background:#1c1f23}
+.c1-tbl{display:grid;grid-template-columns:92px 1fr;gap:9px 12px;font:500 13px/1.25 var(--f-data);align-content:start;min-width:0}
+.c1-tbl dt{color:var(--faint);letter-spacing:.08em}
+.c1-tbl dd{margin:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.c1-rate{display:flex;align-items:center;gap:10px}
+.c1-rate i{display:block;width:120px;height:6px;border-radius:3px;background:#262a30;overflow:hidden}
+.c1-rate i b{display:block;height:100%;background:rgb(var(--e2))}
+.c1-ins p{margin:0;font-size:14.5px;line-height:1.55;color:rgba(242,239,232,.74);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.c1-ins .era{margin-top:auto;display:flex;justify-content:space-between;font:600 12px/1.3 var(--f-data);color:var(--muted);border-top:1px solid #23262b;padding-top:12px}
+.c1-tl{position:absolute;left:0;right:0;top:656px;bottom:0;background:#101114;border-top:1px solid #23262b}
+.c1-heads{position:absolute;left:0;top:0;width:150px;bottom:0;background:#15171a;border-right:1px solid #23262b;z-index:3}
+.c1-heads div{position:absolute;left:0;right:0;display:flex;align-items:center;padding-left:18px;gap:10px;font:700 11px/1 var(--f-data);letter-spacing:.12em;color:var(--muted)}
+.c1-heads b{display:inline-grid;place-items:center;min-width:26px;height:20px;border-radius:4px;background:#23262b;color:var(--ink);font-size:10.5px}
+.c1-view{position:absolute;left:150px;right:0;top:0;bottom:0;overflow:hidden}
+.c1-track{position:absolute;left:20px;top:0;bottom:0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.c1-ruler{position:absolute;left:0;top:0;height:30px;border-bottom:1px solid #23262b}
+.c1-ruler span{position:absolute;top:8px;font:600 10.5px/1 var(--f-data);color:var(--faint);padding-left:5px;border-left:1px solid #34383f;height:22px}
+.c1-mark{position:absolute;top:36px;height:22px;border-radius:3px;font:700 10.5px/22px var(--f-data);letter-spacing:.14em;padding-left:8px;white-space:nowrap;overflow:hidden;color:#0c0d0f}
+.c1-clip{position:absolute;top:66px;height:78px;border-radius:4px;overflow:hidden;cursor:pointer;opacity:.72;transition:opacity .2s}
+.c1-clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.c1-clip .bar{position:absolute;left:0;right:0;top:0;height:20px;font:700 11px/20px var(--f-ui);padding:0 7px;color:#0c0d0f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c1-clip .rt{position:absolute;right:6px;bottom:5px;font:600 10px/1 var(--f-data);color:#fff;text-shadow:0 1px 4px #000}
+.c1-clip.on{opacity:1;box-shadow:inset 0 0 0 2px #fff}
+.c1-clip.on img{opacity:.85}
+.c1-wave{position:absolute;top:152px;height:56px;overflow:visible}
+.c1-wave path{fill:none;stroke-width:2.2;stroke-linecap:round}
+.c1-head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgb(var(--head));z-index:2;transition:left .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.c1-head::before{content:"";position:absolute;left:-7px;top:0;width:16px;height:14px;background:rgb(var(--head));clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+
+/* ---------- 2 · SENARYO ---------- */
+.c2{background:#121210}
+.c2-left{position:absolute;left:0;top:0;bottom:0;width:740px;overflow:hidden}
+.c2-left .swap img{object-position:50% 40%}
+.c2-left::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,18,16,.2),rgba(18,18,16,.55) 60%,#121210 100%),linear-gradient(0deg,rgba(18,18,16,.96),rgba(18,18,16,.4) 50%,rgba(18,18,16,.65) 100%)}
+.c2-back{position:absolute;left:48px;top:40px;z-index:2}
+.c2-info{position:absolute;left:48px;bottom:56px;width:620px;z-index:2;display:flex;flex-direction:column;gap:14px}
+.c2-sc{font:700 15px/1 var(--f-script);letter-spacing:.2em;color:rgb(var(--hilite))}
+.c2-info h3{margin:0;font:700 54px/1 var(--f-ui);letter-spacing:-.02em;text-wrap:balance}
+.c2-info .m{font:400 17px/1.4 var(--f-script);color:var(--muted)}
+.c2-info .btns{display:flex;gap:12px;margin-top:6px}
+.c2-info .btn.pri{background:rgb(var(--hilite));color:#1a1708;border-color:transparent}
+.c2-page{position:absolute;left:780px;top:36px;width:760px;bottom:0;background:var(--paper);box-shadow:0 30px 80px rgba(0,0,0,.7);overflow:hidden;color:#1a1916}
+.c2-roll{position:absolute;left:0;right:0;top:0;padding:64px 92px 400px 104px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.c2-tp{text-align:center;font:400 16px/1.6 var(--f-script);margin:30px 0 70px}
+.c2-tp b{display:block;font-size:24px;letter-spacing:.06em;margin-bottom:14px}
+.c2-fade{font:400 16px/1.5 var(--f-script);margin:0 0 26px}
+.c2-act{text-align:center;font:700 16px/1.5 var(--f-script);margin:34px 0 26px;letter-spacing:.06em}
+.c2-act u{text-underline-offset:4px}
+.c2-act small{display:block;font-weight:400;font-size:14px;color:#6a675f;letter-spacing:.1em}
+.c2-scene{position:relative;margin:0 0 26px;cursor:pointer;color:#5e5b54;transition:color .2s}
+.c2-scene .hd{position:relative;font:700 16px/1.5 var(--f-script);text-transform:uppercase}
+.c2-scene .hd::before,.c2-scene .hd::after{content:attr(data-n);position:absolute;top:0;font:700 16px/1.5 var(--f-script)}
+.c2-scene .hd::before{left:-60px}
+.c2-scene .hd::after{right:-56px}
+.c2-scene .pa{font:400 15px/1.5 var(--f-script);margin:4px 0 6px 120px;color:inherit}
+.c2-scene .ac{font:400 16px/1.5 var(--f-script);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c2-scene .tr{text-align:right;font:400 16px/1.5 var(--f-script);margin-top:8px}
+.c2-scene.on{color:#14130f}
+.c2-scene.on .hd span{background:linear-gradient(100deg,rgba(var(--hilite),.0) 0,rgba(var(--hilite),.75) 2%,rgba(var(--hilite),.62) 96%,rgba(var(--hilite),0) 100%);padding:1px 4px;margin:0 -4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.c2-scene.on .ac{-webkit-line-clamp:7}
+.c2-scene.on::after{content:"*";position:absolute;right:-82px;top:0;font:700 22px/1 var(--f-script);color:#c0392b}
+.c2-end{text-align:right;font:400 16px/1.5 var(--f-script);margin-top:20px}
+
+/* ---------- 3 · RENK İMZASI ---------- */
+.c3{background:#070707;--acc:220 200 160}
+.c3-head{position:absolute;left:64px;right:64px;top:40px;display:flex;justify-content:space-between;align-items:flex-start}
+.c3-head h3{margin:14px 0 0;font:200 62px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase}
+.c3-head p{margin:12px 0 0;font:500 13px/1.5 var(--f-data);letter-spacing:.06em;color:var(--faint)}
+.c3-head .st{display:flex;gap:30px;text-align:right;margin-top:20px}
+.c3-head .st div{display:flex;flex-direction:column;gap:6px;font:500 11px/1 var(--f-data);letter-spacing:.14em;color:var(--faint)}
+.c3-head .st b{font:300 30px/1 var(--f-ui);color:var(--ink);letter-spacing:0}
+.c3-band{position:absolute;left:64px;width:1472px;top:236px;height:290px}
+.c3-blk{position:absolute;top:0;height:100%;border-radius:2px;cursor:pointer;background:#1a1a1a;opacity:.8;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.c3-blk.on{opacity:1;transform:translateY(-14px);box-shadow:0 0 0 2px #fff,0 18px 40px rgba(0,0,0,.6);z-index:2}
+.c3-yr{position:absolute;top:-40px;transform:translateX(-50%);font:600 12px/1 var(--f-data);color:var(--ink);white-space:nowrap;transition:left .35s cubic-bezier(.2,.8,.2,1)}
+.c3-yr::after{content:"";position:absolute;left:50%;top:16px;width:1px;height:8px;background:var(--ink)}
+.c3-eras{position:absolute;left:64px;width:1472px;top:540px;height:30px}
+.c3-era{position:absolute;top:0;height:30px;border-top:1px solid rgba(242,239,232,.28);font:600 10.5px/1 var(--f-data);letter-spacing:.16em;color:var(--faint);padding-top:9px;white-space:nowrap;overflow:hidden}
+.c3-era.on{border-top:2px solid rgb(var(--acc));color:rgb(var(--acc))}
+.c3-det{position:absolute;left:64px;right:64px;top:604px;height:260px;display:flex;gap:34px}
+.c3-bd{position:relative;flex:none;width:420px;height:236px;border-radius:6px;overflow:hidden;background:#151515}
+.c3-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.c3-txt .k{font:600 12px/1 var(--f-data);letter-spacing:.16em;color:rgb(var(--acc))}
+.c3-txt h4{margin:0;font:600 40px/1.05 var(--f-ui);letter-spacing:-.015em;text-wrap:balance}
+.c3-txt .o{font:300 16px/1 var(--f-ui);color:var(--faint);font-style:italic}
+.c3-txt .m{font:500 13.5px/1 var(--f-data);color:var(--muted);display:flex;gap:16px}
+.c3-txt p{margin:0;font-size:15px;line-height:1.55;color:rgba(242,239,232,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:620px}
+.c3-txt .btns{display:flex;gap:12px;margin-top:4px}
+.c3-txt .btn.pri{background:rgb(var(--acc));color:#0b0a08;border-color:transparent}
+.c3-pal{flex:none;width:300px;display:flex;flex-direction:column;gap:10px}
+.c3-pal h5{margin:0;font:600 11px/1 var(--f-data);letter-spacing:.18em;color:var(--faint)}
+.c3-sw{display:flex;gap:6px;height:150px}
+.c3-sw div{flex:1;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font:600 9.5px/1 var(--f-data);writing-mode:vertical-rl;transform:rotate(180deg);transition:background-color .4s}
+
+@media (prefers-reduced-motion:reduce){
+  .swap img,.c1-track,.c1-head,.c2-roll,.c3-blk,.c3-yr{transition:none}
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Yönetmenin filmleri · 3 taslak</h1>
+      <p>Yönetmen kartına basınca açılan filmografi ekranı. Bütün veri uygulamada hazır olan TMDB filmografilerinden; uzun filmografi nasıl duruyor diye Hitchcock'u (52 film) da ekledim.</p>
+    </div>
+  </div>
+  <div class="pick">
+    <div class="row" role="tablist" aria-label="Taslaklar"><span>TASLAK</span>
+      <button class="tab" role="tab" data-c="0" id="tab-0"><kbd>1</kbd>Kurgu Masası</button>
+      <button class="tab" role="tab" data-c="1" id="tab-1"><kbd>2</kbd>Senaryo</button>
+      <button class="tab" role="tab" data-c="2" id="tab-2"><kbd>3</kbd>Renk İmzası</button>
+    </div>
+    <div class="row" id="dirs" aria-label="Yönetmen"><span>YÖNETMEN</span></div>
+  </div>
+  <div id="stage"><div id="screen"></div></div>
+  <div class="keys" id="keys"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const ALL = window.FILMO;
+  const screen = document.getElementById("screen"), stage = document.getElementById("stage");
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ICON_PLAY = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  const ERA = ["BAŞLANGIÇ", "YÜKSELİŞ", "ZİRVE", "YENİ DÖNEM"];
+  const ROMAN = ["I", "II", "III", "IV"];
+  const hm = (min) => `${Math.floor(min / 60)}s ${pad2(min % 60)}dk`;
+  const longDate = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  let st = { c: 0, d: 0, i: 0 };
+  try { const v = JSON.parse(localStorage.getItem("sali_filmo") || "{}"); if (v.c >= 0 && v.c <= 2) st.c = v.c; if (v.d >= 0 && v.d < ALL.length) st.d = v.d; } catch {}
+  const D = () => ALL[st.d];
+  const F = () => D().films[st.i];
+  // uygulamadaki dönem bölmesi: filmografi dört eşit parçaya
+  const eras = (films) => ERA.map((label, e) => {
+    const a = Math.floor((e * films.length) / 4), b = Math.floor(((e + 1) * films.length) / 4) - 1;
+    return b >= a ? { e, label, a, b, y0: films[a].y, y1: films[b].y } : null;
+  }).filter(Boolean);
+  const eraOf = (i) => eras(D().films).find((x) => i >= x.a && i <= x.b);
+
+  const swapImg = (box, src) => {
+    if (!box) return;
+    const imgs = box.querySelectorAll("img");
+    const cur = [...imgs].find((i) => i.classList.contains("on"));
+    if (cur && cur.dataset.src === src) return;
+    const next = [...imgs].find((i) => i !== cur) || imgs[0];
+    if (!src) { if (cur) cur.classList.remove("on"); return; }
+    next.dataset.src = src;
+    const show = () => { if (next.dataset.src !== src) return; next.classList.add("on"); if (cur && cur !== next) cur.classList.remove("on"); };
+    next.onload = () => (next.decode ? next.decode().catch(() => {}) : Promise.resolve()).then(show);
+    next.src = src;
+    if (next.complete && next.naturalWidth) show();
+  };
+  let toastTimer = 0;
+  const toast = (msg) => {
+    let t = screen.querySelector(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; screen.appendChild(t); }
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 1500);
+  };
+  const play = () => toast(`${F().t} oynatılıyor`);
+  const details = () => toast(`${F().t} · bilgi ekranı`);
+
+  /* ================= 1 · KURGU MASASI ================= */
+  // Kariyer tek bir sekans: filmler art arda klip, klip genişliği filmin süresi.
+  const seeded = (text) => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; };
+  const C1 = {
+    keys: "<span><b>← →</b> klip</span><span><b>↑ ↓</b> dönem başına atla</span><span><b>Enter</b> oynat</span><span><b>1 2 3</b> taslak</span>",
+    layout() {
+      const films = D().films, avg = films.reduce((s, f) => s + (f.rt || 100), 0) / films.length;
+      const scale = Math.max(1.05, Math.min(1.6, 150 / avg));
+      let x = 0;
+      const clips = films.map((f) => { const w = Math.max(70, Math.round((f.rt || 100) * scale)); const c = { x, w }; x += w + 4; return c; });
+      return { clips, total: x - 4 };
+    },
+    build() {
+      const d = D(), films = d.films, L = this.L = this.layout(), er = eras(films);
+      const total = films.reduce((s, f) => s + (f.rt || 0), 0);
+      let lastLabel = -1e9;
+      const ruler = L.clips.map((c, i) => { if (c.x - lastLabel < 46) return ""; lastLabel = c.x; return `<span style="left:${c.x}px">${films[i].y}</span>`; }).join("");
+      const marks = er.map((e) => `<div class="c1-mark" style="left:${L.clips[e.a].x}px;width:${L.clips[e.b].x + L.clips[e.b].w - L.clips[e.a].x}px;background:rgb(var(--e${e.e}))">${e.label} · ${e.y0}–${e.y1}</div>`).join("");
+      const clips = films.map((f, i) => { const c = L.clips[i], e = eraOf(i).e; return `<div class="c1-clip" data-i="${i}" style="left:${c.x}px;width:${c.w}px;background:rgb(var(--e${e}) / .3)"><img src="${f.b}" alt="" loading="lazy" decoding="async"><div class="bar" style="background:rgb(var(--e${e}))">${esc(f.t)}</div><span class="rt">${f.rt} dk</span></div>`; }).join("");
+      const waves = films.map((f, i) => {
+        const c = L.clips[i], e = eraOf(i).e, rnd = seeded(f.t), amp = Math.max(0.15, (f.r - 4.5) / 4.5);
+        let p = "";
+        for (let x = 4; x < c.w - 3; x += 5) { const h = Math.max(2, 26 * amp * (0.35 + 0.65 * rnd()) * (0.75 + 0.25 * Math.sin(x / 9))); p += `M${x} ${28 - h}V${28 + h}`; }
+        return `<svg class="c1-wave" style="left:${c.x}px;width:${c.w}px" viewBox="0 0 ${c.w} 56"><path d="${p}" stroke="rgb(var(--e${e}))" stroke-opacity=".8"/></svg>`;
+      }).join("");
+      screen.innerHTML = `<div class="scr c1">
+        <div class="c1-bar"><div class="t"><span class="back">← YÖNETMENLER</span><span>SEKANS · <b>${esc(d.name.toUpperCase())}</b></span></div>
+          <div class="t"><span><b>${films.length}</b> KLİP</span><span><b>${films[0].y}–${films[films.length - 1].y}</b></span><span>TOPLAM <b>${Math.floor(total / 60)}:${pad2(total % 60)}:00</b></span></div></div>
+        <div class="c1-mon"><div class="swap"><img alt=""><img alt=""></div><div class="safe"></div><span class="lab">PROGRAM</span><span class="ttl" id="c1ttl"></span><span class="tc" id="c1tc"></span></div>
+        <div class="c1-trans"><span class="pos" id="c1pos"></span>
+          <div class="ctl"><span class="k">|◀</span><span class="k">◀◀</span><span class="play" data-act="play">${ICON_PLAY} Oynat</span><span class="k">▶▶</span><span class="k">▶|</span></div>
+          <span class="det" data-act="det">DETAYLAR</span></div>
+        <div class="c1-ins" id="c1ins"></div>
+        <div class="c1-tl">
+          <div class="c1-heads"><div style="top:36px;height:22px"><b>M</b>DÖNEM</div><div style="top:66px;height:78px"><b>V1</b>FİLMLER</div><div style="top:152px;height:56px"><b>A1</b>PUAN</div></div>
+          <div class="c1-view"><div class="c1-track" id="c1track" style="width:${L.total}px"><div class="c1-ruler" style="width:${L.total}px">${ruler}</div>${marks}${clips}${waves}<div class="c1-head" id="c1head"></div></div></div>
+        </div>
+      </div>`;
+      this.focus();
+    },
+    focus() {
+      const d = D(), f = F(), L = this.L, c = L.clips[st.i], e = eraOf(st.i);
+      swapImg(screen.querySelector(".c1-mon .swap"), f.b);
+      document.getElementById("c1ttl").textContent = f.t;
+      document.getElementById("c1tc").textContent = (f.d || `${f.y}-01-01`).replace(/-/g, ":");
+      document.getElementById("c1pos").textContent = `KLİP ${pad2(st.i + 1)} / ${pad2(d.films.length)}`;
+      document.getElementById("c1ins").innerHTML = `<h4>KLİP BİLGİSİ</h4>
+        <div class="top2"><img src="${f.p}" alt="">
+          <dl class="c1-tbl"><dt>AD</dt><dd>${esc(f.t)}</dd>${f.o ? `<dt>ÖZGÜN AD</dt><dd>${esc(f.o)}</dd>` : ""}<dt>YAYIN</dt><dd>${longDate(f.d) || f.y}</dd><dt>SÜRE</dt><dd>${hm(f.rt)}</dd><dt>TÜR</dt><dd>${esc(f.g.join(", "))}</dd>${f.c ? `<dt>SINIF</dt><dd>${esc(f.c)}</dd>` : ""}<dt>PUAN</dt><dd class="c1-rate">★ ${f.r.toFixed(1)}<i><b style="width:${f.r * 10}%"></b></i></dd></dl></div>
+        <p>${esc(f.ov)}</p>
+        <div class="era"><span>DÖNEM · <b style="color:rgb(var(--e${e.e}))">${e.label}</b> ${e.y0}–${e.y1}</span><span>${d.films.length} klipten ${st.i + 1}.</span></div>`;
+      const view = 1600 - 150 - 40;
+      const shift = Math.max(0, Math.min(c.x + c.w / 2 - view / 2, L.total - view));
+      document.getElementById("c1track").style.transform = `translateX(${-shift}px)`;
+      document.getElementById("c1head").style.left = `${c.x + c.w / 2}px`;
+      screen.querySelectorAll(".c1-clip").forEach((el) => el.classList.toggle("on", +el.dataset.i === st.i));
+    },
+    click(el) { const c = el.closest(".c1-clip"); if (c) return pick(+c.dataset.i); },
+    move(k) {
+      if (k === "ArrowRight") return st.i + 1;
+      if (k === "ArrowLeft") return st.i - 1;
+      const er = eras(D().films), cur = er.findIndex((x) => st.i >= x.a && st.i <= x.b);
+      if (k === "ArrowDown") return er[Math.min(er.length - 1, cur + 1)].a;
+      if (k === "ArrowUp") return er[Math.max(0, cur - (st.i === er[cur].a ? 1 : 0))].a;
+    }
+  };
+
+  /* ================= 2 · SENARYO ================= */
+  const C2 = {
+    keys: "<span><b>↑ ↓</b> sahne</span><span><b>← →</b> perde (dönem)</span><span><b>Enter</b> oynat</span><span><b>1 2 3</b> taslak</span>",
+    build() {
+      const d = D(), films = d.films, er = eras(films);
+      let body = "";
+      er.forEach((e, k) => {
+        body += `<div class="c2-act"><u>PERDE ${ROMAN[k]}</u><small>— ${e.label} · ${e.y0}–${e.y1} —</small></div>`;
+        for (let i = e.a; i <= e.b; i++) {
+          const f = films[i], n = pad2(i + 1);
+          body += `<div class="c2-scene" data-i="${i}"><div class="hd" data-n="${n}"><span>${f.y} — ${esc(f.t)}</span></div>
+            <div class="pa">(${[f.o, hm(f.rt), f.g.slice(0, 2).join(", "), f.r ? `★ ${f.r.toFixed(1)}` : ""].filter(Boolean).map(esc).join(" · ")})</div>
+            <div class="ac">${esc(f.ov || "Özet yok.")}</div>
+            ${i < films.length - 1 ? '<div class="tr">KESME:</div>' : ""}</div>`;
+        }
+      });
+      screen.innerHTML = `<div class="scr c2">
+        <div class="c2-left"><div class="swap"><img alt=""><img alt=""></div></div>
+        <span class="back c2-back">← YÖNETMENLER</span>
+        <div class="c2-info" id="c2info"></div>
+        <div class="c2-page"><div class="c2-roll" id="c2roll">
+          <div class="c2-tp"><b>${esc(d.name.toUpperCase())}</b>BİR FİLMOGRAFİ<br>${films.length} sahne · ${er.length} perde · ${films[0].y}–${films[films.length - 1].y}</div>
+          <div class="c2-fade">AÇILIŞ:</div>${body}<div class="c2-end">KARARMA.</div>
+        </div></div>
+      </div>`;
+      this.focus();
+    },
+    focus() {
+      const d = D(), f = F(), e = eraOf(st.i);
+      swapImg(screen.querySelector(".c2-left .swap"), f.b);
+      document.getElementById("c2info").innerHTML = `<span class="c2-sc">SAHNE ${pad2(st.i + 1)} / ${pad2(d.films.length)} · PERDE ${ROMAN[e.e]}</span><h3>${esc(f.t)}</h3>
+        <span class="m">${[f.y, hm(f.rt), f.g.join(", "), f.r ? `★ ${f.r.toFixed(1)}` : ""].filter(Boolean).map(esc).join(" · ")}</span>
+        <div class="btns"><span class="btn pri" data-act="play">${ICON_PLAY} Oynat</span><span class="btn" data-act="det">Detaylar</span></div>`;
+      let on = null;
+      screen.querySelectorAll(".c2-scene").forEach((el) => { const is = +el.dataset.i === st.i; el.classList.toggle("on", is); if (is) on = el; });
+      if (on) document.getElementById("c2roll").style.transform = `translateY(${-Math.max(0, on.offsetTop - 250)}px)`;
+    },
+    click(el) { const s = el.closest(".c2-scene"); if (s) return pick(+s.dataset.i); },
+    move(k) {
+      if (k === "ArrowDown") return st.i + 1;
+      if (k === "ArrowUp") return st.i - 1;
+      const er = eras(D().films), cur = er.findIndex((x) => st.i >= x.a && st.i <= x.b);
+      if (k === "ArrowRight") return er[Math.min(er.length - 1, cur + 1)].a;
+      if (k === "ArrowLeft") return er[Math.max(0, cur - (st.i === er[cur].a ? 1 : 0))].a;
+    }
+  };
+
+  /* ================= 3 · RENK İMZASI ================= */
+  // Her filmin barkodu kendi arka plan karesinden: 64 sütunun ortalama rengi.
+  const barcodeCache = new Map();
+  const barcode = (src) => {
+    if (barcodeCache.has(src)) return barcodeCache.get(src);
+    const p = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = 64; cv.height = 18;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(img, 0, 0, 64, 18);
+        const px = cx.getImageData(0, 0, 64, 18).data, cols = [];
+        for (let x = 0; x < 64; x++) { let r = 0, g = 0, b = 0; for (let y = 0; y < 18; y++) { const o = (y * 64 + x) * 4; r += px[o]; g += px[o + 1]; b += px[o + 2]; } cols.push([r / 18, g / 18, b / 18].map(Math.round)); }
+        resolve(cols);
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+    barcodeCache.set(src, p);
+    return p;
+  };
+  const hex = (c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const sat = (c) => { const mx = Math.max(...c), mn = Math.min(...c); return mx ? (mx - mn) / mx : 0; };
+  const palette = (cols) => { const s = [...cols].sort((a, b) => lum(a) - lum(b)); return [0.06, 0.25, 0.45, 0.65, 0.85, 0.97].map((q) => s[Math.floor(q * (s.length - 1))]); };
+  const accentOf = (cols) => { const c = [...cols].filter((x) => lum(x) > 70).sort((a, b) => sat(b) - sat(a))[0] || cols[32]; const k = Math.max(1, 175 / Math.max(1, lum(c))); return c.map((v) => Math.min(255, Math.round(v * k))); };
+  const C3 = {
+    keys: "<span><b>← →</b> film</span><span><b>↑ ↓</b> dönem başına atla</span><span><b>Enter</b> oynat</span><span><b>1 2 3</b> taslak</span>",
+    build() {
+      const d = D(), films = d.films, er = eras(films);
+      const total = films.reduce((s, f) => s + (f.rt || 100), 0);
+      const gap = films.length > 30 ? 2 : 4, eraGap = 16;
+      const usable = 1472 - gap * (films.length - er.length) - eraGap * (er.length - 1);
+      let x = 0;
+      const pos = films.map((f, i) => { const w = Math.max(6, ((f.rt || 100) / total) * usable); const p = { x, w }; x += w + (i < films.length - 1 ? (eraOf(i + 1).e !== eraOf(i).e ? eraGap : gap) : 0); return p; });
+      const scaleX = 1472 / x; pos.forEach((p) => { p.x *= scaleX; p.w *= scaleX; });
+      this.pos = pos;
+      const avg = films.filter((f) => f.r).reduce((s, f, _, a) => s + f.r / a.length, 0);
+      screen.innerHTML = `<div class="scr c3">
+        <div class="c3-head"><div><span class="back">← YÖNETMENLER</span><h3>${esc(d.name)}</h3><p>RENK İMZASI · her şerit bir film: genişliği süresi, renkleri kendi karelerinden</p></div>
+          <div class="st"><div>FİLM<b>${films.length}</b></div><div>YILLAR<b>${films[0].y}–${films[films.length - 1].y}</b></div><div>TOPLAM<b>${Math.round(total / 60)} sa</b></div><div>ORT.<b>★ ${avg.toFixed(1)}</b></div></div></div>
+        <div class="c3-band" id="c3band">${films.map((f, i) => `<div class="c3-blk" data-i="${i}" style="left:${pos[i].x.toFixed(1)}px;width:${pos[i].w.toFixed(1)}px"></div>`).join("")}<span class="c3-yr" id="c3yr"></span></div>
+        <div class="c3-eras">${er.map((e) => `<div class="c3-era" data-e="${e.e}" style="left:${pos[e.a].x}px;width:${pos[e.b].x + pos[e.b].w - pos[e.a].x}px">${e.label} · ${e.y0}–${e.y1}</div>`).join("")}</div>
+        <div class="c3-det"><div class="c3-bd"><div class="swap"><img alt=""><img alt=""></div></div><div class="c3-txt" id="c3txt"></div>
+          <div class="c3-pal"><h5>FİLMİN PALETİ</h5><div class="c3-sw" id="c3sw">${"<div></div>".repeat(6)}</div></div></div>
+      </div>`;
+      const myD = st.d;
+      films.forEach((f, i) => barcode(f.b).then((cols) => {
+        if (!cols || st.c !== 2 || st.d !== myD) return;
+        const el = screen.querySelector(`.c3-blk[data-i="${i}"]`);
+        if (el) el.style.background = `linear-gradient(90deg,${cols.map((c, k) => `${hex(c)} ${(k / 64 * 100).toFixed(2)}% ${((k + 1) / 64 * 100).toFixed(2)}%`).join(",")})`;
+        if (i === st.i) this.paint(cols);
+      }));
+      this.focus();
+    },
+    paint(cols) {
+      const pal = palette(cols), acc = accentOf(cols);
+      screen.querySelector(".c3").style.setProperty("--acc", acc.join(" "));
+      screen.querySelectorAll("#c3sw div").forEach((el, k) => { el.style.background = hex(pal[k]); el.style.color = lum(pal[k]) > 140 ? "#111" : "rgba(255,255,255,.8)"; el.textContent = hex(pal[k]).toUpperCase(); });
+    },
+    focus() {
+      const f = F(), e = eraOf(st.i), p = this.pos[st.i];
+      screen.querySelectorAll(".c3-blk").forEach((el) => el.classList.toggle("on", +el.dataset.i === st.i));
+      screen.querySelectorAll(".c3-era").forEach((el) => el.classList.toggle("on", +el.dataset.e === e.e));
+      const yr = document.getElementById("c3yr"); yr.textContent = f.y; yr.style.left = `${p.x + p.w / 2}px`;
+      swapImg(screen.querySelector(".c3-bd .swap"), f.b);
+      document.getElementById("c3txt").innerHTML = `<span class="k">${f.y} · ${e.label} · ${pad2(st.i + 1)} / ${pad2(D().films.length)}</span><h4>${esc(f.t)}</h4>${f.o ? `<span class="o">${esc(f.o)}</span>` : ""}
+        <span class="m"><span>${hm(f.rt)}</span><span>${esc(f.g.join(", "))}</span>${f.r ? `<span>★ ${f.r.toFixed(1)}</span>` : ""}</span><p>${esc(f.ov)}</p>
+        <div class="btns"><span class="btn pri" data-act="play">${ICON_PLAY} Oynat</span><span class="btn" data-act="det">Detaylar</span></div>`;
+      barcode(f.b).then((cols) => { if (cols && st.c === 2 && F() === f) this.paint(cols); });
+    },
+    click(el) { const b = el.closest(".c3-blk"); if (b) return pick(+b.dataset.i); },
+    move: C1.move
+  };
+
+  const concepts = [C1, C2, C3];
+  const NOTES = [
+    { h: "1 · Kurgu Masası",
+      what: "Yönetmenin kariyeri bir montaj programındaki sekans: her film bir klip, klibin genişliği filmin süresi, rengi hangi döneme ait olduğu. Üstte dönem işaretleri, altta puan izi (dalga ne kadar yüksekse film o kadar beğenilmiş). Kırmızı oynatma kafası seçili filmde durur; program ekranında filmin karesi ve yayın tarihi zaman kodu gibi, sağda klip bilgisi: afiş, özgün ad, süre, tür, yaş sınırı, puan, özet. Üst barda bütün filmleri art arda izlemenin toplam süresi.",
+      why: "Yönetmenin işi kurguda biter; filmografiyi onun masasındaki gibi göstermek hem sinemaya ait hem de bilgi dolu: hangi dönemde ne kadar uzun filmler çektiği, hangi filmlerin öne çıktığı bir bakışta görünür.",
+      cost: "Yeni TMDB isteği yok: süre, puan, tarih ve görseller hazır filmografide. Şerit ve oynatma kafası transform ile kayar; dalgalar her film için bir kez çizilir. 52 filmlik Hitchcock'ta bile tek şerit." },
+    { h: "2 · Senaryo",
+      what: "Filmografi bir senaryo sayfası: her film numaralı bir sahne (yıl ve ad sahne başlığında, süre/tür/puan parantez içinde, özet eylem satırı), aralarında KESME:, sonunda KARARMA. Dönemler perdeler: PERDE I · BAŞLANGIÇ, PERDE II · YÜKSELİŞ… Seçili sahne fosforlu kalemle işaretli, kenarında revizyon yıldızı; solda o filmin karesi, sahne numarası ve Oynat.",
+      why: "Diğer ekranlardan tamamen farklı, okunmaya davet eden bir düzen: özetler gizli değil, sayfada akıyor. Yönetmenin kariyerini bir hikâye gibi baştan sona okursun.",
+      cost: "Veri aynı, yeni istek yok. Sayfa transform ile kayar; yalnız seçili sahnenin özeti açılır. Courier Prime yazı tipi eklenir." },
+    { h: "3 · Renk İmzası",
+      what: "Her film, kendi karesinden çıkarılan renklerle bir barkod şeridi; genişliği filmin süresi. Yan yana dizilince yönetmenin bütün kariyerinin renk izi çıkar. Seçili film yukarı kalkar, altında karesi, bilgileri ve filmin 6 renklik paleti; ekranın vurgu rengi de o filmin renginden gelir.",
+      why: "En görsel olanı: Villeneuve'ün çöl turuncularıyla Hitchcock'un siyah-beyazdan renge geçişi, Nolan'ın soğuk maviyle sıcak tonlar arasında gidip gelişi bir bakışta görünür. Hiçbir uygulamada olmayan bir şey.",
+      cost: "Renkler arka plan karesinden cihazda hesaplanır (küçük kare, film başına bir kez, sonuç saklanır); yeni TMDB isteği yok. Şeritler düz CSS geçişi, seçili film yalnız transform ile kalkar." }
+  ];
+  const renderNote = () => {
+    const n = NOTES[st.c];
+    document.getElementById("note").innerHTML = `<h2>${n.h}</h2><div><h3>NE GÖRÜYORSUN</h3><p>${n.what}</p></div><div><h3>NEDEN</h3><p>${n.why}</p></div><div><h3>UYGULAMADA</h3><p>${n.cost}</p></div>`;
+    document.getElementById("keys").innerHTML = concepts[st.c].keys + "<span>Fareyle de seçebilirsin; seçiliye tekrar tıklayınca oynar.</span>";
+  };
+  const save = () => { try { localStorage.setItem("sali_filmo", JSON.stringify({ c: st.c, d: st.d })); } catch {} };
+  const pick = (i) => { if (i === st.i) return play(); st.i = i; concepts[st.c].focus(); };
+  const setConcept = (c) => {
+    st.c = c; save();
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(+t.dataset.c === c)));
+    concepts[c].build(); renderNote();
+  };
+  const setDirector = (d) => {
+    st.d = d; st.i = 0; save();
+    document.querySelectorAll(".dir").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.d === d)));
+    concepts[st.c].build();
+  };
+  document.getElementById("dirs").insertAdjacentHTML("beforeend", ALL.map((d, k) => `<button class="dir" data-d="${k}" aria-pressed="false">${esc(d.name.split(" ").slice(-1)[0])} <small>${d.films.length}</small></button>`).join(""));
+  document.querySelectorAll(".dir").forEach((b) => b.addEventListener("click", () => setDirector(+b.dataset.d)));
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setConcept(+t.dataset.c)));
+  screen.addEventListener("click", (ev) => {
+    const act = ev.target.closest("[data-act]");
+    if (act) return act.dataset.act === "play" ? play() : details();
+    concepts[st.c].click(ev.target);
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target.closest && ev.target.closest("input,textarea")) return;
+    const k = ev.key;
+    if (k === "1" || k === "2" || k === "3") return setConcept(+k - 1);
+    if (k === "Enter") { ev.preventDefault(); return play(); }
+    if (!k.startsWith("Arrow")) return;
+    ev.preventDefault();
+    const next = concepts[st.c].move(k);
+    if (next === undefined) return;
+    const i = Math.max(0, Math.min(D().films.length - 1, next));
+    if (i !== st.i) { st.i = i; concepts[st.c].focus(); }
+  });
+  const fit = () => { const w = stage.clientWidth; stage.style.height = (w * 900 / 1600) + "px"; screen.style.transform = `scale(${w / 1600})`; };
+  new ResizeObserver(fit).observe(stage); fit();
+  document.querySelectorAll(".dir").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.d === st.d)));
+  setConcept(st.c);
+})();
+</script>

@@ -1,0 +1,3021 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;700&family=Big+Shoulders+Display:wght@800;900&family=Special+Elite&family=Permanent+Marker&family=Oswald:wght@700&display=swap');
+/* Tarama yalnız src/ + index.html: kökteki onlarca yedek klasörünün
+   (binlerce dosya) her açılışta taranması ilk girişi dakikalara çıkarıyordu. */
+@import "tailwindcss" source("./");
+@source "../index.html";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* -------------------------------------------------------------------------- */
+/* DetailView kabuk modu (LivingInfoView için): taban arayüz görünmez,        */
+/* yalnızca Kaynak Merkezi overlay'leri ekrana çizilir.                        */
+/* -------------------------------------------------------------------------- */
+
+.sali-detail-shell-mode {
+  visibility: hidden;
+}
+
+.sali-detail-shell-mode [data-sali-rd-modal="true"],
+.sali-detail-shell-mode [data-sali-rd-search-overlay="true"],
+.sali-detail-shell-mode [data-sali-source-providers="true"] {
+  visibility: visible;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Director filmography — Temporal Atlas                                      */
+/* -------------------------------------------------------------------------- */
+
+.director-atlas {
+  --atlas-rail-top: clamp(248px, 34%, 382px);
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(100dvh - 144px);
+  min-height: 720px;
+  overflow: hidden;
+  padding: 28px 34px 22px 104px;
+  color: #f5f8f7;
+  background:
+    radial-gradient(circle at 54% 46%, rgba(31, 183, 139, 0.065), transparent 29%),
+    radial-gradient(circle at 86% 74%, rgba(48, 106, 126, 0.11), transparent 31%),
+    #030607;
+}
+
+.director-atlas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 6, 7, 0.97) 0%, rgba(3, 6, 7, 0.55) 42%, rgba(3, 6, 7, 0.76) 100%),
+    linear-gradient(180deg, rgba(3, 6, 7, 0.25), rgba(3, 6, 7, 0.9) 88%);
+}
+
+.director-atlas__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background-position: center;
+  background-size: cover;
+  filter: grayscale(0.74) saturate(0.64) brightness(0.42) contrast(1.18);
+  opacity: 0.34;
+  transform: scale(1.035);
+}
+
+/* Yeni arka plan decode edilmiş halde üst katman olarak biner ve yalnızca
+   opaklıkla solar (compositor-only) — background-image takası yerine. */
+.director-atlas__backdrop--fade {
+  animation: atlas-backdrop-in 420ms ease both;
+}
+
+@keyframes atlas-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 0.34; }
+}
+
+.director-atlas__blueprint {
+  position: absolute;
+  inset: -12% -6% -20% 1%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    repeating-radial-gradient(circle at 52% 54%, transparent 0 84px, rgba(93, 234, 190, 0.13) 85px 86px),
+    linear-gradient(72deg, transparent 49.85%, rgba(93, 234, 190, 0.11) 50%, transparent 50.15%),
+    linear-gradient(108deg, transparent 49.85%, rgba(93, 234, 190, 0.08) 50%, transparent 50.15%);
+  mask-image: radial-gradient(circle at 52% 54%, #000, transparent 72%);
+}
+
+.director-atlas__header {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.director-atlas__identity {
+  min-width: 280px;
+}
+
+.director-atlas__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  border: 0;
+  color: rgba(255, 255, 255, 0.48);
+  background: transparent;
+  font: 700 9px/1 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.director-atlas__back:hover,
+.director-atlas__back:focus-visible {
+  color: #fff;
+  transform: translateX(-2px);
+  outline: none;
+}
+
+.director-atlas__eyebrow {
+  max-width: 650px;
+  margin: 0;
+  color: #f4f5f3;
+  font: 800 clamp(24px, 2.7vw, 46px)/0.92 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  text-shadow: 0 10px 36px rgba(0, 0, 0, 0.72);
+}
+
+.director-atlas__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  color: #50efb5;
+  font: 700 9px/1 var(--font-mono);
+  letter-spacing: 0.34em;
+}
+
+.director-atlas__subtitle i,
+.director-atlas__tool-chip--count i,
+.director-atlas__archive-stat i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #50efb5;
+  box-shadow: 0 0 12px rgba(80, 239, 181, 0.9);
+}
+
+.director-atlas__tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 720px;
+  padding-top: 5px;
+}
+
+.director-atlas__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: clamp(220px, 24vw, 360px);
+  height: 42px;
+  padding: 0 42px 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  /* backdrop-filter yok: arkadaki tam ekran görsel her değiştiğinde blur
+     yeniden hesaplanıyordu; koyu sahnede opak zemin görsel olarak eşdeğer. */
+  background: rgba(7, 12, 14, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 16px 40px rgba(0, 0, 0, 0.2);
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.director-atlas__search:focus-within {
+  border-color: rgba(80, 239, 181, 0.48);
+  background: rgba(8, 16, 17, 0.82);
+  box-shadow: 0 0 0 3px rgba(80, 239, 181, 0.055), 0 18px 44px rgba(0, 0, 0, 0.3);
+}
+
+.director-atlas__search input {
+  width: 100%;
+  margin-left: 10px;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  background: transparent;
+  font: 500 11px/1 var(--font-sans);
+}
+
+.director-atlas__search input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.director-atlas__search button {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  border: 0;
+  color: rgba(255, 255, 255, 0.5);
+  background: transparent;
+  font-size: 17px;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.director-atlas__tool-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  background: rgba(7, 12, 14, 0.85);
+  font: 700 8px/1 var(--font-mono);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.director-atlas__tool-chip svg {
+  color: #50efb5;
+}
+
+.director-atlas__detail {
+  position: absolute;
+  top: 128px;
+  right: 34px;
+  z-index: 11;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  width: min(47vw, 650px);
+  min-height: 170px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 17px;
+  background:
+    linear-gradient(112deg, rgba(15, 21, 23, 0.94), rgba(8, 13, 15, 0.76)),
+    rgba(7, 11, 13, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 28px 70px rgba(0, 0, 0, 0.46);
+  animation: atlas-detail-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes atlas-detail-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.987); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.director-atlas__detail-copy {
+  min-width: 0;
+  padding: 21px 24px 19px;
+}
+
+.director-atlas__detail-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: rgba(255, 255, 255, 0.42);
+  font: 700 8px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+}
+
+.director-atlas__detail-kicker span:first-child {
+  color: #50efb5;
+}
+
+.director-atlas__detail h2 {
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font: 800 clamp(20px, 2vw, 31px)/1 var(--font-sans);
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.director-atlas__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 11px;
+  color: rgba(255, 255, 255, 0.68);
+  font: 600 9px/1 var(--font-sans);
+}
+
+.director-atlas__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.director-atlas__meta span:first-child {
+  color: #50efb5;
+}
+
+.director-atlas__overview {
+  display: -webkit-box;
+  margin: 13px 0 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.57);
+  font: 400 10px/1.55 var(--font-sans);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.director-atlas__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent);
+}
+
+.director-atlas__play {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid rgba(245, 166, 57, 0.86);
+  border-radius: 999px;
+  color: #f6aa42;
+  background: rgba(237, 147, 30, 0.08);
+  box-shadow: 0 0 0 6px rgba(237, 147, 30, 0.045), 0 0 28px rgba(237, 147, 30, 0.18);
+  cursor: pointer;
+  transition: transform 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.director-atlas__play:hover,
+.director-atlas__play:focus-visible {
+  color: #0a0d0e;
+  background: #f6aa42;
+  transform: scale(1.055);
+  outline: none;
+}
+
+.director-atlas__actions strong {
+  color: #f6aa42;
+  font: 700 9px/1 var(--font-sans);
+}
+
+.director-atlas__details {
+  margin-top: 3px;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 7px;
+  color: rgba(255, 255, 255, 0.78);
+  background: transparent;
+  font: 700 7px/1 var(--font-mono);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.director-atlas__details:hover,
+.director-atlas__details:focus-visible {
+  border-color: #fff;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.director-atlas__orbit {
+  position: absolute;
+  top: calc(var(--atlas-rail-top) + 257px);
+  right: -8%;
+  left: 4%;
+  z-index: 1;
+  height: 170px;
+  border-top: 1px solid rgba(80, 239, 181, 0.45);
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -8px 32px rgba(80, 239, 181, 0.055);
+  pointer-events: none;
+  transform: rotate(-1.2deg);
+}
+
+.director-atlas__orbit::before,
+.director-atlas__orbit::after {
+  content: "";
+  position: absolute;
+  inset: 12px 4% auto 4%;
+  height: 150px;
+  border-top: 1px solid rgba(151, 203, 210, 0.12);
+  border-radius: 50% 50% 0 0;
+}
+
+.director-atlas__orbit::after {
+  inset: 28px 8% auto 8%;
+  opacity: 0.5;
+}
+
+.director-atlas__rail-mask {
+  position: absolute;
+  /* Üst boşluk (padding) büyütüldü, konum aynı oranda yukarı çekildi:
+     scale ile büyüyen aktif kart artık üstten kırpılmıyor. */
+  top: calc(var(--atlas-rail-top) - 134px);
+  right: 18px;
+  left: 88px;
+  z-index: 8;
+  /* Yükseklik = üst boşluk (140) + kart içeriği (~305) + maks ark (40) + tampon:
+     ark ile aşağı itilen kartların nokta kuyruğu kesilmiyor. */
+  height: 500px;
+  /* Maske kaydırıcının kendisinde değil, kaymayan sarmalayıcıda: kaydırıcı
+     üstündeki mask-image her scroll/animasyon karesinde tüm ray içeriğini
+     ara yüzeye çizdirip kompozit kaydırmayı engelleyebiliyordu. */
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.director-atlas__rail {
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* scroll-behavior yok: kayma davranışını JS seçiyor (seri gezinmede anında,
+     tek basışta smooth). CSS smooth olsaydı 'auto' istekleri de yumuşardı. */
+  scrollbar-width: none;
+}
+
+.director-atlas__rail::-webkit-scrollbar {
+  display: none;
+}
+
+.director-atlas__rail-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  /* Sol boşluk küçük ve sabit: listenin başında kartlar sola oturur.
+     Sağ boşluk JS'ten gelir (--atlas-pad-right): son kartın da panelin
+     solundaki hedef merkeze kayabilmesi için ray genişliğine göre hesaplanır. */
+  padding: 140px var(--atlas-pad-right, clamp(30px, 6vw, 120px)) 0
+    clamp(30px, 6vw, 120px);
+}
+
+.director-atlas__card {
+  --atlas-y: 40px;
+  --atlas-tilt: 0deg;
+  --atlas-x: 0px;
+  --atlas-card-w: 170px;
+  position: relative;
+  /* Açık flex-column: Chromium buton yerleşimi display:block'ta bile içeriği
+     dikeyde ortalıyor — afiş kabuğu 23px yerine 40px'e kayıp çerçeve/nokta
+     hizasını bozuyordu. Flex bu buton sihrini devre dışı bırakır. */
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--atlas-card-w);
+  width: var(--atlas-card-w);
+  /* 23px üst yıl + afiş (w × 1.5) + 34px nokta kuyruğu (alt yıl etiketi kaldırıldı) */
+  height: calc(57px + var(--atlas-card-w) * 1.5);
+  padding: 23px 0 0;
+  border: 0;
+  color: #fff;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  /* Büyüme scale ile, itilme translate ile: genişlik animasyonu yok = reflow yok */
+  transform: translate(var(--atlas-x), var(--atlas-y)) rotate(var(--atlas-tilt));
+  transform-origin: 50% 100%;
+  will-change: transform;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+
+.director-atlas__card:hover:not(.is-active) {
+  transform: translate(var(--atlas-x), calc(var(--atlas-y) - 8px)) rotate(var(--atlas-tilt));
+}
+
+.director-atlas__card.is-active {
+  z-index: 3;
+  transform: translateY(0) scale(1.42);
+}
+
+.director-atlas__card-year {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  color: #50efb5;
+  font: 700 9px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 13px rgba(80, 239, 181, 0.55);
+  transform: translateX(-50%);
+}
+
+.director-atlas__poster-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+  background: #0b0f11;
+  box-shadow: 0 17px 38px rgba(0, 0, 0, 0.55);
+}
+
+/* İç kırpma katmanı: afiş zoom'unu köşelerden taşırmaz. Kabuk overflow'suz
+   kaldığı için parlama overlay'i dış gölgesiyle kutuyu sarabiliyor. */
+.director-atlas__poster-clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* Aktif parlama kabuğun kendi overlay'inde, yalnızca opaklıkla açılıp
+   kapanır: border-color/box-shadow geçişi her karede ana iş parçacığında
+   afişle birlikte yeniden boyanıyordu; opaklık compositor'da kalır.
+   inset: -1px kabuk kutusunu birebir sarar — hiza hesabı gerektirmez. */
+.director-atlas__poster-shell::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(80, 239, 181, 0.95);
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 2px rgba(80, 239, 181, 0.16),
+    0 0 34px rgba(80, 239, 181, 0.27),
+    0 28px 58px rgba(0, 0, 0, 0.66);
+  opacity: 0;
+  transition: opacity 260ms ease;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.director-atlas__card.is-active .director-atlas__poster-shell::after {
+  opacity: 1;
+}
+
+.director-atlas__poster-shell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.72) brightness(0.78) contrast(1.08);
+  /* 420ms: kart geçişiyle aynı anda biter; 700ms'lik kuyruk, animasyon
+     sonrası geç bir katman söküm/raster vuruşu bırakıyordu. */
+  transition: filter 300ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.director-atlas__card:hover img,
+.director-atlas__card.is-active img {
+  filter: saturate(1) brightness(0.96) contrast(1.04);
+  transform: scale(1.035);
+}
+
+.director-atlas__poster-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(0, 0, 0, 0.86) 100%);
+  pointer-events: none;
+}
+
+.director-atlas__card-title {
+  position: absolute;
+  right: 9px;
+  bottom: 10px;
+  left: 9px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.84);
+  font: 700 9px/1.15 var(--font-sans);
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 7px #000;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.director-atlas__card.is-active .director-atlas__card-title {
+  color: #fff;
+}
+
+.director-atlas__node {
+  position: absolute;
+  top: calc(23px + (var(--atlas-card-w) * 1.5) + 19px);
+  left: 50%;
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(80, 239, 181, 0.72);
+  box-shadow: 0 0 10px rgba(80, 239, 181, 0.65);
+  transform: translateX(-50%);
+}
+
+.director-atlas__card.is-active .director-atlas__node {
+  width: 7px;
+  height: 7px;
+  background: #d8fff0;
+  box-shadow: 0 0 0 4px rgba(80, 239, 181, 0.18), 0 0 18px rgba(80, 239, 181, 0.95);
+}
+
+.director-atlas__card:focus-visible {
+  outline: none;
+}
+
+.director-atlas__card:focus-visible .director-atlas__poster-shell {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 32px rgba(80, 239, 181, 0.24);
+}
+
+.director-atlas__footer {
+  position: absolute;
+  right: 34px;
+  bottom: clamp(22px, 6%, 68px);
+  left: 118px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.director-atlas__eras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(110px, 1fr));
+  width: min(68vw, 850px);
+  min-height: 65px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 13px;
+  /* backdrop-filter yok: kartlar/arka plan animasyondayken 850px'lik şeridin
+     blur'u her karede yeniden hesaplanıyordu; koyu sahnede opak zemin eşdeğer. */
+  background: rgba(7, 12, 14, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 22px 60px rgba(0, 0, 0, 0.28);
+}
+
+.director-atlas__eras button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.director-atlas__eras button:last-child {
+  border-right: 0;
+}
+
+.director-atlas__eras button:hover,
+.director-atlas__eras button.is-current {
+  color: #8ff7ce;
+  background: linear-gradient(180deg, rgba(80, 239, 181, 0.055), transparent);
+}
+
+.director-atlas__eras button i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 38%;
+  height: 2px;
+  background: #50efb5;
+  box-shadow: 0 0 12px rgba(80, 239, 181, 0.75);
+  /* width yerine scaleX: width animasyonu her karede layout tetikliyordu. */
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 220ms ease;
+}
+
+.director-atlas__eras button.is-current i {
+  transform: translateX(-50%) scaleX(1);
+}
+
+.director-atlas__eras strong {
+  font: 700 8px/1 var(--font-mono);
+  letter-spacing: 0.2em;
+}
+
+.director-atlas__eras span {
+  color: rgba(255, 255, 255, 0.31);
+  font: 500 7px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+
+.director-atlas__archive-stat {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 11px;
+  min-width: max-content;
+  color: rgba(255, 255, 255, 0.74);
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.25em;
+}
+
+.director-atlas__archive-stat svg {
+  color: #50efb5;
+}
+
+.director-atlas__state {
+  position: absolute;
+  inset: 135px 34px 90px 104px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  color: rgba(255, 255, 255, 0.56);
+  background: rgba(8, 13, 15, 0.5);
+  text-align: center;
+  backdrop-filter: blur(16px);
+}
+
+.director-atlas__state strong {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13px;
+}
+
+.director-atlas__state p {
+  margin: 0;
+  font-size: 10px;
+}
+
+.director-atlas__loader {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.09);
+  border-top-color: #50efb5;
+  border-radius: 999px;
+  animation: atlas-spin 700ms linear infinite;
+}
+
+@keyframes atlas-spin {
+  to { transform: rotate(360deg); }
+}
+
+.director-atlas__state--empty svg {
+  color: #50efb5;
+}
+
+@media (max-width: 1180px) {
+  .director-atlas {
+    padding-left: 92px;
+  }
+
+  .director-atlas__tool-chip--count {
+    display: none;
+  }
+
+  .director-atlas__detail {
+    width: 52vw;
+  }
+
+  .director-atlas__overview {
+    -webkit-line-clamp: 2;
+  }
+
+  .director-atlas__rail-mask {
+    left: 74px;
+  }
+
+  .director-atlas__footer {
+    left: 96px;
+  }
+}
+
+@media (max-width: 900px) {
+  .director-atlas {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 74px 16px 110px;
+  }
+
+  .director-atlas__header {
+    display: block;
+  }
+
+  .director-atlas__identity {
+    min-width: 0;
+  }
+
+  .director-atlas__eyebrow {
+    font-size: clamp(25px, 8vw, 42px);
+  }
+
+  .director-atlas__tools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: 100%;
+    max-width: none;
+    margin-top: 24px;
+  }
+
+  .director-atlas__search {
+    width: 100%;
+  }
+
+  .director-atlas__detail {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .director-atlas__rail-mask {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: calc(100% + 32px);
+    height: 500px;
+    margin: 22px -16px 0;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+
+  .director-atlas__rail-track {
+    padding-inline: 42vw;
+  }
+
+  .director-atlas__orbit {
+    display: none;
+  }
+
+  .director-atlas__footer {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    display: block;
+    margin-top: -15px;
+  }
+
+  .director-atlas__eras {
+    width: 100%;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .director-atlas__eras button:nth-child(2) {
+    border-right: 0;
+  }
+
+  .director-atlas__eras button:nth-child(-n + 2) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .director-atlas__archive-stat {
+    justify-content: center;
+    margin-top: 22px;
+  }
+
+  .director-atlas__state {
+    position: relative;
+    inset: auto;
+    min-height: 420px;
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 540px) {
+  .director-atlas__detail {
+    grid-template-columns: 1fr 86px;
+  }
+
+  .director-atlas__detail-copy {
+    padding: 18px;
+  }
+
+  .director-atlas__overview {
+    -webkit-line-clamp: 2;
+  }
+
+  .director-atlas__play {
+    width: 46px;
+    height: 46px;
+  }
+
+  .director-atlas__actions strong {
+    display: none;
+  }
+
+  .director-atlas__details {
+    padding-inline: 9px;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .director-atlas *,
+  .director-atlas *::before,
+  .director-atlas *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   SALI Search Atlas — cinematic global-search surface
+   ────────────────────────────────────────────────────────────────────────── */
+.search-atlas-shell {
+  --atlas-mint: #8df6d0;
+  --atlas-ivory: #f2eee5;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(270px, 0.31fr) minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--atlas-ivory);
+  background: #050708;
+  isolation: isolate;
+}
+
+.search-atlas-shell button,
+.search-atlas-shell input {
+  font: inherit;
+}
+
+.search-atlas-backdrop {
+  position: absolute;
+  inset: -5%;
+  z-index: -4;
+  background-position: center;
+  background-size: cover;
+  filter: blur(32px) saturate(0.82);
+  opacity: 0.14;
+  transform: scale(1.08);
+  transition: background-image 500ms ease, opacity 500ms ease;
+}
+
+.search-atlas-shell::before {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 82% 54%, rgba(25, 102, 93, 0.14), transparent 35%),
+    radial-gradient(circle at 7% 77%, rgba(125, 65, 24, 0.15), transparent 34%),
+    linear-gradient(90deg, rgba(5, 6, 7, 0.99) 0 28%, rgba(5, 7, 8, 0.93) 42%, rgba(5, 7, 8, 0.84) 100%);
+}
+
+.search-atlas-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.15;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 3px, rgba(255,255,255,0.008) 3px 4px),
+    repeating-linear-gradient(0deg, transparent 0 4px, rgba(255,255,255,0.006) 4px 5px);
+  mix-blend-mode: soft-light;
+}
+
+.search-atlas-close {
+  position: absolute;
+  top: clamp(24px, 3vw, 46px);
+  right: clamp(28px, 3vw, 54px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 15px;
+  border: 1px solid rgba(141, 246, 208, 0.34);
+  border-radius: 999px;
+  color: rgba(238, 251, 247, 0.72);
+  background: rgba(5, 9, 10, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 16px 42px rgba(0,0,0,0.28);
+  backdrop-filter: blur(16px);
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.search-atlas-close:hover,
+.search-atlas-close:focus-visible {
+  border-color: rgba(141, 246, 208, 0.72);
+  color: #fff;
+  background: rgba(14, 28, 26, 0.92);
+  outline: none;
+}
+
+.search-atlas-close kbd,
+.search-atlas-enter kbd,
+.search-atlas-key-hint kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.search-atlas-close kbd {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--atlas-mint);
+}
+
+.search-atlas-close span {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.search-atlas-identity {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(38px, 5vw, 82px) clamp(28px, 3.8vw, 70px);
+  border-right: 1px solid rgba(255,255,255,0.075);
+  background: linear-gradient(90deg, rgba(4,5,6,0.96), rgba(6,7,8,0.80));
+}
+
+.search-atlas-identity::after {
+  position: absolute;
+  top: 47.5%;
+  right: -54px;
+  width: 54px;
+  height: 1px;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--atlas-mint), rgba(141,246,208,0.15));
+  box-shadow: 0 0 16px rgba(141,246,208,0.22);
+}
+
+.search-atlas-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: clamp(24px, 4vh, 48px);
+  color: #e1ae7a;
+  font-size: clamp(9px, 0.72vw, 12px);
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.search-atlas-kicker span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--atlas-mint);
+  box-shadow: 0 0 16px rgba(141,246,208,0.6);
+}
+
+.search-atlas-query-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  transition: border-color 220ms ease;
+}
+
+.search-atlas-query-wrap:focus-within {
+  border-color: rgba(141,246,208,0.72);
+}
+
+.search-atlas-query-wrap > svg {
+  flex: none;
+  margin-right: 13px;
+  color: rgba(255,255,255,0.30);
+  transition: color 220ms ease;
+}
+
+.search-atlas-query-wrap:focus-within > svg {
+  color: var(--atlas-mint);
+}
+
+.search-atlas-query-wrap input {
+  min-width: 0;
+  width: 100%;
+  height: clamp(72px, 10vh, 112px);
+  border: 0;
+  outline: 0;
+  color: var(--atlas-ivory);
+  background: transparent;
+  font-size: clamp(36px, 4.7vw, 84px);
+  font-weight: 300;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  caret-color: var(--atlas-mint);
+}
+
+.search-atlas-query-wrap input::placeholder {
+  color: rgba(255,255,255,0.16);
+}
+
+.search-atlas-query-wrap > button {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  color: rgba(255,255,255,0.38);
+  background: rgba(255,255,255,0.04);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.search-atlas-query-wrap > button:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.09);
+}
+
+.search-atlas-status {
+  min-height: 20px;
+  margin-top: 17px;
+  color: rgba(255,255,255,0.42);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.search-atlas-status.is-error {
+  color: #ff9e92;
+}
+
+.search-atlas-filters {
+  display: grid;
+  gap: 12px;
+  margin-top: clamp(32px, 5vh, 58px);
+}
+
+.search-atlas-filters button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 22px;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 999px;
+  color: rgba(255,255,255,0.48);
+  background: rgba(255,255,255,0.018);
+  text-align: left;
+  transition: transform 190ms ease, border-color 190ms ease, color 190ms ease, background 190ms ease;
+}
+
+.search-atlas-filters button:first-child {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.search-atlas-filters button:hover,
+.search-atlas-filters button.is-current {
+  transform: translateX(4px);
+  border-color: rgba(141,246,208,0.38);
+  color: rgba(239,255,250,0.78);
+  background: rgba(141,246,208,0.035);
+}
+
+.search-atlas-filters button.is-active {
+  border-color: rgba(141,246,208,0.82);
+  color: var(--atlas-mint);
+  background: linear-gradient(90deg, rgba(141,246,208,0.09), rgba(141,246,208,0.025));
+  box-shadow: 0 0 0 1px rgba(141,246,208,0.10), 0 0 26px rgba(83,218,174,0.10);
+}
+
+.search-atlas-filters button.is-current::after {
+  position: absolute;
+  right: 9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  content: "";
+  background: var(--atlas-mint);
+  box-shadow: 0 0 12px rgba(141,246,208,0.68);
+}
+
+.search-atlas-filters button span {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.search-atlas-filters button strong {
+  padding-right: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.search-atlas-key-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 28px;
+  color: rgba(255,255,255,0.24);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.search-atlas-key-hint span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.search-atlas-key-hint kbd {
+  padding: 3px 6px;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 5px;
+  color: rgba(255,255,255,0.44);
+  background: rgba(255,255,255,0.03);
+  font-size: 8px;
+}
+
+.search-atlas-stage {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(158px, 0.84fr) minmax(240px, 1.34fr) minmax(158px, 0.84fr);
+  gap: clamp(14px, 1.7vh, 22px);
+  padding: clamp(82px, 9vh, 112px) clamp(34px, 3.6vw, 70px) clamp(34px, 4.2vh, 56px);
+}
+
+.search-atlas-rail {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  grid-template-rows: 22px minmax(0, 1fr);
+  gap: 9px;
+  opacity: 0.62;
+  transition: opacity 240ms ease;
+}
+
+.search-atlas-rail.is-active,
+.search-atlas-rail:focus-within,
+.search-atlas-rail:hover {
+  opacity: 1;
+}
+
+.search-atlas-rail header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(190,255,233,0.78);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.search-atlas-rail header b {
+  display: grid;
+  min-width: 22px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 99px;
+  color: rgba(255,255,255,0.44);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0;
+}
+
+.search-atlas-card-track {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  gap: clamp(12px, 1vw, 18px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 4px 7px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.search-atlas-card-track::-webkit-scrollbar {
+  display: none;
+}
+
+.search-atlas-card {
+  position: relative;
+  flex: 0 0 clamp(104px, 7vw, 142px);
+  height: 100%;
+  min-height: 118px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 12px;
+  color: #fff;
+  background: #0b0d0e;
+  box-shadow: 0 13px 34px rgba(0,0,0,0.24);
+  text-align: left;
+  transform: translateZ(0);
+  transition: transform 220ms cubic-bezier(0.22,1,0.36,1), border-color 220ms ease, box-shadow 220ms ease, opacity 220ms ease;
+}
+
+.search-atlas-card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.22,1,0.36,1), filter 220ms ease;
+}
+
+.search-atlas-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 25%, rgba(2,4,5,0.22) 52%, rgba(2,4,5,0.96) 100%);
+}
+
+.search-atlas-card-copy {
+  position: absolute;
+  right: 11px;
+  bottom: 9px;
+  left: 11px;
+  display: grid;
+  gap: 6px;
+}
+
+.search-atlas-card-copy strong {
+  overflow: hidden;
+  font-size: clamp(10px, 0.72vw, 13px);
+  font-weight: 850;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-atlas-card-copy small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(255,255,255,0.56);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.search-atlas-card-copy small span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--atlas-mint);
+}
+
+.search-atlas-card:hover,
+.search-atlas-card.is-focused {
+  z-index: 4;
+  border-color: rgba(141,246,208,0.92);
+  box-shadow: 0 0 0 1px rgba(141,246,208,0.16), 0 0 28px rgba(74,220,173,0.15), 0 18px 38px rgba(0,0,0,0.5);
+  transform: translateY(-2px) scale(1.018);
+  outline: none;
+}
+
+.search-atlas-card:hover > img,
+.search-atlas-card.is-focused > img {
+  transform: scale(1.035);
+}
+
+.search-atlas-hero {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.52fr) minmax(250px, 0.72fr);
+  overflow: hidden;
+  border: 1px solid rgba(141,246,208,0.74);
+  border-radius: 15px;
+  color: var(--atlas-ivory);
+  background: rgba(4,9,10,0.72);
+  box-shadow: 0 0 0 1px rgba(141,246,208,0.06), 0 22px 70px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.04);
+  text-align: left;
+  backdrop-filter: blur(18px);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.search-atlas-hero:hover,
+.search-atlas-hero:focus-visible {
+  border-color: rgba(141,246,208,1);
+  box-shadow: 0 0 0 1px rgba(141,246,208,0.12), 0 0 34px rgba(76,222,175,0.10), 0 25px 74px rgba(0,0,0,0.5);
+  outline: none;
+}
+
+.search-atlas-hero-image {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.search-atlas-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.86) contrast(1.04) brightness(0.82);
+  transition: transform 800ms cubic-bezier(0.22,1,0.36,1);
+}
+
+.search-atlas-hero:hover .search-atlas-hero-image img {
+  transform: scale(1.018);
+}
+
+.search-atlas-hero-image > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 48%, rgba(4,9,10,0.68) 82%, rgba(4,9,10,0.96));
+}
+
+.search-atlas-hero-copy {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px, 2.4vw, 42px);
+  background: linear-gradient(110deg, rgba(5,13,13,0.78), rgba(6,16,17,0.96));
+}
+
+.search-atlas-hero-copy > small {
+  overflow: hidden;
+  margin-bottom: 11px;
+  color: var(--atlas-mint);
+  font-size: clamp(8px, 0.62vw, 11px);
+  font-weight: 900;
+  letter-spacing: 0.20em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.search-atlas-hero-copy > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(26px, 3vw, 54px);
+  font-weight: 520;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.search-atlas-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+  color: rgba(255,255,255,0.48);
+  font-size: clamp(9px, 0.7vw, 12px);
+  font-weight: 650;
+}
+
+.search-atlas-meta i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.28);
+}
+
+.search-atlas-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(13px, 1.7vh, 22px);
+  color: var(--atlas-mint);
+  font-size: clamp(22px, 2.2vw, 38px);
+  font-weight: 420;
+}
+
+.search-atlas-enter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 15px;
+  color: rgba(220,255,243,0.64);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.search-atlas-enter kbd {
+  padding: 4px 7px;
+  border: 1px solid rgba(141,246,208,0.34);
+  border-radius: 5px;
+  color: var(--atlas-mint);
+  background: rgba(141,246,208,0.035);
+  font-size: 8px;
+}
+
+.search-atlas-empty,
+.search-atlas-loading {
+  grid-row: 1 / -1;
+  min-height: 0;
+}
+
+.search-atlas-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 4vw, 68px);
+  color: rgba(255,255,255,0.78);
+}
+
+.search-atlas-empty-orbit {
+  position: relative;
+  display: grid;
+  flex: 0 0 clamp(100px, 10vw, 160px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(141,246,208,0.30);
+  border-radius: 50%;
+  color: var(--atlas-mint);
+  font-size: 30px;
+  background: radial-gradient(circle, rgba(141,246,208,0.07), transparent 66%);
+  box-shadow: 0 0 70px rgba(141,246,208,0.05), inset 0 0 40px rgba(141,246,208,0.03);
+}
+
+.search-atlas-empty-orbit::after {
+  position: absolute;
+  inset: -14px;
+  border: 1px dashed rgba(255,255,255,0.09);
+  border-radius: 50%;
+  content: "";
+}
+
+.search-atlas-empty span {
+  color: #e1ae7a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.search-atlas-empty h2 {
+  margin-top: 12px;
+  color: #f5f2ec;
+  font-size: clamp(32px, 4vw, 64px);
+  font-weight: 430;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.search-atlas-empty p {
+  max-width: 470px;
+  margin-top: 18px;
+  color: rgba(255,255,255,0.38);
+  font-size: clamp(11px, 0.8vw, 14px);
+  line-height: 1.65;
+}
+
+.search-atlas-loading {
+  display: grid;
+  grid-template-rows: 0.8fr 1.3fr 0.8fr;
+  gap: 20px;
+}
+
+.search-atlas-loading-rail,
+.search-atlas-loading-hero {
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 15px;
+  background: linear-gradient(100deg, rgba(255,255,255,0.025) 15%, rgba(141,246,208,0.055) 38%, rgba(255,255,255,0.025) 61%);
+  background-size: 220% 100%;
+  animation: search-atlas-shimmer 1.25s linear infinite;
+}
+
+@keyframes search-atlas-shimmer {
+  to { background-position: -220% 0; }
+}
+
+@media (max-width: 1180px) {
+  .search-atlas-shell {
+    grid-template-columns: minmax(240px, 29vw) minmax(0, 1fr);
+  }
+
+  .search-atlas-stage {
+    padding-right: 30px;
+    padding-left: 30px;
+  }
+
+  .search-atlas-hero {
+    grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
+  }
+
+  .search-atlas-key-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 1500px) {
+  .search-atlas-identity {
+    padding-right: clamp(34px, 3.2vw, 48px);
+    padding-left: clamp(34px, 3.2vw, 48px);
+  }
+
+  .search-atlas-query-wrap input {
+    font-size: clamp(34px, 4.05vw, 56px);
+  }
+}
+
+@media (max-height: 760px) {
+  .search-atlas-stage {
+    grid-template-rows: minmax(126px, 0.72fr) minmax(202px, 1.2fr) minmax(126px, 0.72fr);
+    padding-top: 66px;
+    padding-bottom: 24px;
+  }
+
+  .search-atlas-kicker {
+    margin-bottom: 18px;
+  }
+
+  .search-atlas-filters {
+    gap: 8px;
+    margin-top: 25px;
+  }
+
+  .search-atlas-filters button {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-atlas-shell *,
+  .search-atlas-shell *::before,
+  .search-atlas-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background-color: #050505;
+    color: #F5F5F5;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom elegant dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #050505;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+@layer utilities {
+  /* Hide scrollbars for cinematic sliders */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Cinematic light bleed vignette effect */
+  .cine-vignette {
+    background: radial-gradient(circle at 50% 30%, transparent 10%, rgba(5, 5, 5, 0.85) 60%, #050505 100%);
+  }
+
+  /* Elite pure white atmospheric glow */
+  .immersive-glow {
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+  }
+
+  /* Premium blur overlays */
+  .backdrop-blur-ultra {
+    backdrop-filter: blur(40px);
+  }
+}
+
+/* Custom glowing effects for key navigational focuses */
+.focused-card-glow {
+  box-shadow: 0 0 30px 4px rgba(255, 255, 255, 0.15);
+}
+
+.focused-brand-glow {
+  box-shadow: 0 0 30px 4px rgba(255, 255, 255, 0.15);
+}
+
+.collection-card-image {
+  filter: brightness(0.82) saturate(1.18) contrast(1.08);
+  transform: scale(1.002);
+  transition: filter 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .collection-card-image {
+  filter: brightness(0.94) saturate(1.24) contrast(1.1);
+  transform: scale(1.045);
+}
+
+.collection-card-active .collection-card-image {
+  filter: brightness(1) saturate(1.26) contrast(1.08);
+  transform: scale(1.018);
+}
+
+.collection-card-tint {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.18) 100%),
+    rgba(0, 0, 0, 0.04);
+}
+
+.collection-card-readable {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.56) 34%, rgba(0, 0, 0, 0.14) 70%, rgba(0, 0, 0, 0) 100%);
+}
+
+.collection-card-focus-shine {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0) 28%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 42%);
+}
+
+.collection-card-title {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92), 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+/* Launcher mode: keyboard navigation must not trigger native browser page scrolling. */
+#launcher-scroll-viewport {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+#launcher-scroll-viewport:focus {
+  outline: none;
+}
+
+/*
+ * Sali Cinema virtual browser zoom.
+ * This intentionally makes the whole launcher feel like Chrome/Edge at 150% zoom
+ * without asking the user to change browser zoom. The inner viewport is reduced,
+ * then scaled back to the real screen, so typography/cards/buttons become larger
+ * while the physical screen remains locked fullscreen.
+ */
+:root {
+  --sali-ui-scale: 1.5;
+}
+
+.sali-viewport-zoom {
+  width: calc(100vw / var(--sali-ui-scale));
+  height: calc(100vh / var(--sali-ui-scale));
+  transform: scale(var(--sali-ui-scale));
+  transform-origin: top left;
+  overflow: hidden;
+  background: #050505;
+}
+
+@media (min-width: 901px) {
+  .sali-home-view {
+    height: auto !important;
+    min-height: 100%;
+    overflow: visible !important;
+    padding-bottom: 0;
+  }
+
+  .sali-home-rows-deck {
+    display: flex !important;
+    flex-direction: column;
+    gap: 7.2vh !important;
+    padding-bottom: 58vh !important;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --sali-ui-scale: 1;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100dvh;
+  }
+
+  body {
+    touch-action: manipulation;
+  }
+
+  .sali-app-shell {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  #launcher-scroll-viewport {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: auto;
+  }
+
+  .sali-home-view {
+    height: auto !important;
+    min-height: 100%;
+    overflow: visible !important;
+    padding-bottom: max(5rem, env(safe-area-inset-bottom));
+  }
+
+  .sali-home-rows-deck {
+    transform: none !important;
+    gap: 2.4rem !important;
+    margin-top: 0 !important;
+    padding-bottom: 2rem !important;
+    will-change: auto !important;
+  }
+
+  .sali-home-row {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    gap: 0.8rem !important;
+    will-change: auto !important;
+  }
+
+  .sali-home-row h2 {
+    font-size: 1.25rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .sali-home-row .overflow-x-auto,
+  .sali-touch-shelf {
+    touch-action: pan-x pan-y;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 5.2vw;
+  }
+
+  .sali-home-row [class*="focused-card-index-"] {
+    scroll-snap-align: start;
+  }
+
+  .sali-cinema-hero {
+    height: min(31rem, 58svh) !important;
+    min-height: 25rem;
+  }
+
+  .sali-hero-content {
+    padding-top: 2.25rem !important;
+    padding-bottom: 4.75rem !important;
+  }
+
+  .sali-hero-shade {
+    background:
+      linear-gradient(to right, rgba(5, 5, 5, 0.98) 0%, rgba(5, 5, 5, 0.72) 48%, rgba(5, 5, 5, 0.15) 100%),
+      linear-gradient(to top, #050505 0%, rgba(5, 5, 5, 0.42) 35%, rgba(5, 5, 5, 0.05) 72%) !important;
+  }
+
+  .sali-hero-overview {
+    max-height: 4.5em;
+    min-height: 0;
+  }
+
+  .sali-hero-ratings,
+  .sali-hero-row-title {
+    display: none;
+  }
+
+  .sali-hero-actions {
+    left: 5.2vw !important;
+    right: 5.2vw;
+    bottom: 1.2rem !important;
+    gap: 0.5rem !important;
+  }
+
+  html body .sali-detail-hero-grid {
+    display: block !important;
+    min-height: auto !important;
+    padding: 4.75rem 1.25rem 1.25rem !important;
+  }
+
+  html body .sali-detail-main {
+    max-width: none !important;
+    padding: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  html body .sali-detail-title,
+  html body .sali-detail-title h1 {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  html body .sali-detail-title h1 {
+    margin-bottom: 0.75rem !important;
+    font-size: clamp(2.35rem, 12vw, 3.55rem) !important;
+    line-height: 0.94 !important;
+    letter-spacing: -0.045em !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  html body .sali-detail-logo {
+    width: auto !important;
+    max-width: min(82vw, 22rem) !important;
+    max-height: 6.75rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  html body .sali-detail-meta {
+    margin-top: 1rem !important;
+    gap: 0.55rem 0.75rem !important;
+    font-size: 0.86rem !important;
+  }
+
+  html body .sali-detail-genres {
+    margin-top: 0.9rem !important;
+  }
+
+  html body .sali-detail-genres > * {
+    padding: 0.3rem 0.65rem !important;
+    font-size: 0.68rem !important;
+  }
+
+  html body .sali-detail-overview {
+    display: -webkit-box !important;
+    max-width: 100% !important;
+    margin-top: 1rem !important;
+    margin-bottom: 0.8rem !important;
+    font-size: 0.92rem !important;
+    line-height: 1.48 !important;
+    -webkit-line-clamp: 4 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  html body .sali-detail-scores {
+    width: 100% !important;
+    max-width: none !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+    margin-top: 1rem !important;
+  }
+
+  html body .sali-detail-scores > * {
+    min-width: 0 !important;
+    min-height: 4rem !important;
+    padding: 0.65rem !important;
+  }
+
+  html body .sali-detail-scores [class*="text-3xl"] {
+    font-size: 1.45rem !important;
+  }
+
+  html body .sali-detail-actions {
+    width: 100% !important;
+    margin-top: 1rem !important;
+    gap: 0.55rem !important;
+  }
+
+  html body .sali-detail-actions button {
+    min-width: 0 !important;
+    height: 2.75rem !important;
+    padding-inline: 0.9rem !important;
+    font-size: 0.68rem !important;
+  }
+
+  html body .sali-detail-actions > div:last-child {
+    display: none !important;
+  }
+
+  html body .sali-detail-aside {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   MCU SONSUZLUK HATTI — istasyonlu kronoloji + Eldiven Navigatörü
+   Kasma sözleşmesi: filtre yalnız opaklık, parlamalar overlay,
+   box-shadow/border durum değişimleri geçişsiz (tek boyama).
+   ============================================================ */
+
+.mcu-line {
+  --mcu-stone: #e8323c;
+  --mcu-stone-rgb: 232, 50, 60;
+  position: relative;
+}
+
+.mcu-gauntlet { margin-bottom: 18px; }
+
+.mcu-glabel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: rgba(255, 255, 255, 0.4);
+  font: 700 10px/1 var(--font-mono, monospace);
+  letter-spacing: 0.28em;
+}
+
+.mcu-glabel b { color: rgba(255, 255, 255, 0.85); font-weight: 700; }
+.mcu-gread { color: rgba(var(--mcu-stone-rgb), 0.9); }
+.mcu-gprogress {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.2em;
+}
+
+.mcu-stones {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 760px;
+  margin-top: 12px;
+}
+
+.mcu-stone {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  padding: 12px 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  background: rgba(16, 8, 11, 0.72);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.mcu-stone:hover { transform: translateY(-3px); }
+.mcu-stone:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
+
+.mcu-gem {
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  transform: rotate(45deg);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.6), var(--c) 46%, rgba(0, 0, 0, 0.55) 130%);
+  background-color: var(--c);
+  box-shadow: 0 0 14px rgba(var(--c-rgb), 0.55);
+}
+
+.mcu-stone strong { font: 800 10px/1 var(--font-mono, monospace); letter-spacing: 0.2em; color: rgba(255, 255, 255, 0.9); }
+.mcu-stone .mcu-sname { font: 600 7.5px/1 var(--font-mono, monospace); letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.45); }
+
+.mcu-stone::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 14px;
+  border: 1.5px solid var(--c);
+  box-shadow: 0 0 22px rgba(var(--c-rgb), 0.4), inset 0 0 18px rgba(var(--c-rgb), 0.14);
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.mcu-stone.is-on::after { opacity: 1; }
+
+.mcu-rail { scrollbar-width: none; }
+.mcu-rail::-webkit-scrollbar { display: none; }
+
+.mcu-track {
+  position: relative;
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  padding: 26px 4px 8px;
+}
+
+/* Hat: istasyon düğümlerinin arkasından geçer */
+.mcu-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 307px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16) 3% 97%, transparent);
+}
+
+.mcu-station {
+  position: relative;
+  flex: 0 0 176px;
+  width: 176px;
+  transition: opacity 300ms ease;
+}
+
+.mcu-line--filtered .mcu-station { opacity: 0.3; }
+.mcu-line--filtered .mcu-station.in-phase { opacity: 1; }
+
+.mcu-num {
+  position: absolute;
+  top: -17px;
+  left: -8px;
+  z-index: 3;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(245, 240, 242, 0.32);
+  font: 800 46px/1 var(--font-sans, sans-serif);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.mcu-line--filtered .mcu-station.in-phase .mcu-num {
+  color: var(--mcu-stone);
+  -webkit-text-stroke-color: transparent;
+}
+
+.mcu-poster {
+  position: relative;
+  display: block;
+  width: 176px;
+  height: 264px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: #0a0a0e;
+  cursor: pointer;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mcu-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.mcu-poster.is-focused {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 26px rgba(255, 255, 255, 0.34), 0 18px 42px rgba(0, 0, 0, 0.72);
+  transform: translateY(-6px);
+}
+
+.mcu-poster:hover:not(.is-focused) { transform: translateY(-4px); }
+
+.mcu-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--mcu-stone);
+  border-radius: 9px;
+  box-shadow: inset 0 0 24px rgba(var(--mcu-stone-rgb), 0.25);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.mcu-poster:hover .mcu-ring { opacity: 1; }
+.mcu-poster.is-focused .mcu-ring { opacity: 0; }
+
+.mcu-pchip {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 2;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(5, 4, 8, 0.82);
+  color: rgba(255, 255, 255, 0.72);
+  font: 800 9px/1 var(--font-mono, monospace);
+  letter-spacing: 0.14em;
+}
+
+.mcu-rate {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(5, 4, 8, 0.84);
+  color: #f0b35c;
+  font: 700 10px/1 var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.mcu-check {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(5, 4, 8, 0.82);
+  color: rgba(255, 255, 255, 0.75);
+  font: 800 12px/1 var(--font-sans, sans-serif);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  cursor: pointer;
+}
+
+.mcu-poster:hover .mcu-check,
+.mcu-poster.is-focused .mcu-check,
+.mcu-check.is-done { opacity: 1; }
+
+.mcu-check.is-done {
+  background: #2fae62;
+  border-color: #2fae62;
+  color: #06130b;
+}
+
+.mcu-node {
+  position: absolute;
+  left: 50%;
+  top: 274px;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 5px;
+  background: #17131c;
+  transform: translateX(-50%) rotate(45deg);
+  transition: background 250ms ease, border-color 250ms ease;
+}
+
+.mcu-station.watched .mcu-node {
+  background: var(--pc, #2fae62);
+  border-color: var(--pc, #2fae62);
+  box-shadow: 0 0 12px rgba(var(--mcu-stone-rgb), 0.4);
+}
+
+.mcu-station.next-up .mcu-node {
+  background: #f0b35c;
+  border-color: #f0b35c;
+  box-shadow: 0 0 0 5px rgba(240, 179, 92, 0.16), 0 0 16px rgba(240, 179, 92, 0.85);
+}
+
+.mcu-nextchip {
+  position: absolute;
+  left: 50%;
+  top: 292px;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #f0b35c;
+  color: #170d03;
+  font: 800 7.5px/1 var(--font-mono, monospace);
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.mcu-story {
+  display: inline-block;
+  margin-top: 46px;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 6px;
+  background: rgba(14, 10, 14, 0.8);
+  color: rgba(255, 255, 255, 0.92);
+  font: 700 10.5px/1 var(--font-mono, monospace);
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mcu-title {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.92);
+  font: 700 11px/1.35 var(--font-sans, sans-serif);
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mcu-rel {
+  display: block;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.32);
+  font: 600 8.5px/1.4 var(--font-mono, monospace);
+  letter-spacing: 0.12em;
+}
+
+.mcu-note {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.26);
+  font: 600 8.5px/1.6 var(--font-mono, monospace);
+  letter-spacing: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcu-line *, .mcu-line *::before, .mcu-line *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   ZAMAN MAKİNESİ — Marvel hub hero'su + destan bandı + omurga
+   Sözleşme: dönem geçişi katman opaklığı, ray dolumu scaleX,
+   omurga scroll-driven (JS yok), şerit sabit min-height.
+   ============================================================ */
+
+.mtm-grades { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.mtm-grade { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms ease; }
+.mtm-grade.is-on { opacity: 1; }
+.mtm-g-war       { background: radial-gradient(70% 90% at 30% 20%, rgba(201, 160, 106, 0.32), transparent 62%), linear-gradient(180deg, rgba(90, 66, 38, 0.22), transparent 70%); }
+.mtm-g-neon      { background: radial-gradient(64% 84% at 34% 22%, rgba(255, 79, 163, 0.30), transparent 60%), radial-gradient(55% 74% at 80% 60%, rgba(64, 220, 235, 0.16), transparent 60%); }
+.mtm-g-founding  { background: radial-gradient(68% 88% at 30% 24%, rgba(79, 134, 201, 0.30), transparent 62%), radial-gradient(55% 74% at 84% 70%, rgba(232, 118, 58, 0.14), transparent 58%); }
+.mtm-g-expansion { background: radial-gradient(68% 88% at 32% 24%, rgba(216, 50, 47, 0.30), transparent 62%); }
+.mtm-g-blip      { background: radial-gradient(68% 88% at 34% 26%, rgba(111, 90, 168, 0.32), transparent 62%), linear-gradient(180deg, rgba(30, 24, 44, 0.3), transparent 70%); }
+.mtm-g-dawn      { background: radial-gradient(68% 88% at 32% 24%, rgba(240, 179, 92, 0.28), transparent 62%), radial-gradient(55% 70% at 86% 66%, rgba(232, 50, 60, 0.12), transparent 58%); }
+.mtm-g-tva       { background: radial-gradient(68% 88% at 32% 24%, rgba(201, 134, 47, 0.28), transparent 60%), radial-gradient(60% 78% at 82% 64%, rgba(47, 174, 98, 0.16), transparent 60%); }
+
+.mtm-hero { position: relative; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 34px; align-items: start; }
+@media (max-width: 1024px) { .mtm-hero { grid-template-columns: 1fr; } }
+
+@keyframes mtm-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.mtm-reveal { animation: mtm-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) { .mtm-reveal { animation: none; } .mtm-grade { transition: none; } }
+
+.mtm-crumb { display: inline-block; padding: 7px 13px; border: 1px solid rgba(var(--uni-brand-rgb, 232, 50, 60), 0.28); border-radius: 999px; background: rgba(var(--uni-brand-rgb, 232, 50, 60), 0.12); color: rgba(255, 255, 255, 0.75); font: 900 10px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; }
+.mtm-title { margin: 10px 0 0; color: #fff; font: 900 clamp(1.7rem, 2.4vw, 2.5rem)/1 var(--font-sans); letter-spacing: -0.02em; text-shadow: 0 12px 38px rgba(0, 0, 0, 0.9); }
+.mtm-hero .mtm-reveal + .mtm-reveal { margin-top: 12px; }
+
+.mtm-dial { display: flex; align-items: baseline; gap: 20px; margin-top: 14px; }
+.mtm-year { color: transparent; font: 800 clamp(64px, 8.6vw, 112px)/0.9 var(--font-sans); letter-spacing: -0.045em; -webkit-text-stroke: 2px var(--mtm-era, #4f86c9); font-variant-numeric: tabular-nums; text-shadow: 0 0 44px rgba(var(--mtm-era-rgb, 79, 134, 201), 0.25); transition: -webkit-text-stroke-color 500ms ease; }
+.mtm-era-chip { display: grid; gap: 6px; }
+.mtm-era-chip b { width: fit-content; padding: 6px 11px; border-radius: 7px; border: 1px solid rgba(var(--mtm-era-rgb), 0.5); background: rgba(var(--mtm-era-rgb), 0.16); color: #fff; font: 800 10px/1 var(--font-mono); letter-spacing: 0.22em; transition: background 500ms ease, border-color 500ms ease; }
+.mtm-era-chip span { max-width: 32ch; color: rgba(245, 238, 240, 0.55); font: 600 8.5px/1.5 var(--font-mono); letter-spacing: 0.12em; }
+
+.mtm-rail { position: relative; max-width: 560px; height: 40px; margin-top: 14px; cursor: pointer; touch-action: none; }
+.mtm-rail:focus-visible { outline: 2px solid var(--mtm-era); outline-offset: 5px; border-radius: 9px; }
+.mtm-tline { position: absolute; left: 0; right: 0; top: 19px; height: 2px; border-radius: 99px; background: rgba(245, 238, 240, 0.14); }
+.mtm-tfill { position: absolute; left: 0; top: 19px; width: 100%; height: 2px; border-radius: 99px; background: linear-gradient(90deg, rgba(var(--mtm-era-rgb), 0.35), var(--mtm-era)); box-shadow: 0 0 12px rgba(var(--mtm-era-rgb), 0.6); transform-origin: 0 50%; transform: scaleX(0); }
+.mtm-tstop { position: absolute; top: 20px; width: 7px; height: 7px; border-radius: 3px; background: rgba(245, 238, 240, 0.32); transform: translate(-50%, -50%) rotate(45deg); transition: background 200ms ease; pointer-events: none; }
+.mtm-tstop.done { background: var(--mtm-era); }
+.mtm-thandle { position: absolute; top: 19px; left: 0; z-index: 2; width: 24px; height: 24px; border-radius: 9px; transform: translate(-50%, -50%) rotate(45deg); background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.6), var(--mtm-era) 46%, rgba(0, 0, 0, 0.5) 130%); background-color: var(--mtm-era); box-shadow: 0 0 18px rgba(var(--mtm-era-rgb), 0.75); pointer-events: none; transition: background-color 500ms ease; }
+.mtm-tlabels { display: flex; justify-content: space-between; max-width: 560px; margin-top: 12px; color: rgba(245, 238, 240, 0.34); font: 700 7.5px/1 var(--font-mono); letter-spacing: 0.18em; }
+
+.mtm-inyear { margin-top: 16px; }
+.mtm-iy-label { display: flex; align-items: center; gap: 12px; color: rgba(245, 238, 240, 0.45); font: 700 8.5px/1 var(--font-mono); letter-spacing: 0.26em; }
+.mtm-iy-label b { color: var(--mtm-era); transition: color 500ms ease; }
+.mtm-linkline { padding: 6px 10px; border: 1px solid rgba(245, 238, 240, 0.16); border-radius: 7px; background: rgba(10, 4, 6, 0.6); color: rgba(245, 238, 240, 0.68); font: 700 8px/1 var(--font-mono); letter-spacing: 0.16em; cursor: pointer; transition: border-color 180ms ease, color 180ms ease; }
+.mtm-linkline:hover { border-color: var(--mtm-era); color: #fff; }
+.mtm-iy-strip { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; min-height: 84px; margin-top: 10px; max-width: 620px; }
+.mtm-iy-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid rgba(var(--mtm-era-rgb), 0.34); border-radius: 9px; background: rgba(12, 5, 8, 0.78); color: #fff; font: 700 9.5px/1 var(--font-mono); letter-spacing: 0.06em; cursor: pointer; animation: mtm-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both; transition: border-color 180ms ease, transform 180ms ease; }
+.mtm-iy-chip:hover { border-color: var(--mtm-era); transform: translateY(-2px); }
+.mtm-iy-chip .no { color: var(--mtm-era); font-variant-numeric: tabular-nums; transition: color 500ms ease; }
+
+.mtm-next { border: 1px solid rgba(240, 179, 92, 0.36); border-radius: 16px; background: linear-gradient(160deg, rgba(24, 12, 6, 0.9), rgba(10, 4, 6, 0.92)); padding: 16px; margin-top: 34px; }
+.mtm-nk { display: flex; align-items: center; gap: 9px; color: #f0b35c; font: 800 8.5px/1 var(--font-mono); letter-spacing: 0.24em; }
+.mtm-nk i { width: 8px; height: 8px; border-radius: 3px; transform: rotate(45deg); background: #f0b35c; box-shadow: 0 0 10px rgba(240, 179, 92, 0.8); }
+.mtm-next-body { display: grid; grid-template-columns: 84px 1fr; gap: 13px; margin-top: 13px; }
+.mtm-next-poster { position: relative; width: 84px; height: 126px; border-radius: 9px; border: 1px solid rgba(245, 238, 240, 0.14); background: #12080c; }
+.mtm-next-poster img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: block; }
+.mtm-next-num { position: absolute; right: -10px; top: -20px; color: transparent; font: 800 48px/1 var(--font-sans); -webkit-text-stroke: 1.5px rgba(240, 179, 92, 0.55); font-variant-numeric: tabular-nums; pointer-events: none; }
+.mtm-next-meta { display: grid; align-content: center; gap: 6px; min-width: 0; }
+.mtm-next-story { width: fit-content; padding: 4px 8px; border: 1px solid rgba(245, 238, 240, 0.14); border-radius: 6px; background: rgba(14, 8, 10, 0.85); color: #fff; font: 700 10px/1 var(--font-mono); }
+.mtm-next-title { color: #fff; font: 800 13.5px/1.3 var(--font-sans); overflow: hidden; text-overflow: ellipsis; }
+.mtm-next-sub { color: rgba(245, 238, 240, 0.45); font: 600 8px/1.5 var(--font-mono); letter-spacing: 0.12em; }
+.mtm-next-actions { display: flex; gap: 9px; margin-top: 13px; }
+.mtm-nbtn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 8px; border: 1px solid transparent; border-radius: 10px; font: 800 9px/1 var(--font-mono); letter-spacing: 0.14em; cursor: pointer; transition: transform 180ms ease; }
+.mtm-nbtn:hover { transform: translateY(-1px); }
+.mtm-nbtn.play { color: #170d03; background: linear-gradient(150deg, #f6c67c, #f0b35c); }
+.mtm-nbtn.ghost { color: #fff; border-color: rgba(245, 238, 240, 0.25); background: transparent; }
+.mtm-nbtn:focus-visible { outline: 2px solid #f0b35c; outline-offset: 3px; }
+.mtm-next-done { margin: 12px 0 0; color: rgba(245, 238, 240, 0.6); font-size: 12px; line-height: 1.6; }
+
+.mtm-sagaband { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 860px) { .mtm-sagaband { grid-template-columns: 1fr; } }
+.mtm-saga { display: flex; gap: 16px; align-items: center; padding: 15px 18px; border: 1px solid rgba(245, 238, 240, 0.1); border-radius: 14px; background: rgba(16, 8, 11, 0.6); }
+.mtm-roman { color: var(--uni-brand, #e8323c); font: 800 24px/1 var(--font-sans); letter-spacing: 0.04em; }
+.mtm-saga-meta { flex: 1; min-width: 0; }
+.mtm-saga-top { display: flex; align-items: baseline; gap: 12px; }
+.mtm-saga-top b { color: #fff; font: 800 13.5px/1 var(--font-sans); }
+.mtm-saga-top span { color: rgba(245, 238, 240, 0.38); font: 600 8.5px/1 var(--font-mono); letter-spacing: 0.18em; }
+.mtm-saga-top i { margin-left: auto; color: rgba(245, 238, 240, 0.55); font: 700 8.5px/1 var(--font-mono); letter-spacing: 0.16em; font-style: normal; }
+.mtm-sprog { position: relative; height: 3px; margin-top: 10px; border-radius: 99px; background: rgba(245, 238, 240, 0.08); overflow: hidden; }
+.mtm-sprog i { position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(90deg, var(--uni-brand, #e8323c), #f0b35c); transform-origin: 0 50%; transform: scaleX(0); }
+
+.mtm-secno { color: var(--uni-brand, #e8323c); font: 800 13px/1 var(--font-mono); letter-spacing: 0.2em; }
+
+/* Destan omurgası: kaydırdıkça compositor'da dolar; desteklenmeyen
+   tarayıcıda çizgi statik kalır */
+.mtm-spine { position: absolute; left: 108px; top: 24px; bottom: 24px; z-index: 1; width: 3px; border-radius: 99px; background: rgba(245, 238, 240, 0.06); pointer-events: none; }
+@media (max-width: 767px) { .mtm-spine { display: none; } }
+.mtm-spine i { position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(180deg, var(--uni-brand, #e8323c), #f0b35c); box-shadow: 0 0 12px rgba(var(--uni-brand-rgb, 232, 50, 60), 0.45); transform-origin: top; transform: scaleY(0); }
+@supports (animation-timeline: scroll()) {
+  .mtm-spine i { animation: mtm-spine-fill linear both; animation-timeline: scroll(nearest); }
+  @keyframes mtm-spine-fill { to { transform: scaleY(1); } }
+}
+
+/* Zaman Makinesi — genis ekran esnemesi: hub tam genislige yayilinca
+   kadran rayi ve serit de orantili nefes alir */
+.mtm-rail, .mtm-tlabels { max-width: min(760px, 52vw); }
+.mtm-iy-strip { max-width: min(900px, 60vw); }
+@media (min-width: 1600px) {
+  .mtm-hero { grid-template-columns: minmax(0, 1fr) 340px; }
+  .mtm-year { font-size: clamp(96px, 7.2vw, 132px); }
+}
+
+/* DC donem katmanlari + evren marka degiskenleri */
+.mtm-g-myth      { background: radial-gradient(70% 90% at 30% 20%, rgba(216, 176, 74, 0.30), transparent 62%), linear-gradient(180deg, rgba(96, 76, 30, 0.2), transparent 70%); }
+.mtm-g-steel     { background: radial-gradient(68% 88% at 30% 24%, rgba(79, 123, 184, 0.32), transparent 62%), radial-gradient(52% 70% at 84% 68%, rgba(148, 163, 184, 0.12), transparent 58%); }
+.mtm-g-kingdoms  { background: radial-gradient(68% 88% at 32% 24%, rgba(47, 157, 143, 0.30), transparent 62%), radial-gradient(52% 70% at 84% 66%, rgba(59, 130, 246, 0.10), transparent 58%); }
+.mtm-g-fracture  { background: radial-gradient(68% 88% at 34% 26%, rgba(138, 90, 216, 0.32), transparent 62%), linear-gradient(180deg, rgba(38, 24, 60, 0.28), transparent 70%); }
+.mtm-g-dcu       { background: radial-gradient(68% 88% at 32% 24%, rgba(59, 130, 246, 0.30), transparent 62%), radial-gradient(52% 70% at 84% 66%, rgba(232, 50, 60, 0.10), transparent 58%); }
+
+.uni-dc { --uni-brand: #3b82f6; --uni-brand-rgb: 59, 130, 246; }
+.mcu-stones { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+
+/* Donem-kuratorlu hero backdrop katmanlari + tus ipuclari + kucuk rotus */
+.mtm-erabds { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.mtm-erabd { position: absolute; inset: 0; background-size: cover; background-position: center 24%; opacity: 0.5; }
+.mtm-erabd::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 2, 3, 0.95) 0%, rgba(5, 2, 3, 0.62) 38%, rgba(5, 2, 3, 0.28) 72%, rgba(5, 2, 3, 0.55) 100%), linear-gradient(180deg, rgba(5, 2, 3, 0.35) 0%, transparent 30% 62%, rgba(5, 2, 3, 0.9) 100%); }
+.mtm-erabd--fade { animation: mtm-erabd-in 700ms ease both; }
+@keyframes mtm-erabd-in { from { opacity: 0; } to { opacity: 0.5; } }
+
+.mtm-keys { display: inline-flex; align-items: center; gap: 5px; color: rgba(245, 238, 240, 0.4); font: 700 8px/1 var(--font-mono); letter-spacing: 0.14em; }
+.mtm-keys i { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border: 1px solid rgba(245, 238, 240, 0.22); border-radius: 5px; background: rgba(10, 4, 6, 0.6); font-style: normal; color: rgba(245, 238, 240, 0.7); }
+
+.mcu-keyhint { padding: 6px 11px; border: 1px solid rgba(240, 179, 92, 0.4); border-radius: 999px; background: rgba(240, 179, 92, 0.1); color: #f0b35c; font: 700 8.5px/1 var(--font-mono); letter-spacing: 0.18em; }
+
+/* Numaralar daha okunur, omurga daha belirgin */
+.mcu-num { -webkit-text-stroke-color: rgba(245, 240, 242, 0.5); }
+.mtm-spine { background: rgba(245, 238, 240, 0.11); }
+
+/* Zaman Makinesi — kompakt hero: dev bosluk kirpildi, alt icerik yukari tasindi */
+.mtm-year { font-size: clamp(54px, 6vw, 92px); }
+@media (min-width: 1600px) { .mtm-year { font-size: clamp(72px, 5.4vw, 104px); } }
+.mtm-title { font-size: clamp(1.5rem, 2vw, 2.1rem); }
+.mtm-hero .mtm-reveal + .mtm-reveal { margin-top: 9px; }
+.mtm-dial { margin-top: 10px; gap: 16px; }
+.mtm-rail { margin-top: 10px; height: 34px; }
+.mtm-tlabels { margin-top: 7px; }
+.mtm-inyear { margin-top: 11px; }
+.mtm-iy-strip { min-height: 52px; margin-top: 8px; }
+.mtm-next { margin-top: 6px; }
+.mtm-sagaband { margin-top: -2px; }
+
+/* Kasma duzeltmesi: soluklasan katmanlar compositor'a terfi eder —
+   tas filtresi (56 istasyon), donem katmanlari ve donem backdrop'u
+   artik kare kare ana is parcaciginda yeniden boyanmaz */
+.mcu-station { will-change: opacity; }
+.mtm-grade { will-change: opacity; }
+.mtm-erabd { will-change: opacity; }
+
+/* Filtre acikken odakli istasyon sonmez; sonuk istasyonlar bir tik okunur */
+.mcu-line--filtered .mcu-station { opacity: 0.32; }
+.mcu-line--filtered .mcu-station.is-focus { opacity: 1; }
+
+/* Premium istasyon numaralari: arkada kaymis hayalet kontur (derinlik),
+   onde dikey degrade dolgu, altta hattin elmas motifini tasiyan isaret.
+   Tum durumlar statik stil takasi — kare kare boyama yok. */
+.mcu-num {
+  top: -21px;
+  left: -10px;
+  font: 800 50px/1 var(--font-sans);
+  letter-spacing: -0.045em;
+  -webkit-text-stroke: 0;
+  color: transparent;
+  background: linear-gradient(180deg, rgba(245, 240, 242, 0.55) 8%, rgba(245, 240, 242, 0.2) 58%, rgba(245, 240, 242, 0.08) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.mcu-num::before {
+  content: attr(data-no);
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  z-index: -1;
+  color: transparent;
+  background: none;
+  -webkit-text-stroke: 1.5px rgba(245, 240, 242, 0.13);
+}
+
+.mcu-num::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  bottom: -8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--pc, #8a8f98);
+  transform: rotate(45deg);
+  opacity: 0.85;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--pc, #8a8f98) 60%, transparent);
+}
+
+/* Faz secili: numara tasin renginde isler — beyaza yakin tepe, tas govde,
+   koyu etek + yumusak parlama; hayalet kontur tas rengine doner */
+.mcu-line--filtered .mcu-station.in-phase .mcu-num {
+  color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mcu-stone) 30%, #fff) 4%, var(--mcu-stone) 52%, color-mix(in srgb, var(--mcu-stone) 52%, #000) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--mcu-stone) 45%, transparent));
+}
+
+.mcu-line--filtered .mcu-station.in-phase .mcu-num::before {
+  -webkit-text-stroke-color: color-mix(in srgb, var(--mcu-stone) 34%, transparent);
+}
+
+/* Odakli istasyonun numarasi filtresiz halde de nefes alir */
+.mcu-station.is-focus .mcu-num {
+  background: linear-gradient(180deg, rgba(245, 240, 242, 0.92) 8%, rgba(245, 240, 242, 0.42) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ============================================================
+   NUMARA v3 — Netflix-usulu: rakam afisin ARKASINDA, solu tasar.
+   Onceki hayalet/elmas denemesi iptal (content:none) — tek katman,
+   afis kosesiyle carpisma yapisal olarak imkansiz.
+   ============================================================ */
+.mcu-station {
+  flex: 0 0 216px;
+  width: 216px;
+  box-sizing: border-box;
+  padding-left: 40px;
+}
+
+.mcu-num {
+  top: 186px;
+  left: -4px;
+  z-index: 0;
+  font: 900 94px/0.82 var(--font-sans);
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 0;
+  background: linear-gradient(180deg, rgba(245, 240, 242, 0.36) 6%, rgba(245, 240, 242, 0.1) 78%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.mcu-num::before,
+.mcu-num::after { content: none; }
+
+.mcu-poster { z-index: 1; }
+
+.mcu-node,
+.mcu-nextchip { left: calc(50% + 20px); }
+
+/* Faz secili: rakam tasin renginde govde + yumusak parlama */
+.mcu-line--filtered .mcu-station.in-phase .mcu-num {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mcu-stone) 24%, #fff) 4%, var(--mcu-stone) 54%, color-mix(in srgb, var(--mcu-stone) 46%, #000) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 3px 12px color-mix(in srgb, var(--mcu-stone) 40%, transparent));
+}
+
+/* Odakli istasyonun rakami belirginlesir */
+.mcu-station.is-focus .mcu-num {
+  background: linear-gradient(180deg, rgba(245, 240, 242, 0.9) 6%, rgba(245, 240, 242, 0.3) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ============================================================
+   NUMARA v4 (nihai) — rakam kunyenin capasi: afisin ALTINDA,
+   yil/baslik blogunun solunda. Iki hane her zaman TAM okunur,
+   afisle carpisma imkansiz. Istasyon eski yogunluguna doner.
+   ============================================================ */
+.mcu-station { flex: 0 0 176px; width: 176px; padding-left: 0; }
+.mcu-node, .mcu-nextchip { left: 50%; }
+
+.mcu-num {
+  top: 310px;
+  left: 1px;
+  z-index: 2;
+  font: 800 33px/1.05 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+/* Rakam ile kunye arasinda ince ayrac */
+.mcu-num::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 1px;
+  right: -9px;
+  width: 1px;
+  background: rgba(245, 240, 242, 0.16);
+}
+
+.mcu-story { margin-left: 48px; }
+.mcu-title { margin-left: 48px; }
+.mcu-rel { margin-left: 48px; }
+
+/* Kesif kopruleri: hero CTA + tiklanabilir destan bantlari */
+.mtm-linecta {
+  padding: 8px 14px;
+  border: 1px solid rgba(240, 179, 92, 0.55);
+  border-radius: 9px;
+  background: rgba(240, 179, 92, 0.12);
+  color: #f6c67c;
+  font: 800 9px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease;
+}
+.mtm-linecta:hover { transform: translateY(-1px); background: rgba(240, 179, 92, 0.22); }
+.mtm-linecta:focus-visible { outline: 2px solid #f0b35c; outline-offset: 3px; }
+
+button.mtm-saga {
+  appearance: none;
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+button.mtm-saga:hover { border-color: rgba(var(--uni-brand-rgb, 232, 50, 60), 0.5); transform: translateY(-2px); }
+button.mtm-saga:focus-visible { outline: 2px solid var(--uni-brand, #e8323c); outline-offset: 3px; }
+
+.mtm-saga-goto {
+  margin-left: 14px;
+  color: rgba(245, 240, 242, 0.42);
+  font: 700 8px/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+button.mtm-saga:hover .mtm-saga-goto { color: #f0b35c; }
+
+/* Projection Halo — tarayici yedek oynaticisi. Yerel MPV paneliyle ayni dil. */
+.projection-halo-shell {
+  --halo-amber: #e7bf72;
+  --halo-amber-bright: #f1cf82;
+  --halo-mint: #69ddc8;
+  pointer-events: none;
+  padding: 5rem 1rem 1rem;
+}
+
+.projection-halo-shell button,
+.projection-halo-shell input,
+.projection-halo-menu {
+  pointer-events: auto;
+}
+
+.projection-halo-arc,
+.projection-halo-thumb,
+.projection-halo-marker,
+.projection-halo-console-label {
+  display: none;
+}
+
+.projection-halo-timeline {
+  position: absolute;
+  right: 1rem;
+  bottom: 5.65rem;
+  left: 1rem;
+  height: 24px;
+  margin: 0;
+}
+
+.projection-halo-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.projection-halo-times {
+  position: absolute;
+  right: 1rem;
+  bottom: 5.05rem;
+  left: 1rem;
+  margin: 0;
+}
+
+.projection-halo-controls {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.85rem;
+  left: 1rem;
+}
+
+.projection-halo-tool {
+  display: grid;
+  min-width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(231, 191, 114, 0.18);
+  border-radius: 12px;
+  background: rgba(7, 7, 8, 0.7);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.projection-halo-tool-copy {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .projection-halo-shell {
+    padding: clamp(10rem, 23vh, 15rem) 3.6vw 1.5rem;
+  }
+
+  .projection-halo-title {
+    position: absolute;
+    top: clamp(5.2rem, 8vh, 7.2rem);
+    left: 3.7vw;
+    max-width: min(68vw, 1320px);
+  }
+
+  .projection-halo-status {
+    position: relative;
+    z-index: 4;
+  }
+
+  .projection-halo-timeline {
+    right: 3.6vw;
+    bottom: 6.9rem;
+    left: 3.6vw;
+    display: block;
+    height: 72px;
+    isolation: isolate;
+  }
+
+  .projection-halo-arc {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 58px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .projection-halo-arc-base,
+  .projection-halo-arc-progress {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .projection-halo-arc-base {
+    stroke: rgba(255, 238, 199, 0.3);
+    stroke-width: 1.35;
+  }
+
+  .projection-halo-arc-progress {
+    stroke: var(--halo-amber);
+    stroke-linecap: round;
+    stroke-width: 2.05;
+    filter: url(#projection-halo-glow);
+  }
+
+  .projection-halo-thumb,
+  .projection-halo-marker {
+    position: absolute;
+    z-index: 4;
+    display: block;
+    border-radius: 999px;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .projection-halo-thumb {
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(255, 248, 228, 0.98);
+    background: var(--halo-amber);
+    box-shadow: 0 0 0 4px rgba(231, 191, 114, 0.12), 0 0 19px rgba(231, 191, 114, 0.48);
+  }
+
+  .projection-halo-marker {
+    width: 3px;
+    height: 3px;
+    background: rgba(105, 221, 200, 0.62);
+    box-shadow: 0 0 8px rgba(105, 221, 200, 0.54);
+  }
+
+  .projection-halo-range {
+    z-index: 6;
+    height: 58px;
+    opacity: 0.006;
+  }
+
+  .projection-halo-range:focus-visible {
+    outline: 0;
+  }
+
+  .projection-halo-preview {
+    bottom: 45px;
+  }
+
+  .projection-halo-preview-card {
+    border-color: rgba(241, 207, 130, 0.58);
+    background: rgba(6, 7, 8, 0.96);
+    box-shadow: 0 22px 64px rgba(0, 0, 0, 0.76), 0 0 24px rgba(231, 191, 114, 0.11);
+  }
+
+  .projection-halo-times {
+    right: 3.6vw;
+    bottom: 6.42rem;
+    left: 3.6vw;
+  }
+
+  .projection-halo-controls {
+    right: 3.6vw;
+    bottom: 1.25rem;
+    left: 3.6vw;
+    display: grid;
+    min-height: 74px;
+    grid-template-columns: minmax(300px, 1fr) auto minmax(400px, 1fr);
+    align-items: center;
+    gap: clamp(14px, 1.8vw, 38px);
+  }
+
+  .projection-halo-core {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: center;
+    min-height: 78px;
+  }
+
+  .projection-halo-console-label {
+    position: absolute;
+    bottom: calc(100% + 58px);
+    left: 50%;
+    display: block;
+    color: rgba(241, 207, 130, 0.62);
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    transform: translateX(-50%);
+  }
+
+  .projection-halo-satellite {
+    width: 49px;
+    height: 49px;
+    border: 1px solid rgba(231, 191, 114, 0.22);
+    background: rgba(7, 7, 8, 0.68);
+    backdrop-filter: blur(10px);
+  }
+
+  .projection-halo-play-core {
+    width: 78px;
+    height: 78px;
+    border: 1px solid rgba(241, 207, 130, 0.74);
+    background: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.14), transparent 44%), rgba(12, 11, 10, 0.98);
+    color: #f7e7c6;
+    box-shadow: 0 0 0 5px rgba(231, 191, 114, 0.07), 0 0 32px rgba(231, 191, 114, 0.26), 0 18px 38px rgba(0, 0, 0, 0.58);
+  }
+
+  .projection-halo-left-wing {
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: start;
+    width: min(100%, 510px);
+    height: 60px;
+    justify-content: space-around;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid rgba(231, 191, 114, 0.24);
+    border-radius: 17px;
+    background: rgba(7, 7, 8, 0.7);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(12px) saturate(1.05);
+  }
+
+  .projection-halo-wing-button {
+    position: relative;
+    height: 100%;
+    flex: 1 1 0;
+    padding: 0 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.065);
+    color: rgba(255, 255, 255, 0.64);
+    font-size: clamp(10px, 0.72vw, 13px);
+  }
+
+  .projection-halo-wing-button:last-child {
+    border-right: 0;
+  }
+
+  .projection-halo-wing-button.is-active,
+  .projection-halo-wing-button:hover {
+    background: linear-gradient(180deg, rgba(231, 191, 114, 0.09), transparent);
+    color: #fff;
+  }
+
+  .projection-halo-right-wing {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+    min-height: 60px;
+    gap: 4px;
+    padding: 5px 7px;
+    border: 1px solid rgba(231, 191, 114, 0.24);
+    border-radius: 17px;
+    background: rgba(7, 7, 8, 0.7);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(12px) saturate(1.05);
+  }
+
+  .projection-halo-tool {
+    display: flex;
+    min-width: 48px;
+    height: 48px;
+    gap: 8px;
+    padding: 0 12px;
+    border-color: transparent;
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  .projection-halo-tool:hover,
+  .projection-halo-tool.is-active {
+    border-color: rgba(231, 191, 114, 0.3);
+    background: linear-gradient(180deg, rgba(231, 191, 114, 0.12), rgba(231, 191, 114, 0.045));
+    color: #fff;
+  }
+
+  .projection-halo-tool-copy {
+    display: grid;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .projection-halo-tool-copy small {
+    color: rgba(255, 255, 255, 0.36);
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .projection-halo-tool-copy strong {
+    max-width: 94px;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .projection-halo-menu {
+    right: 3.6vw;
+    bottom: 7.6rem;
+    border-color: rgba(231, 191, 114, 0.28);
+    background: rgba(6, 7, 8, 0.96);
+    box-shadow: 0 28px 84px rgba(0, 0, 0, 0.76), 0 0 34px rgba(231, 191, 114, 0.08);
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1380px) {
+  .projection-halo-controls {
+    grid-template-columns: minmax(270px, 1fr) auto minmax(340px, 1fr);
+    gap: 12px;
+  }
+
+  .projection-halo-left-wing {
+    max-width: 360px;
+  }
+
+  .projection-halo-tool-copy {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projection-halo-shell *,
+  .projection-halo-shell *::before,
+  .projection-halo-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Only the Home popular-film shelf opts into this portrait/landscape geometry. */
+.sali-expanding-shelf .sali-expanding-shelf-slot {
+  transition: left 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sali-expanding-shelf .sali-expanding-card-image {
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sali-expanding-shelf .sali-expanding-card-frame {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sali-expanding-shelf .sali-expanding-card-title {
+  transition: color 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sali-expanding-shelf .sali-expanding-shelf-slot,
+  .sali-expanding-shelf .sali-expanding-card-image,
+  .sali-expanding-shelf .sali-expanding-card-frame,
+  .sali-expanding-shelf .sali-expanding-card-title {
+    transition: none;
+  }
+}

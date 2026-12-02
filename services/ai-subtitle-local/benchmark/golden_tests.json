@@ -1,0 +1,39 @@
+{
+  "name": "Sali AI Subtitle Golden Tests",
+  "language": "tr",
+  "cases": [
+    {
+      "id": "comedy_fragment_split",
+      "profile": "comedy",
+      "source": [
+        "Some of us need to leave",
+        "a few minutes early today."
+      ],
+      "bad_translation": [
+        "Bazılarımızın gitmesi gerek.",
+        "Bugün birkaç dakika erken."
+      ],
+      "expected_quality": [
+        "Bazılarımızın bugün",
+        "birkaç dakika erken çıkması gerekiyor."
+      ],
+      "checks": ["meaning_complete", "natural_turkish", "no_fragment_loss"]
+    },
+    {
+      "id": "literal_race_error",
+      "profile": "comedy",
+      "source": "And we, you know, race ourselves.",
+      "bad_translation": "Ve biz, bilirsin, yarışı kendimiz ziyaret ediyoruz.",
+      "expected_quality": "Biz de, hani, ırk meselesini kendimiz yaşıyoruz.",
+      "checks": ["no_literal_translation", "context_aware"]
+    },
+    {
+      "id": "command_translation",
+      "profile": "crime_slang",
+      "source": "Roger that.",
+      "bad_translation": "Roger that.",
+      "expected_quality": "Anlaşıldı.",
+      "checks": ["english_leftover"]
+    }
+  ]
+}

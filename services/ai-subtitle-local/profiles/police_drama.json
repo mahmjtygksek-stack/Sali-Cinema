@@ -1,0 +1,17 @@
+{
+  "name": "police_drama",
+  "description": "Police procedural and investigation drama",
+  "style_rules": [
+    "Use police, case, file, surveillance and investigation terms correctly.",
+    "Keep Turkish official but watchable.",
+    "Do not over-technicalize.",
+    "Keep dialogue short and clear.",
+    "Use the English source line as the source of truth."
+  ],
+  "tone": "clear police drama",
+  "avoid": [
+    "overly technical Turkish",
+    "cartoonish street slang",
+    "literal translation"
+  ]
+}

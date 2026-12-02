@@ -1,0 +1,10 @@
+.series-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; position: relative; z-index: 16; }
+.series-filters button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 13px; border: 1px solid #79e8d320; border-radius: 10px; background: #090f0ed9; color: #a7b5ae; font: inherit; font-size: 11px; cursor: pointer; transition: color 160ms, background 160ms, border-color 160ms; }
+.series-filters button[aria-pressed="true"] { color: #c6f8e9; border-color: #79e8d365; background: linear-gradient(135deg, #173e33, #0a1915); }
+.series-filters button:hover { color: #e8fff7; border-color: #79e8d380; }
+.series-filters button:focus-visible { outline: 2px solid #79e8d3; outline-offset: 3px; }
+.series-filters small { font-size: 10px; font-variant-numeric: tabular-nums; opacity: .65; }
+.series-progress-badge { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 6px 9px; border: 1px solid #b5c5ba3b; border-radius: 6px; background: #06100ff0; color: #d9e8e0; font: 500 10px/1.3 system-ui, sans-serif; white-space: nowrap; }
+.series-progress-badge.is-complete { color: #b2f1d8; border-color: #82d9b879; background: linear-gradient(135deg, #133c2df5, #07150ff5); }
+@media (max-width: 620px) { .series-filters { gap: 5px; } .series-filters button { padding: 8px; font-size: 10px; gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .series-filters button { transition: none; } }

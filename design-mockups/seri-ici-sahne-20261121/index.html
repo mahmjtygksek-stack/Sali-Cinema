@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seri İçi Mekânlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&display=swap">
+<style>
+/* Düzen: üstte taslak sekmeleri + seri çipleri, ortada tam genişlik sahne, altta notlar.
+   Üç sinema mekânı: montaj odası (ışık masası + 35 mm şerit), lobi (afiş vitrinleri + gişe), fragman (sinemaskop perde). */
+:root{color-scheme:dark;--bg:#07060a;--ink:#f3eee6;--muted:#a8a0b0;--dim:#6e6777;--gold:#e3c27a;
+  --cream:#efe4cf;--pink:#26171d;--pink2:#3d2a30;--sepia:#8a6152;--red:#a3322a;--grease:#d8362a;--ar:120 160 190;
+  --display:Georgia,"Times New Roman",serif;--sans:Outfit,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--poster:"Bebas Neue",Impact,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+button{font:inherit;color:inherit}
+img{max-width:100%}
+.page{max-width:1360px;margin:0 auto;padding-block:26px 60px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.top h1{margin:0;font:italic 700 clamp(30px,4vw,44px)/1 var(--display);text-wrap:balance}
+.top p{margin:8px 0 0;color:var(--muted);font-size:13.5px;max-width:660px;line-height:1.5}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{display:flex;flex-direction:column;gap:2px;flex:1 1 170px;min-width:0;padding:10px 14px;border:0;border-radius:10px;background:#141118;box-shadow:inset 0 0 0 1px #2a2530;cursor:pointer;text-align:left}
+.tab b{font-size:14px;font-weight:800}
+.tab span{font:500 10px/1.3 var(--mono);letter-spacing:.1em;color:var(--dim)}
+.tab.on{background:#1d1822;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.tab.on span{color:var(--gold)}
+.tab:focus-visible,.chip:focus-visible,.act:focus-visible,.stage button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{display:flex;align-items:center;gap:7px;padding:7px 11px;border:0;border-radius:999px;background:#120f15;box-shadow:inset 0 0 0 1px #2a2530;font-size:12.5px;font-weight:700;color:#cfc8d6;cursor:pointer}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip.on{background:#1e1923;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff}
+.stage{position:relative;width:100%;height:clamp(580px,52vw,700px);border-radius:18px;overflow:hidden;background:#0b0809;isolation:isolate}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.hint{color:var(--dim);font:500 11px var(--mono);letter-spacing:.08em}
+.hint kbd{font:inherit;padding:1px 6px;border-radius:4px;background:#1a161d;color:var(--muted)}
+.act{padding:7px 12px;border:0;border-radius:8px;background:#1a161d;box-shadow:inset 0 0 0 1px #2e2834;font-size:12px;font-weight:700;color:#e8e2ec;cursor:pointer}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:22px}
+.note{padding:14px 16px;border-radius:12px;background:#0f0d12;box-shadow:inset 0 0 0 1px #221e27;font-size:13px;line-height:1.55;color:#c9c2d0}
+.note h3{margin:0 0 6px;font:italic 700 19px var(--display);color:var(--ink)}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note.on{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.toast{position:absolute;left:50%;bottom:16px;z-index:80;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#000c;box-shadow:inset 0 0 0 1px #ffffff22;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.toast.on{opacity:1}
+.stamp{display:inline-block;padding:3px 9px;border:2px solid currentColor;border-radius:4px;font:700 10.5px/1.2 var(--mono);letter-spacing:.16em;white-space:nowrap;transform:rotate(-4deg)}
+.stamp.seen{color:var(--red)}.stamp.next{color:color-mix(in srgb,rgb(var(--ar)) 62%,#1b2228)}.stamp.soon{color:#9a6a1c}.stamp.open{color:#6b5a4e}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:8px 14px;border-radius:7px;border:1.5px solid currentColor;background:transparent;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.play::before{content:"";width:0;height:0;border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+
+/* ============ 1 · MONTAJ MASASI ============ */
+.ka{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) 168px;gap:14px;padding:16px;
+  background:repeating-linear-gradient(90deg,#ffffff03 0 2px,transparent 2px 9px),radial-gradient(90% 80% at 40% 20%,#231d19,#0c0a09 80%)}
+.ka-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;min-height:0}
+.mon{position:relative;display:flex;flex-direction:column;gap:10px;min-height:0;padding:16px 16px 12px;border-radius:24px;background:linear-gradient(180deg,#38332d,#211d19);box-shadow:inset 0 1px 0 #ffffff1c,inset 0 -3px 0 #0006,0 20px 40px -14px #000}
+.mon-scr{position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 3px #0a0908,0 0 0 1px #ffffff10}
+.mon-scr .kbx,.mon-scr .kbx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mon-scr::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000001f 2px 3px),radial-gradient(110% 100% at 50% 50%,transparent 60%,#000b)}
+.mon-bar{display:flex;align-items:center;gap:12px;font:700 9.5px var(--mono);letter-spacing:.18em;color:#a89d8e}
+.mon-bar .tc{margin-left:auto;padding:5px 10px;border-radius:4px;background:#070605;color:#ff9a3d;font:700 13px var(--mono);letter-spacing:.08em;text-shadow:0 0 8px #ff7a1a88;font-variant-numeric:tabular-nums}
+.mon-bar .knob{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a8075,#2b2622 70%);box-shadow:0 2px 3px #000a}
+.slate{position:absolute;left:50%;top:50%;z-index:5;width:min(56%,380px);transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.slate-stick{height:34px;transform-origin:0 100%;background:repeating-linear-gradient(115deg,#f3efe6 0 22px,#141414 22px 44px);border-radius:4px 4px 0 0;box-shadow:0 2px 0 #000}
+.slate-hinge{height:30px;background:repeating-linear-gradient(115deg,#141414 0 22px,#f3efe6 22px 44px);border-top:2px solid #000}
+.slate-board{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#151515;border:2px solid #000;border-top:0;border-radius:0 0 6px 6px;color:#f3efe6;font:500 10px var(--mono);letter-spacing:.14em;box-shadow:0 18px 30px #000a}
+.slate-board>div{padding:7px 10px;border-right:1px solid #f3efe655;border-bottom:1px solid #f3efe655;min-width:0}
+.slate-board>div:nth-child(2n){border-right:0}
+.slate-board b{display:block;margin-top:2px;font:400 26px/1 var(--poster);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.slate-board .wide{grid-column:1/-1;border-right:0}
+.card{position:relative;display:flex;flex-direction:column;gap:9px;min-height:0;padding:26px 22px 18px;color:var(--pink);transform:rotate(.8deg);
+  background:repeating-linear-gradient(180deg,transparent 0 23px,#7ea2c455 23px 24px) 0 54px/100% 100% no-repeat,linear-gradient(180deg,#f6f1e6,#ece4d2);box-shadow:0 18px 30px -12px #000}
+.card::before{content:"";position:absolute;left:0;right:0;top:46px;height:1.5px;background:#d96a6a88}
+.card::after{content:"";position:absolute;left:50%;top:-10px;width:90px;height:22px;margin-left:-45px;background:#e9dfb9d9;transform:rotate(-2deg);box-shadow:0 1px 2px #0003}
+.card .hd{display:flex;justify-content:space-between;gap:10px;font:700 10px var(--mono);letter-spacing:.2em;color:#8a6152}
+.card h2{margin:6px 0 0;font:italic 700 clamp(21px,2vw,30px)/1.06 var(--display);text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font:500 11.5px var(--mono);color:#5a4048}
+.card .tg{margin:0;font:italic 15px/1.3 var(--display);color:var(--grease)}
+.card .ov{margin:0;font-size:13px;line-height:24px;color:var(--pink2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .crew{font:500 11px var(--mono);color:#5a4048}
+.card .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:7px}
+.card .btn{color:var(--pink)}
+.card .btn.play{background:var(--pink);border-color:var(--pink);color:var(--cream)}
+.table{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(120% 140% at 50% 50%,#fffaf0,#e9e0cf 60%,#b9ae9a);box-shadow:inset 0 0 0 6px #2b2520,inset 0 0 40px #0003,0 0 60px -10px #fff3}
+.strip{position:absolute;left:0;top:50%;height:116px;margin-top:-58px;display:flex;align-items:center;gap:6px;padding:0 6px;background:#3a2414e8;transition:transform .72s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,transparent 0 7px,#f6efdf 7px 15px,transparent 15px 22px);opacity:.85}
+.strip::before{top:4px}.strip::after{bottom:4px}
+.fr{position:relative;flex:none;width:150px;height:84px;padding:0;border:0;background:#000;cursor:pointer}
+.fr img{display:block;width:100%;height:100%;object-fit:cover;opacity:.9}
+.fr.on{box-shadow:0 0 0 3px var(--grease)}
+.fr.seen::after{content:"✓";position:absolute;right:6px;top:2px;font:700 18px var(--display);color:var(--grease);text-shadow:0 0 2px #fff}
+.fr.soon img{filter:grayscale(1) brightness(.6)}
+.leader{flex:none;width:44px;height:84px;display:grid;place-items:center;background:#0b0908;color:#f6efdf;font:700 11px var(--mono)}
+.leader i{display:block;width:16px;height:16px;border-radius:50%;background:#e9e0cf;margin-bottom:4px}
+.mini-slate{width:150px;height:84px;flex:none;display:flex;flex-direction:column;background:#151515;color:#f3efe6;font:600 8.5px var(--mono);letter-spacing:.1em;cursor:pointer;border:0;padding:0;text-align:left}
+.mini-slate i{display:block;height:15px;flex:none;background:repeating-linear-gradient(115deg,#f3efe6 0 10px,#141414 10px 20px)}
+.mini-slate span{display:block;padding:3px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-slate b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:1px 7px 0;font:400 18px/1 var(--poster);letter-spacing:.04em}
+.mini-slate.on{box-shadow:0 0 0 3px var(--grease)}
+.gate{position:absolute;top:8px;bottom:8px;width:162px;left:var(--gx,18%);margin-left:-6px;border:2.5px solid var(--grease);border-radius:6px;pointer-events:none;box-shadow:0 0 0 2000px #00000014}
+.gate::before{content:"MAKARA";position:absolute;left:4px;top:-1px;transform:translateY(-100%);font:700 9px var(--mono);letter-spacing:.2em;color:var(--grease)}
+
+/* ============ 2 · LOBİ ============ */
+.kb{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#140a0d 0%,#1d0e12 58%,#3a1219 58.2%,#170709 100%)}
+.kb-carpet{position:absolute;left:-20%;right:-20%;bottom:-30%;height:72%;transform:perspective(500px) rotateX(58deg);transform-origin:50% 0;
+  background:radial-gradient(circle at 50% 50%,#c99a3533 0 7px,transparent 8px) 0 0/44px 44px,radial-gradient(circle at 0 0,#c99a3522 0 5px,transparent 6px) 0 0/22px 22px,linear-gradient(180deg,#4a1520,#2a0a10);opacity:.9}
+.kb-wall{position:absolute;left:0;right:0;top:0;height:58.2%;background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 120px),linear-gradient(180deg,#120709,#24101a)}
+.mq{position:absolute;left:50%;top:3%;z-index:4;transform:translateX(-50%);padding:9px 30px 10px;border-radius:8px;background:#0d0705;border:3px solid #c99a35;box-shadow:0 0 30px #ffcf6a33,inset 0 0 0 2px #0d0705;white-space:nowrap;text-align:center}
+.mq::before{content:"";position:absolute;inset:-12px;border-radius:12px;pointer-events:none;
+  background:radial-gradient(circle,#ffe9a8 0 2.6px,#ffbf4a55 3.4px,transparent 4.6px) 0 0/16px 16px;
+  -webkit-mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) content-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) content-box;padding:8px;animation:chase .5s steps(2) infinite}
+@keyframes chase{to{background-position:16px 0}}
+.mq small{display:block;font:700 9.5px var(--mono);letter-spacing:.34em;color:#e3c27a}
+.mq b{display:flex;gap:3px;justify-content:center;margin-top:5px}
+.mq b span{display:grid;place-items:center;min-width:24px;height:32px;padding:0 3px;background:#f6efdf;color:#160c0a;font:400 26px/1 var(--poster);box-shadow:inset 0 -2px 0 #0002}
+.mq b span.sp{min-width:10px;background:transparent}
+.wall3d{position:absolute;left:0;right:0;top:19%;height:44%;perspective:1100px;perspective-origin:50% 40%}
+.case{position:absolute;left:50%;top:0;height:100%;aspect-ratio:2/3.25;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;cursor:pointer;padding:0;border:0;background:none;
+  -webkit-box-reflect:below 6px linear-gradient(transparent 70%,#ffffff26)}
+.case-in{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px}
+.case-frame{position:relative;flex:1;min-height:0;padding:7px;border-radius:4px;background:linear-gradient(135deg,#f0d48a,#a87b2c 40%,#e9c873 60%,#7c5a1c);box-shadow:0 14px 26px -10px #000}
+.case-frame img{display:block;width:100%;height:100%;object-fit:cover}
+.case-frame::after{content:"";position:absolute;inset:7px;background:linear-gradient(115deg,#ffffff30,transparent 35% 70%,#ffffff12);pointer-events:none}
+.case-dim{position:absolute;inset:0;border-radius:4px;background:#0a0406;opacity:.55;transition:opacity .4s;pointer-events:none}
+.case-bulbs{position:absolute;inset:-9px;border-radius:8px;opacity:0;transition:opacity .4s;pointer-events:none;
+  background:radial-gradient(circle,#fff3c8 0 2.4px,#ffcf6a66 3.2px,transparent 4.4px) 0 0/14px 14px;
+  -webkit-mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) content-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) exclude,linear-gradient(#000 0 0) content-box;padding:7px}
+.case-plate{flex:none;align-self:center;padding:3px 10px;border-radius:2px;background:linear-gradient(180deg,#e9c873,#a87b2c);color:#2a1a06;font:700 9px var(--mono);letter-spacing:.2em;white-space:nowrap}
+.case-plate.seen{background:#6b1d1d;color:#ffd9cf}.case-plate.soon{background:#1c1c1c;color:#e3c27a}
+.case.on .case-dim{opacity:0}.case.on .case-bulbs{opacity:1}
+.spot{position:absolute;left:50%;top:-40%;width:160%;height:60%;margin-left:-80%;pointer-events:none;background:radial-gradient(ellipse 40% 100% at 50% 0,#ffe6b340,transparent 70%);opacity:0;transition:opacity .4s}
+.case.on .spot{opacity:1}
+.box{position:absolute;left:50%;bottom:3%;z-index:5;width:min(900px,92%);transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;padding:16px 20px 16px;border-radius:12px 12px 6px 6px;
+  background:linear-gradient(180deg,#1a1216ee,#0d080bee);border:3px solid #a87b2c;box-shadow:inset 0 0 0 1px #f0d48a55,0 20px 40px -10px #000}
+.box::before{content:"GİŞE";position:absolute;left:50%;top:-13px;transform:translateX(-50%);padding:2px 14px;border-radius:3px;background:#a87b2c;color:#1a1006;font:700 10px var(--mono);letter-spacing:.3em}
+.box::after{content:"";position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#000a 0 1.6px,transparent 2px) 0 0/6px 6px;box-shadow:inset 0 0 0 2px #a87b2c88;opacity:.8}
+.box h2{margin:0;font:italic 700 clamp(20px,2vw,28px)/1.08 var(--display);text-wrap:balance;padding-right:40px}
+.box .meta{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font:500 11.5px var(--mono);color:#d8ccd2}
+.box .meta .stamp.open{color:#c9b9a6}.box .meta .stamp.next{color:rgb(var(--ar))}.box .meta .stamp.seen{color:#ff7a6a}.box .meta .stamp.soon{color:var(--gold)}
+.box .tg{margin:6px 0 0;font:italic 14px var(--display);color:var(--gold)}
+.box .cast{margin:6px 0 0;font-size:12px;line-height:1.45;color:#cfc3c9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.box .cast em{font:normal 700 9px var(--mono);letter-spacing:.2em;color:#a89aa2;margin-right:6px}
+.seanslar{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.seanslar>span{font:700 9px var(--mono);letter-spacing:.24em;color:#a89aa2}
+.seanslar .times{display:flex;flex-wrap:wrap;gap:6px}
+.seanslar .times b{padding:6px 10px;border-radius:4px;background:#f6efdf;color:#1a0f0c;font:700 13px var(--mono);font-variant-numeric:tabular-nums}
+.seanslar .times b:first-child{background:#e3c27a}
+.seanslar .times small{display:block;font:600 8px var(--mono);letter-spacing:.12em;color:#6b5a4e}
+.box .acts{display:flex;flex-wrap:wrap;gap:7px}
+.box .btn{color:#f3eee6}
+.box .btn.play{background:#e3c27a;border-color:#e3c27a;color:#1a1006}
+
+/* ============ 3 · FRAGMAN ============ */
+.kc{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#000}
+.kc-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;font:700 10px var(--mono);letter-spacing:.24em;color:#8f8a95}
+.kc-top b{font:italic 700 16px var(--display);letter-spacing:0;color:#e9e2ec}
+.kc-mid{position:relative;display:grid;place-items:center;min-height:0;padding:0 2%}
+.kc-frame{position:relative;width:100%;max-height:100%;aspect-ratio:2.39;overflow:hidden;background:#000}
+.shot{position:absolute;inset:0;display:grid;place-items:center;text-align:center;overflow:hidden;background:#000}
+.shot img.kbi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .cap{position:absolute;left:4%;bottom:8%;z-index:2;font:700 10.5px var(--mono);letter-spacing:.3em;color:#f3eee6cc;text-align:left}
+.shot .name{position:relative;z-index:2;font:400 clamp(30px,5vw,70px)/1 var(--poster);letter-spacing:.14em;color:#fff;text-shadow:0 4px 30px #000}
+.shot .crd small{display:block;font:700 11px var(--mono);letter-spacing:.4em;color:rgb(var(--ar))}
+.shot .crd b{display:block;margin-top:10px;font:400 clamp(50px,8vw,120px)/.9 var(--poster);letter-spacing:.06em;color:#f3eee6}
+.shot .crd em{display:block;max-width:22ch;margin:0 auto;font:italic 700 clamp(26px,3.6vw,50px)/1.1 var(--display);color:#f3eee6;text-wrap:balance}
+.shot .crd span{display:block;margin-top:14px;font:700 11px var(--mono);letter-spacing:.3em;color:#bdb5c3}
+.shot.title::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#000d,#0006 50%,#000a)}
+.shot.title .crd{position:relative;z-index:2}
+.shot.title .crd b{font:italic 700 clamp(34px,5vw,74px)/1 var(--display);letter-spacing:0;max-width:20ch;margin-inline:auto;text-wrap:balance}
+.kc-grain{position:absolute;inset:-64px;z-index:6;opacity:.16;mix-blend-mode:overlay;pointer-events:none;background-size:192px 192px;animation:grain .5s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}17%{transform:translate(-37px,21px)}33%{transform:translate(23px,-41px)}50%{transform:translate(-13px,47px)}67%{transform:translate(43px,9px)}83%{transform:translate(-49px,-27px)}}
+.boot .strip,.boot .case{transition:none!important}
+.kc-lead{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:#1b1a18;opacity:0;pointer-events:none}
+.kc-lead::before{content:"";position:absolute;width:30%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #d8d2c4,inset 0 0 0 14px #1b1a18,inset 0 0 0 16px #d8d2c4}
+.kc-lead i{position:absolute;width:30%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#ffffff40 0 70deg,transparent 70deg)}
+.kc-lead b{position:relative;font:400 clamp(50px,7vw,100px)/1 var(--poster);color:#efe9dc}
+.kc-hud{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding:12px 20px 16px}
+.tl{display:flex;gap:3px;height:30px;grid-column:1/-1}
+.seg{position:relative;flex:var(--rt) 1 0;min-width:10px;padding:0;border:0;border-radius:3px;background:#1d1b20;color:#8f8a95;font:700 9px var(--mono);cursor:pointer;overflow:hidden}
+.seg span{position:relative;z-index:1}
+.seg.seen{background:repeating-linear-gradient(135deg,#2b2730 0 4px,#1d1b20 4px 8px);color:#c9c2d0}
+.seg.on{background:#2a2730;color:#fff;box-shadow:inset 0 0 0 1.5px rgb(var(--ar))}
+.seg .pr{position:absolute;left:0;top:0;bottom:0;width:100%;background:rgb(var(--ar) / .45);transform-origin:0 50%;transform:scaleX(0)}
+.kc-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}
+.kc-info h2{margin:0;font:italic 700 20px/1.1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kc-info .meta{font:500 11px var(--mono);color:#bdb5c3}
+.kc-info .stamp.open{color:#bdb5c3}.kc-info .stamp.next{color:rgb(var(--ar))}.kc-info .stamp.seen{color:#ff7a6a}.kc-info .stamp.soon{color:var(--gold)}
+.kc-hud .acts{display:flex;gap:7px}
+.kc-hud .btn{color:#e9e2ec}
+.kc-hud .btn.play{background:#f3eee6;border-color:#f3eee6;color:#0b0a0c}
+
+@media (max-width:820px){
+  .stage{height:auto;min-height:0}
+  .ka,.kb,.kc{position:relative;inset:auto}
+  .ka{grid-template-rows:auto auto 150px}
+  .ka-top{grid-template-columns:minmax(0,1fr);display:contents}
+  .mon{height:280px}
+  .kb{height:auto;min-height:760px}
+  .wall3d{top:120px;height:290px}
+  .box{position:relative;left:auto;bottom:auto;transform:none;margin:440px auto 16px;grid-template-columns:minmax(0,1fr)}
+  .kc{min-height:520px}
+  .kc-hud{grid-template-columns:minmax(0,1fr)}
+  .box::after{display:none}.box h2{padding-right:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1>Seri içi · kitap yerine 3 mekân</h1>
+      <p>Seriye girince açılan ekranın kitap olmayan üç hali: montaj odası, sinema lobisi, fragman. Oyuncular, ekip, slogan ve sahne kareleri dahil tüm veri TMDB'den. İzlenenler örnek: Harry Potter 3/8, Yüzüklerin Efendisi 3/3, Kara Şövalye 2/3.</p>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="rail" id="rail" aria-label="Seri"></div>
+  <div class="stage" id="stage"></div>
+  <div class="bar">
+    <div class="hint" id="hint"></div>
+    <button type="button" class="act" id="toggle">İzlendi olarak işaretle · W</button>
+  </div>
+  <div class="notes" id="notes"></div>
+</div>
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SERIES = window.SERI_SINEMA;
+  var $ = function (id) { return document.getElementById(id); };
+  var Q = function (sel) { return $("stage").querySelector(sel); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var narrow = function () { return window.innerWidth <= 820; };
+  var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var rgb = function (h) { return parseInt(h.slice(0, 2), 16) + " " + parseInt(h.slice(2, 4), 16) + " " + parseInt(h.slice(4, 6), 16); };
+  function anim(el, frames, opts) { if (el && !reduce && el.animate) return el.animate(frames, opts); return null; }
+  var up = function (t) { return String(t).toLocaleUpperCase("tr-TR"); };
+
+  /* ---------- İzlenenler ---------- */
+  var seen = new Set();
+  SERIES.forEach(function (s) { s.films.forEach(function (f) { if (f.w) seen.add(f.id); }); });
+  try { var raw = localStorage.getItem("sali_seri_mekan_w"); if (raw) seen = new Set(JSON.parse(raw)); } catch (e) {}
+  var saveSeen = function () { try { localStorage.setItem("sali_seri_mekan_w", JSON.stringify(Array.from(seen))); } catch (e) {} };
+
+  /* ---------- Tarih, süre, sayılar ---------- */
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function durText(min) { if (!min) return ""; var h = Math.floor(min / 60), m = min % 60; return h ? h + " sa" + (m ? " " + String(m).padStart(2, "0") + " dk" : "") : m + " dk"; }
+  var DAYS = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
+  function hm(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function dayWord(end, from) {
+    var days = Math.round((new Date(end.getFullYear(), end.getMonth(), end.getDate()) - new Date(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000);
+    return days === 0 ? "bugün" : days === 1 ? "yarın" : days < 7 ? DAYS[end.getDay()] : days + " gün sonra";
+  }
+  function finishAt(min) { var now = new Date(), end = new Date(now.getTime() + min * 60000); return dayWord(end, now) + " " + hm(end); }
+  function roman(n) { var r = "", v = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]; v.forEach(function (p) { while (n >= p[0]) { r += p[1]; n -= p[0]; } }); return r; }
+  function stateOf(s, k) { var f = s.films[k]; if (seen.has(f.id)) return "seen"; if (f.date && f.date > iso(today())) return "soon"; return "open"; }
+  function nextOf(s) { for (var k = 0; k < s.films.length; k++) if (stateOf(s, k) === "open") return k; return -1; }
+  function stats(s) {
+    var p = { seen: 0, left: 0, total: s.films.length, next: nextOf(s) };
+    s.films.forEach(function (f, k) { var st = stateOf(s, k); if (st === "seen") p.seen++; else if (st === "open") p.left += f.rt || 0; });
+    return p;
+  }
+  function stampFor(s, k, p) {
+    var st = stateOf(s, k);
+    if (st === "seen") return { cls: "seen", text: "İZLENDİ" };
+    if (st === "soon") return { cls: "soon", text: "GALA" };
+    if (k === p.next) return { cls: "next", text: "SIRADAKİ" };
+    return { cls: "open", text: "VİZYONDA" };
+  }
+  function metaLine(f) { return f.y + " · " + durText(f.rt) + (f.r ? " · TMDB " + f.r.toFixed(1) : ""); }
+  function actsHtml(s, k) { var w = seen.has(s.films[k].id); return '<div class="acts"><button type="button" class="btn play" data-play>İzlemeye Başla</button><button type="button" class="btn">Listeme Ekle</button><button type="button" class="btn" data-seen>' + (w ? "✓ İzlendi" : "İzledim") + "</button></div>"; }
+  var warmed = {};
+  function warm(src) { if (!src || warmed[src]) return; var i = new Image(); i.decoding = "async"; i.src = src; warmed[src] = i.decode().catch(function () {}); }
+
+  /* Ken Burns: kareyi yavaşça yakınlaştırıp kaydırır; yeni kare çözülünce gelir. */
+  function kenBurns(box, src, ms, fade) {
+    var img = new Image(); img.alt = ""; img.className = "kbi"; img.src = src;
+    var token = (box._t = (box._t || 0) + 1);
+    return img.decode().catch(function () {}).then(function () {
+      if (token !== box._t || !box.isConnected) return;
+      var olds = box.querySelectorAll("img"); box.appendChild(img);
+      var a = (token % 2 ? 1 : -1), zoomIn = token % 3 !== 0;
+      if (!reduce) img.animate([{ transform: zoomIn ? "scale(1.03)" : "scale(1.18) translate(" + a * 2.5 + "%,1.5%)" }, { transform: zoomIn ? "scale(1.18) translate(" + a * 2.5 + "%,-1.5%)" : "scale(1.03)" }], { duration: ms, easing: "linear", fill: "forwards" });
+      var drop = function () { olds.forEach(function (o) { o.remove(); }); };
+      var f = fade && !reduce ? img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade }) : null;
+      if (f) f.finished.then(drop, function () {}); else drop();
+    });
+  }
+
+  /* ============ 1 · MONTAJ MASASI ============ */
+  var FW = 150, GAP = 6, LW = 44, SEG = LW + GAP + 7 * (FW + GAP);
+  var A = { timer: 0, tc: 0, t0: 0, still: 0 };
+  function slateHtml(s, k, f) {
+    return '<div class="slate-stick"></div><div class="slate-hinge"></div><div class="slate-board"><div>YAPIM<b>' + esc(up(s.n)) + "</b></div><div>SAHNE<b>" + roman(k + 1) + "</b></div>" +
+      "<div>YÖNETMEN<b>" + esc(up((f.dir || [])[0] || "—")) + "</b></div><div>GÖRÜNTÜ<b>" + esc(up((f.dop || [])[0] || "—")) + "</b></div>" +
+      '<div>ÇEKİM<b>1</b></div><div>YIL<b>' + f.y + "</b></div></div>";
+  }
+  function aCycle(f) {
+    clearTimeout(A.timer);
+    var list = f.st.length ? f.st : [f.b], box = Q(".mon-scr .kbx"); if (!box) return;
+    var i = A.still % list.length;
+    kenBurns(box, list[i], 6200, 700);
+    $("stage").querySelectorAll(".fr").forEach(function (b) { b.classList.toggle("on", b.dataset.film == String(curK()) && +b.dataset.st === i); });
+    A.timer = setTimeout(function () { A.still++; aCycle(f); }, 4600);
+  }
+  var CA = {
+    name: "Montaj Masası", tag: "IŞIK MASASI · 35 MM ŞERİT · KLAKET",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> makara · şeritteki kareye tıkla · <kbd>W</kbd> izlendi · <kbd>1</kbd>–<kbd>3</kbd> taslak",
+    note: "<h3>1 · Montaj Masası</h3>Seriye girince bir montaj odasındasın.<ul><li>Altta ışık masasının üstünde 35 mm film şeridi: her film bir makara, başında klaket karesi, ardından filmin 6 TMDB karesi. Ok tuşuyla şerit kırmızı kalemle çizilmiş kapıya kayıyor.</li><li>Solda Moviola ekranı: seçili filmin kareleri yavaşça yakınlaşarak dönüyor, film değişince klaket çarpıyor (sahne, yönetmen, görüntü yönetmeni), altta akan zaman kodu.</li><li>Sağda montajcının not kartı: başlık, süre, puan, kırmızı kalemle slogan, özet, ekip ve eylemler.</li><li>İzlenen filmlerin kareleri kırmızı kalemle işaretli, yoldakiler gri.</li></ul>",
+    html: function () {
+      return '<div class="ka"><div class="ka-top"><div class="mon"><div class="mon-scr"><div class="kbx"></div><div class="slate"></div></div><div class="mon-bar"><i class="knob"></i><i class="knob"></i><span>MOVIOLA · SALİ SİNEMA MONTAJ</span><span class="tc">00:00:00:00</span></div></div><div class="card"></div></div>' +
+        '<div class="table"><div class="strip"></div><i class="gate"></i></div></div>';
+    },
+    mount: function (s) {
+      Q(".strip").innerHTML = s.films.map(function (f, k) {
+        var st = f.st.length ? f.st : [f.b];
+        return '<span class="leader"><span><i></i>' + roman(k + 1) + '</span></span><button type="button" class="mini-slate" data-film="' + k + '"><i></i><span>SAHNE ' + roman(k + 1) + " · " + f.y + "</span><b>" + esc(up(f.t)) + "</b><span>" + esc(up((f.dir || [])[0] || "")) + "</span></button>" +
+          st.slice(0, 6).map(function (src, j) { return '<button type="button" class="fr ' + stateOf(s, k) + '" data-film="' + k + '" data-st="' + j + '"><img alt="" loading="lazy" decoding="async" src="' + src + '"></button>'; }).join("");
+      }).join("");
+      clearInterval(A.tc);
+      A.tc = setInterval(function () { var el = Q(".tc"); if (!el) return clearInterval(A.tc); var t = (performance.now() - A.t0) / 1000, k = curK(); el.textContent = "0" + (k + 1) + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0") + ":" + String(Math.floor(t) % 60).padStart(2, "0") + ":" + String(Math.floor(t * 24) % 24).padStart(2, "0"); }, 1000 / 12);
+    },
+    show: function (s, k, p, changed) {
+      var f = s.films[k], stp = stampFor(s, k, p);
+      $("stage").querySelectorAll(".fr").forEach(function (b) { b.className = "fr " + stateOf(s, +b.dataset.film); });
+      $("stage").querySelectorAll(".mini-slate").forEach(function (b) { b.classList.toggle("on", +b.dataset.film === k); });
+      var table = Q(".table"), gx = Math.round(table.clientWidth * (narrow() ? .06 : .16));
+      table.style.setProperty("--gx", gx + "px");
+      var slate = Q('.mini-slate[data-film="' + k + '"]');
+      Q(".strip").style.transform = "translateX(" + (gx - (slate ? slate.offsetLeft : k * SEG)) + "px)";
+      Q(".card").innerHTML = '<div class="hd"><span>MAKARA ' + roman(k + 1) + " / " + roman(p.total) + "</span><span>" + esc(up(s.n)) + "</span></div><h2>" + esc(f.t) + '</h2><div class="meta"><span>' + metaLine(f) + '</span><span class="stamp ' + stp.cls + '">' + stp.text + "</span></div>" +
+        (f.tag ? '<p class="tg">“' + esc(f.tag) + '”</p>' : "") + '<p class="ov">' + esc(f.ov) + '</p><div class="crew">YÖN. ' + esc((f.dir || []).join(", ")) + (f.mus && f.mus.length ? " · MÜZİK " + esc(f.mus.join(", ")) : "") + "</div>" + actsHtml(s, k);
+      if (changed !== false) {
+        A.t0 = performance.now(); A.still = 0;
+        var sl = Q(".slate"); sl.innerHTML = slateHtml(s, k, f);
+        if (!reduce) {
+          sl.animate([{ opacity: 0, transform: "translate(-50%,-44%)" }, { opacity: 1, transform: "translate(-50%,-50%)", offset: .18 }, { opacity: 1, offset: .78 }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.04)" }], { duration: 1500, easing: "ease-out" });
+          sl.querySelector(".slate-stick").animate([{ transform: "rotate(-26deg)" }, { transform: "rotate(-26deg)", offset: .3 }, { transform: "rotate(0deg)", offset: .42 }, { transform: "rotate(2deg)", offset: .46 }, { transform: "rotate(0deg)" }], { duration: 1500, easing: "ease-in" });
+        }
+        aCycle(f);
+        f.st.forEach(warm);
+      }
+    },
+    stop: function () { clearTimeout(A.timer); clearInterval(A.tc); }
+  };
+
+  /* ============ 2 · LOBİ ============ */
+  function seansList(f) {
+    var t = new Date(); t.setSeconds(0, 0); t.setMinutes(Math.ceil((t.getMinutes() + 10) / 15) * 15);
+    var out = [], now = new Date();
+    for (var i = 0; i < 3; i++) { var d = dayWord(t, now); out.push({ h: hm(t), d: d === "bugün" ? "" : d }); t = new Date(t.getTime() + ((f.rt || 120) + 25) * 60000); t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15); }
+    return out;
+  }
+  var CB = {
+    name: "Lobi", tag: "AFİŞ VİTRİNLERİ · IŞIKLI MARKİ · GİŞE",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> vitrin · afişe tıkla · <kbd>W</kbd> izlendi · <kbd>1</kbd>–<kbd>3</kbd> taslak",
+    note: "<h3>2 · Lobi</h3>Seriye girince sinemanın lobisindesin.<ul><li>Duvarda her film için pirinç çerçeveli, ışıklı bir afiş vitrini. Seçili vitrin duvardan öne döner, çevresindeki ampuller yanar, üstüne spot düşer; diğerleri yarı karanlıkta ve yerdeki cilada yansıyor.</li><li>Vitrin altındaki levha: GÖSTERİLDİ, ŞİMDİ GÖSTERİMDE ya da YAKINDA.</li><li>Üstte kovalayan ampullü marki, harf harf seri adı.</li><li>Altta gişe camı: başlık, slogan, başrol oyuncuları ve \"bugünkü seanslar\" (şimdi başlarsan ve ardından gelen seans saatleri).</li></ul>",
+    html: function () { return '<div class="kb"><div class="kb-wall"></div><div class="kb-carpet"></div><div class="mq"></div><div class="wall3d"></div><div class="box"></div></div>'; },
+    mount: function (s) {
+      var name = up(s.n);
+      Q(".mq").innerHTML = "<small>ŞİMDİ GÖSTERİMDE · SALİ SİNEMA</small><b>" + Array.from(name).map(function (ch) { return ch === " " ? '<span class="sp"></span>' : "<span>" + esc(ch) + "</span>"; }).join("") + "</b>";
+      Q(".wall3d").innerHTML = s.films.map(function (f, i) {
+        return '<button type="button" class="case" data-film="' + i + '" aria-label="' + esc(f.t) + '"><span class="spot"></span><span class="case-in"><span class="case-frame"><img alt="" src="' + f.p + '"><span class="case-dim"></span><span class="case-bulbs"></span></span><span class="case-plate"></span></span></button>';
+      }).join("");
+    },
+    show: function (s, k, p) {
+      var w = Q(".wall3d"), cases = w.querySelectorAll(".case"), cw = w.clientHeight * (2 / 3.25), nw = narrow();
+      cases.forEach(function (c, i) {
+        var o = i - k, a = Math.abs(o), sg = o < 0 ? -1 : 1, st = stateOf(s, i);
+        var x = o === 0 ? 0 : sg * ((nw ? .62 : .82) + (a - 1) * (nw ? .32 : .46)) * cw;
+        var z = o === 0 ? 60 : -140 - (a - 1) * 70, ry = o === 0 ? 0 : -sg * 46;
+        c.style.width = cw + "px"; c.style.marginLeft = -cw / 2 + "px";
+        c.style.transform = "translateX(" + x.toFixed(1) + "px) translateZ(" + z + "px) rotateY(" + ry + "deg)";
+        c.style.opacity = a > (nw ? 2 : 4) ? 0 : 1; c.style.zIndex = 20 - a;
+        c.classList.toggle("on", o === 0);
+        var pl = c.querySelector(".case-plate"); pl.className = "case-plate " + st; pl.textContent = st === "seen" ? "GÖSTERİLDİ" : st === "soon" ? "YAKINDA" : "ŞİMDİ GÖSTERİMDE";
+      });
+      var f = s.films[k], stp = stampFor(s, k, p), ss = seansList(f);
+      Q(".box").innerHTML = "<div><h2>" + esc(f.t) + '</h2><div class="meta"><span>' + roman(k + 1) + ". FİLM · " + metaLine(f) + '</span><span class="stamp ' + stp.cls + '">' + stp.text + "</span></div>" + (f.tag ? '<p class="tg">“' + esc(f.tag) + '”</p>' : "") +
+        '<p class="cast"><em>BAŞROLLERDE</em>' + esc(f.cast.slice(0, 4).map(function (c) { return c.n; }).join(", ")) + (f.dir && f.dir.length ? '&nbsp;·&nbsp; <em>YÖNETMEN</em>' + esc(f.dir[0]) : "") + "</p></div>" +
+        '<div class="seanslar"><span>BUGÜNKÜ SEANSLAR</span><div class="times">' + ss.map(function (x) { return "<b>" + x.h + (x.d ? "<small>" + esc(up(x.d)) + "</small>" : "") + "</b>"; }).join("") + "</div>" + actsHtml(s, k) + "</div>";
+    },
+    stop: function () {}
+  };
+
+  /* ============ 3 · FRAGMAN ============ */
+  var C = { timers: [], prog: null, grain: 0, layer: 0 };
+  function trailer(s, k, p) {
+    var f = s.films[k], st = f.st.length ? f.st : [f.b], at = function (i) { return st[i % st.length]; }, cast = f.cast.map(function (c) { return up(c.n); });
+    var stp = stampFor(s, k, p), shots = [
+      { d: 1300, cls: "blk", h: '<div class="crd"><small>SALİ SİNEMA SUNAR</small><b>' + f.y + "</b></div>" },
+      { d: 1800, img: at(0), h: '<span class="cap">' + esc(up(s.n)) + " · " + roman(k + 1) + ". FİLM</span>" }
+    ];
+    if (f.tag) shots.push({ d: 1700, cls: "blk", h: '<div class="crd"><em>' + esc(f.tag) + "</em></div>" });
+    if (cast[0]) shots.push({ d: 1400, img: at(1), h: '<span class="name">' + esc(cast[0]) + "</span>" });
+    if (cast[1]) shots.push({ d: 1400, img: at(2), h: '<span class="name">' + esc(cast[1]) + (cast[2] ? "<br>" + esc(cast[2]) : "") + "</span>" });
+    shots.push({ d: 650, img: at(3), cut: true }, { d: 650, img: at(4), cut: true });
+    shots.push({ d: 2300, img: at(5), cls: "title", h: '<div class="crd"><b>' + esc(f.t) + "</b><span>YÖNETMEN " + esc(up((f.dir || [])[0] || "")) + "</span></div>" });
+    shots.push({ d: 1700, cls: "blk", h: '<div class="crd"><small>' + stp.text + "</small><b>" + (stateOf(s, k) === "soon" ? "YAKINDA" : durText(f.rt).toLocaleUpperCase("tr-TR")) + "</b><span>" + (f.r ? "TMDB " + f.r.toFixed(1) + " · " : "") + (f.rt && stateOf(s, k) !== "soon" ? "ŞİMDİ BAŞLARSA BİTİŞ " + up(finishAt(f.rt)) : "") + "</span></div>" });
+    return shots;
+  }
+  function cClear() { C.timers.forEach(clearTimeout); C.timers = []; if (C.prog) C.prog.cancel(); C.prog = null; }
+  function cPlay(s, k, p, lead) {
+    cClear();
+    var frame = Q(".kc-frame"); if (!frame) return;
+    var shots = trailer(s, k, p), total = shots.reduce(function (n, x) { return n + x.d; }, 0), offset = lead && !reduce ? 650 : 0;
+    var seg = $("stage").querySelector('.seg[data-film="' + k + '"] .pr');
+    if (seg) C.prog = anim(seg, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: total, delay: offset, easing: "linear", fill: "both" });
+    if (lead && !reduce) {
+      var ld = Q(".kc-lead"); ld.querySelector("b").textContent = roman(k + 1);
+      anim(ld, [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 700 });
+      anim(ld.querySelector("i"), [{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], { duration: 600, easing: "linear" });
+    }
+    var t = offset;
+    shots.forEach(function (sh) {
+      C.timers.push(setTimeout(function () {
+        var el = document.createElement("div"); el.className = "shot " + (sh.cls || "");
+        el.innerHTML = sh.h || "";
+        frame.insertBefore(el, frame.querySelector(".kc-grain"));
+        var olds = Array.prototype.filter.call(frame.querySelectorAll(".shot"), function (x) { return x !== el; });
+        if (sh.img) { var box = document.createElement("div"); box.style.cssText = "position:absolute;inset:0"; el.insertBefore(box, el.firstChild); kenBurns(box, sh.img, sh.d + 600, 0); }
+        var drop = function () { olds.forEach(function (o) { o.remove(); }); };
+        var fade = sh.cut || reduce ? null : el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sh.cls === "blk" ? 380 : 260 });
+        if (fade) fade.finished.then(drop, function () {}); else drop();
+      }, t));
+      t += sh.d;
+    });
+    C.timers.push(setTimeout(function () { cPlay(s, k, stats(s), false); }, t));
+    (s.films[k].st || []).forEach(warm);
+  }
+  /* Gren: bir kez üretilen gürültü dokusu; titreme yalnız transform ile (kare başı çizim yok). */
+  var GRAIN = "";
+  function grain() {
+    var el = Q(".kc-grain"); if (!el) return;
+    if (!GRAIN) {
+      var cv = document.createElement("canvas"); cv.width = cv.height = 192;
+      var g = cv.getContext("2d"), img = g.createImageData(192, 192), d = img.data;
+      for (var i = 0; i < d.length; i += 4) { var v = 128 + (Math.random() - .5) * 230 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+      g.putImageData(img, 0, 0); GRAIN = cv.toDataURL("image/png");
+    }
+    el.style.backgroundImage = "url(" + GRAIN + ")";
+  }
+  var CC = {
+    name: "Fragman", tag: "SİNEMASKOP · KESMELER · JENERİK YAZILARI",
+    hint: "<kbd>←</kbd> <kbd>→</kbd> film (fragman baştan) · alttaki zaman çizgisinden film seç · <kbd>W</kbd> izlendi · <kbd>1</kbd>–<kbd>3</kbd> taslak",
+    note: "<h3>3 · Fragman</h3>Seriye girince perdede o filmin fragmanı oynuyor.<ul><li>2.39:1 sinemaskop kadraj, film greni. Fragman yalnız TMDB verisinden kuruluyor: \"Sali Sinema sunar\" + yıl, sahne kareleri, slogan kartı, büyük harflerle başrol oyuncuları, hızlı kesmeler, başlık kartı ve yönetmen, son kartta süre, puan ve bitiş saati. Yaklaşık 12 saniye, döngüde.</li><li>Film değişince kısa bir film başı geri sayımı.</li><li>Altta serinin zaman çizgisi: her film süresine göre bir dilim, oynayan fragmanın ilerlemesi seçili dilimde doluyor.</li><li>Ses yok; istenirse ileride TMDB fragman videosu bağlanabilir.</li></ul>",
+    html: function () { return '<div class="kc"><div class="kc-top"><span>SALİ SİNEMA · FRAGMAN</span><b></b><span class="kc-n"></span></div><div class="kc-mid"><div class="kc-frame"><i class="kc-grain"></i><div class="kc-lead"><i></i><b></b></div></div></div><div class="kc-hud"></div></div>'; },
+    mount: function (s) { Q(".kc-top b").textContent = s.n; grain(); },
+    show: function (s, k, p, changed) {
+      var f = s.films[k], stp = stampFor(s, k, p);
+      Q(".kc-n").textContent = roman(k + 1) + " / " + roman(p.total);
+      Q(".kc-hud").innerHTML = '<div class="tl">' + s.films.map(function (g, i) { return '<button type="button" class="seg ' + stateOf(s, i) + (i === k ? " on" : "") + '" data-film="' + i + '" style="--rt:' + (g.rt || 100) + '"><i class="pr"></i><span>' + roman(i + 1) + "</span></button>"; }).join("") + "</div>" +
+        '<div class="kc-info"><h2>' + esc(f.t) + '</h2><span class="meta">' + metaLine(f) + '</span><span class="stamp ' + stp.cls + '">' + stp.text + "</span></div>" + actsHtml(s, k);
+      if (changed !== false) cPlay(s, k, p, true);
+      else { var seg = $("stage").querySelector('.seg[data-film="' + k + '"] .pr'); if (seg) seg.style.transform = "scaleX(1)"; }
+    },
+    stop: function () { cClear(); }
+  };
+
+  /* ---------- Kabuk ---------- */
+  var CONCEPTS = [CA, CB, CC];
+  var state = { c: 0, s: 0, k: {} };
+  try { var sv = JSON.parse(localStorage.getItem("sali_seri_mekan_ui") || "{}"); if (sv.c >= 0 && sv.c < 3) state.c = sv.c; if (sv.s >= 0 && sv.s < SERIES.length) state.s = sv.s; if (sv.k) state.k = sv.k; } catch (e) {}
+  var persist = function () { try { localStorage.setItem("sali_seri_mekan_ui", JSON.stringify(state)); } catch (e) {} };
+  var series = function () { return SERIES[state.s]; };
+  var concept = function () { return CONCEPTS[state.c]; };
+  function curK() { var s = series(), v = state.k[s.id]; if (v === undefined) { v = nextOf(s); if (v < 0) v = 0; } return Math.max(0, Math.min(v, s.films.length - 1)); }
+
+  function renderTabs() {
+    $("tabs").innerHTML = CONCEPTS.map(function (c, i) { return '<button type="button" class="tab' + (i === state.c ? " on" : "") + '" data-c="' + i + '"><b>' + (i + 1) + " · " + c.name + "</b><span>" + c.tag + "</span></button>"; }).join("");
+    $("notes").innerHTML = CONCEPTS.map(function (c, i) { return '<div class="note' + (i === state.c ? " on" : "") + '">' + c.note + "</div>"; }).join("");
+    $("hint").innerHTML = concept().hint;
+  }
+  function renderRail() {
+    $("rail").innerHTML = SERIES.map(function (s, i) { return '<button type="button" class="chip' + (i === state.s ? " on" : "") + '" data-s="' + i + '" style="--c:#' + s.a + '"><i></i>' + esc(s.n) + " · " + s.films.length + "</button>"; }).join("");
+  }
+  var mounted = null;
+  function mount() {
+    if (mounted) mounted.stop();
+    var s = series(), c = concept();
+    $("stage").style.setProperty("--ar", rgb(s.a));
+    var stage = $("stage");
+    stage.innerHTML = c.html() + '<div class="toast" id="toast"></div>';
+    mounted = c;
+    stage.classList.add("boot");
+    c.mount(s);
+    c.show(s, curK(), stats(s), true);
+    stage.offsetWidth;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { stage.classList.remove("boot"); }); });
+    persist();
+  }
+  function go(k) {
+    var s = series(); k = Math.max(0, Math.min(k, s.films.length - 1));
+    if (k === curK()) return;
+    state.k[s.id] = k;
+    concept().show(s, k, stats(s), true);
+    [k - 1, k + 1].forEach(function (i) { var g = s.films[i]; if (g) { warm(g.p); warm(g.st[0] || g.b); } });
+    persist();
+  }
+  var toastTimer = 0;
+  function toast(text) { var t = $("toast"); if (!t) return; t.textContent = text; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, 1600); }
+  function toggleSeen() {
+    var s = series(), f = s.films[curK()];
+    if (seen.has(f.id)) seen.delete(f.id); else seen.add(f.id);
+    saveSeen();
+    concept().show(s, curK(), stats(s), false);
+    toast(seen.has(f.id) ? "İzlendi olarak işaretlendi (örnek)" : "İşaret kaldırıldı (örnek)");
+  }
+
+  $("tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b) return; state.c = +b.dataset.c; renderTabs(); mount(); });
+  $("rail").addEventListener("click", function (e) { var b = e.target.closest("[data-s]"); if (!b) return; state.s = +b.dataset.s; renderRail(); mount(); });
+  $("toggle").addEventListener("click", toggleSeen);
+  $("stage").addEventListener("click", function (e) {
+    if (e.target.closest("[data-play]")) { toast("Oynatıcı açılır: " + series().films[curK()].t); return; }
+    if (e.target.closest("[data-seen]")) { toggleSeen(); return; }
+    var fr = e.target.closest("[data-film]"); if (!fr) return;
+    var k = +fr.dataset.film;
+    if (fr.dataset.st !== undefined && k === curK()) { A.still = +fr.dataset.st; aCycle(series().films[k]); return; }
+    if (fr.dataset.st !== undefined) A.still = +fr.dataset.st;
+    go(k);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;
+    if (e.key === "ArrowRight") { go(curK() + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { go(curK() - 1); e.preventDefault(); }
+    else if (e.key === "Enter") { toast("Oynatıcı açılır: " + series().films[curK()].t); }
+    else if (e.key === "w" || e.key === "W") toggleSeen();
+    else if (/^[1-3]$/.test(e.key)) { state.c = +e.key - 1; renderTabs(); mount(); }
+  });
+  var rz = 0;
+  window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { var s = series(); concept().show(s, curK(), stats(s), false); }, 150); });
+  renderTabs(); renderRail(); mount();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "legal_drama",
+  "description": "Court, prosecutor, lawyer, evidence and case language",
+  "style_rules": [
+    "Use correct court, prosecutor, lawyer, evidence and case terms.",
+    "Keep Turkish understandable.",
+    "Preserve formal tension without becoming stiff.",
+    "Keep legal dialogue short and clear.",
+    "Use the English source line as source of truth."
+  ],
+  "tone": "clear legal drama",
+  "avoid": [
+    "wrong legal terms",
+    "overly formal Turkish",
+    "literal translation"
+  ]
+}

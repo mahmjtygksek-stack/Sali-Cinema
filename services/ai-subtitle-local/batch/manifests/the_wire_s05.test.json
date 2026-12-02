@@ -1,0 +1,14 @@
+[
+  {
+    "title": "the_wire",
+    "season": 5,
+    "episode": 1,
+    "input": "test_samples/real_episode.en.srt",
+    "language": "tr",
+    "profile": "crime_slang",
+    "title_glossary": "glossaries/title/the_wire.json",
+    "polish_model": "qwen3:8b",
+    "device": "cuda",
+    "source": "ai-local"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "design": "netflix",
+      "artworkLoaded": true,
+      "widths": [
+        736,
+        390,
+        320
+      ],
+      "detail": true,
+      "bookmark": true,
+      "subtitleSelection": true,
+      "audioSelection": true,
+      "speed": true,
+      "playPause": true,
+      "seek": true,
+      "menuFits": true
+    }
+  ],
+  "errors": []
+}

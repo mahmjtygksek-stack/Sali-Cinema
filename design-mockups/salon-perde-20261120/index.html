@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salon Perdesi Taslakları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Manrope:wght@500;700;800&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#060507;--ink:#f3eee6;--muted:#a69fae;--dim:#6f6878;--gold:#f0d9a8;--a:#59afcf}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.mono{font-family:'DM Mono',ui-monospace,Consolas,monospace}
+.fr{font-family:Fraunces,Georgia,serif}
+.page{max-width:1280px;margin:0 auto;padding:28px 24px 60px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.top h1{margin:0;font:italic 500 44px/1 Fraunces,serif}
+.top p{margin:8px 0 0;color:var(--muted);font-size:13px;max-width:640px;line-height:1.5}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{display:flex;flex-direction:column;gap:2px;flex:1 1 150px;min-width:0;padding:10px 14px;border:0;border-radius:10px;background:#141118;box-shadow:inset 0 0 0 1px #2a2530;cursor:pointer;text-align:left}
+.tab b{font-size:14px}
+.tab span{font:500 10px/1.3 'DM Mono',monospace;letter-spacing:.12em;color:var(--dim)}
+.tab.on{background:#1d1822;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.tab.on span{color:var(--gold)}
+
+/* Ortak sahne: uygulamadaki perde alanı ölçüsünde */
+.stage{position:relative;width:min(100%,1180px);height:clamp(340px,40vw,450px);margin:0 auto;border-radius:18px;overflow:hidden;background:#000;isolation:isolate}
+.rail{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:18px auto 0;max-width:1180px}
+.chip{display:flex;align-items:center;gap:7px;padding:7px 11px;border:0;border-radius:999px;background:#120f15;box-shadow:inset 0 0 0 1px #2a2530;font-size:12px;font-weight:700;color:#cfc8d6;cursor:pointer}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip.on{background:#1e1923;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff}
+.hint{margin:14px auto 0;max-width:1180px;text-align:center;color:var(--dim);font-size:11px;letter-spacing:.12em}
+.hint kbd{font:inherit;padding:1px 6px;border-radius:4px;background:#1a161d;color:var(--muted)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-width:1180px;margin:26px auto 0}
+.note{padding:14px 16px;border-radius:12px;background:#0f0d12;box-shadow:inset 0 0 0 1px #221e27;font-size:12.5px;line-height:1.55;color:#c9c2d0}
+.note h3{margin:0 0 6px;font:italic 600 18px Fraunces,serif;color:var(--ink)}
+.note.on{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.note small{display:block;margin-top:8px;color:var(--dim);font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.06em}
+
+.art{position:absolute;inset:0}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* ============ 1 · PROJEKSİYON KABİNİ ============ */
+.p1{position:absolute;inset:0;background:#030303}
+.p1-screen{position:absolute;inset:14px 14px 14px 14px;border-radius:50% / 7%;overflow:hidden;background:#000;box-shadow:0 0 0 1px #ffffff14,0 30px 80px -30px rgb(var(--ar) / .55)}
+.p1-art img{filter:saturate(.92) contrast(1.05)}
+.p1-grain{position:absolute;inset:-60%;opacity:.13;pointer-events:none;background-size:180px 180px;animation:p1grain .9s steps(6) infinite}
+@keyframes p1grain{0%{transform:translate(0,0)}20%{transform:translate(-7%,4%)}40%{transform:translate(5%,-6%)}60%{transform:translate(-4%,8%)}80%{transform:translate(8%,3%)}100%{transform:translate(0,0)}}
+.p1-shade{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,#000c 100%),linear-gradient(90deg,#000e 0%,#000a 28%,transparent 60%),linear-gradient(0deg,#000d 0%,transparent 45%)}
+.p1-flick{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:p1flick 3.2s infinite}
+@keyframes p1flick{0%,100%{opacity:0}48%{opacity:0}50%{opacity:.035}52%{opacity:0}74%{opacity:.02}75%{opacity:0}}
+.p1-beam{position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 180deg at 50% 118%,transparent 0deg 158deg,rgb(255 244 222 / .07) 170deg,rgb(255 244 222 / .11) 180deg,rgb(255 244 222 / .07) 190deg,transparent 202deg 360deg)}
+.p1-dust{position:absolute;left:50%;bottom:-6%;width:3px;height:3px;border-radius:50%;background:#fff6e4;opacity:0;animation:p1dust linear infinite}
+@keyframes p1dust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.7}85%{opacity:.5}100%{opacity:0;transform:translate(var(--dx),-340px)}}
+.p1-flare{position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,#fffaf0,#fff0 70%);opacity:0;pointer-events:none}
+.p1-cue{position:absolute;right:6%;top:9%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff 30%,#fff0 70%);opacity:0}
+.p1-emblem{position:absolute;right:7%;bottom:9%;height:46%;max-width:30%;object-fit:contain;opacity:.0;filter:drop-shadow(0 0 22px rgb(var(--ar) / .55)) brightness(1.15)}
+.p1-card{position:absolute;left:5.5%;bottom:10%;max-width:54%;display:flex;flex-direction:column;gap:10px}
+.p1-kicker{font-size:11px;letter-spacing:.32em;color:rgb(var(--ar))}
+.p1-name{font-size:clamp(38px,4.6vw,64px);font-style:italic;font-weight:500;line-height:.98;letter-spacing:-.01em;text-shadow:0 6px 30px #000}
+.p1-name span{display:inline-block;animation:p1letter .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes p1letter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.p1-rule{height:10px;width:min(360px,80%);background:repeating-linear-gradient(90deg,rgb(var(--ar) / .9) 0 7px,transparent 7px 12px);-webkit-mask:linear-gradient(90deg,#000,#0000);mask:linear-gradient(90deg,#000,#0000);opacity:.75}
+.p1-meta{font-size:11.5px;letter-spacing:.14em;color:#e9e3ee}
+.p1-seans{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:12px;color:#ddd5e3}
+.p1-seans b{font:600 26px/1 Manrope,sans-serif;color:#fff}
+.p1-seans b small{font-size:.5em;margin:0 .25em 0 .06em;color:#ece6f0}
+.p1-seans .lab{font:500 10px 'DM Mono',monospace;letter-spacing:.22em;color:rgb(var(--ar))}
+.p1-gala{font:500 10.5px 'DM Mono',monospace;letter-spacing:.12em;color:#ece6f0}
+.p1-gala em{font-style:normal;color:rgb(var(--ar))}
+/* Sağ kenarda film şeridi: kare = film (adı yok), dolu = izlendi */
+.p1-strip{position:absolute;right:1.6%;top:8%;bottom:8%;width:46px;padding:0 9px;background:#0b0a0c;border-radius:4px;box-shadow:0 0 0 1px #ffffff12}
+.p1-strip::before,.p1-strip::after{content:"";position:absolute;top:4px;bottom:4px;width:4px;background:repeating-linear-gradient(180deg,#2a262e 0 6px,transparent 6px 11px)}
+.p1-strip::before{left:2px}.p1-strip::after{right:2px}
+.p1-frames{position:absolute;inset:6px 10px;display:flex;flex-direction:column;gap:3px}
+.p1-f{flex:1;min-height:5px;border-radius:2px;background:#221e26;display:grid;place-items:center;font:500 8px 'DM Mono',monospace;color:#7d7586;animation:p1frame .5s both}
+.p1-f.full{background:rgb(var(--ar) / .85);color:#0d0b0f}
+.p1-f.soon{background:transparent;box-shadow:inset 0 0 0 1px #4a4352;border-radius:2px;background-image:repeating-linear-gradient(135deg,#ffffff10 0 3px,transparent 3px 6px)}
+.p1-f.next{box-shadow:inset 0 0 0 1.5px rgb(var(--ar));color:#fff}
+@keyframes p1frame{from{opacity:0;transform:scaleY(.4)}to{opacity:1;transform:none}}
+
+/* ============ 2 · IŞIKLI MARKİ ============ */
+.p2{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;gap:12px;padding:14px;background:radial-gradient(90% 70% at 50% 0%,rgb(var(--ar) / .16),transparent 70%),#09070b}
+.p2-marquee{position:relative;display:flex;align-items:center;gap:22px;padding:18px 26px;border-radius:10px;background:linear-gradient(180deg,#17121b,#0e0b11);box-shadow:inset 0 0 0 1px #ffffff12,0 14px 40px -18px rgb(var(--ar) / .6)}
+.p2-bulbs{position:absolute;inset:0;pointer-events:none;border-radius:10px}
+.p2-bulbs i{position:absolute;--g:radial-gradient(circle,#fff7df 0 2.4px,rgb(var(--ar) / .9) 3.2px,transparent 5px)}
+.p2-bulbs .t,.p2-bulbs .b{left:10px;right:10px;height:10px;background:var(--g) 0 50%/18px 10px repeat-x}
+.p2-bulbs .t{top:2px}.p2-bulbs .b{bottom:2px}
+.p2-bulbs .l,.p2-bulbs .r{top:10px;bottom:10px;width:10px;background:var(--g) 50% 0/10px 18px repeat-y}
+.p2-bulbs .l{left:2px}.p2-bulbs .r{right:2px}
+.p2-bulbs.ph2 i{background-position-x:9px}
+.p2-bulbs.ph2 .l,.p2-bulbs.ph2 .r{background-position:50% 9px}
+.p2-bulbs.ph1{animation:p2chase .9s steps(1) infinite}
+.p2-bulbs.ph2{animation:p2chase .9s steps(1) infinite .45s}
+@keyframes p2chase{0%{opacity:1}50%{opacity:.18}}
+.p2-neon{height:78px;width:96px;object-fit:contain;filter:drop-shadow(0 0 10px rgb(var(--ar) / .9)) drop-shadow(0 0 2px #fff8);animation:p2neon 5s infinite}
+@keyframes p2neon{0%,100%,8%,10%{opacity:1}9%{opacity:.55}62%{opacity:1}63%{opacity:.7}64%{opacity:1}}
+.p2-mq-in{display:flex;flex-direction:column;gap:9px;min-width:0;flex:1}
+.p2-kicker{font-size:11px;letter-spacing:.34em;color:rgb(var(--ar))}
+.p2-flap{display:flex;flex-wrap:nowrap;gap:4px;perspective:600px;min-height:50px}
+.p2-tile{position:relative;display:grid;place-items:center;width:var(--tw,36px);height:50px;border-radius:5px;background:linear-gradient(180deg,#2a2430 0 49%,#1c1820 51%);box-shadow:inset 0 0 0 1px #00000080,0 3px 0 #000;font:800 calc(var(--tw,36px) * .78)/1 Manrope,sans-serif;color:#fff5e2;transform-origin:50% 50%;animation:p2flip .42s cubic-bezier(.3,1.4,.5,1) both}
+.p2-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000a}
+.p2-tile.sp{background:transparent;box-shadow:none}
+@keyframes p2flip{from{transform:rotateX(-95deg);opacity:.2}to{transform:none;opacity:1}}
+.p2-stats{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.p2-stats b{font:500 30px/1 Fraunces,serif;color:var(--gold)}
+.p2-stats span{font:500 10px 'DM Mono',monospace;letter-spacing:.16em;color:var(--muted)}
+.p2-body{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;min-height:0}
+.p2-window{position:relative;border-radius:10px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px #ffffff14,0 0 0 6px #120e15,0 0 0 7px #ffffff10}
+.p2-window .art img{object-position:center 30%}
+.p2-glass{position:absolute;inset:-20% -40%;background:linear-gradient(105deg,transparent 40%,#ffffff1f 48%,#ffffff08 52%,transparent 60%);transform:translateX(-60%);pointer-events:none}
+.p2-plaque{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:5px;background:#000b;box-shadow:inset 0 0 0 1px #ffffff1c;font-size:10.5px;letter-spacing:.14em;color:#efe9f2}
+.p2-plaque em{font-style:normal;color:var(--gold)}
+.p2-board{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:10px;background:#0c0b0e;box-shadow:inset 0 0 0 1px #ffffff12;min-height:0}
+.p2-bh{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.2em;color:var(--gold)}
+.p2-bh span{color:var(--dim);letter-spacing:.08em}
+.p2-rows{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;perspective:700px}
+.p2-row{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:10px;padding:6px 8px;border-radius:5px;background:#16131a;font:500 12px 'DM Mono',monospace;color:#e8e2ec;animation:p2flip .4s cubic-bezier(.3,1.3,.5,1) both;transform-origin:50% 0}
+.p2-row .no{color:var(--dim)}
+.p2-row .d{color:var(--muted);font-size:11px}
+.p2-row .st{padding:2px 7px;border-radius:3px;font-size:9.5px;letter-spacing:.12em;background:#ffffff0d;color:var(--muted)}
+.p2-row.seen{opacity:.55}
+.p2-row.seen .t{text-decoration:line-through;text-decoration-color:#fff6}
+.p2-row.next{background:rgb(var(--ar) / .14);box-shadow:inset 0 0 0 1px rgb(var(--ar) / .7)}
+.p2-row.next .st{background:rgb(var(--ar));color:#0d0b10}
+.p2-row.gala .st{background:transparent;box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+.p2-bf{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;letter-spacing:.12em;color:var(--muted)}
+.p2-bf b{color:#fff;font-weight:500}
+
+/* ============ 3 · DİYORAMA ============ */
+.p3{position:absolute;inset:0;overflow:hidden;background:#050407;--mx:0;--my:0}
+.p3-back{position:absolute;inset:-8%;transform:translate(calc(var(--mx) * -10px),calc(var(--my) * -8px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.p3-back img{filter:blur(16px) brightness(.42) saturate(1.2);transform:scale(1.1)}
+.p3-fog{position:absolute;inset:0;pointer-events:none}
+.p3-fog i{position:absolute;width:70%;height:90%;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--ar) / .34),transparent);animation:p3fog 14s ease-in-out infinite alternate}
+.p3-fog i:first-child{left:-15%;top:20%}
+.p3-fog i:last-child{right:-20%;top:-30%;animation-duration:18s;animation-delay:-6s}
+@keyframes p3fog{from{transform:translate(0,0) scale(1)}to{transform:translate(8%,6%) scale(1.15)}}
+.p3-world{position:absolute;inset:0;perspective:1100px}
+.p3-screen{position:absolute;right:3.5%;top:9%;width:58%;height:64%;border-radius:50% / 9%;overflow:hidden;transform:translate(calc(var(--mx) * 6px),calc(var(--my) * 4px)) rotateY(calc(-14deg + var(--mx) * 3deg));transform-origin:100% 50%;box-shadow:0 30px 70px -20px #000,0 0 0 1px #ffffff1a,0 0 60px -10px rgb(var(--ar) / .55);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.p3-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0008,transparent 30%,transparent 70%,#0005)}
+.p3-dolly{position:absolute;inset:0}
+.p3-em{position:absolute;left:31%;top:6%;width:34%;height:76%;transform:translate(calc(var(--mx) * 22px),calc(var(--my) * 14px));transition:transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.p3-em-dolly{position:absolute;inset:0}
+.p3-em img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 26px 30px #000c) drop-shadow(0 0 1px #fff6);animation:p3float 7s ease-in-out infinite}
+@keyframes p3float{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-10px) rotate(.6deg)}}
+.p3-copy{position:absolute;left:4.5%;top:9%;max-width:36%;display:flex;flex-direction:column;gap:10px;z-index:3}
+.p3-kicker{font-size:10.5px;letter-spacing:.3em;color:rgb(var(--ar))}
+.p3-name{font:italic 500 clamp(34px,4vw,56px)/.98 Fraunces,serif;text-shadow:0 8px 30px #000;animation:p3in .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes p3in{from{opacity:0;transform:translateX(calc(var(--dir,1) * 24px))}to{opacity:1;transform:none}}
+.p3-chips{display:flex;flex-wrap:wrap;gap:6px}
+.p3-chips span{padding:5px 9px;border-radius:999px;background:#0009;box-shadow:inset 0 0 0 1px #ffffff1c;font:500 10.5px 'DM Mono',monospace;letter-spacing:.1em;color:#ece6f0}
+.p3-chips span.hot{box-shadow:inset 0 0 0 1px rgb(var(--ar));color:#fff}
+.p3-seans{font-size:12px;color:#ddd5e3}
+.p3-seans b{color:#fff}
+/* Zaman çizgisi: nokta = film (adı yok), konum = çıkış tarihi, boyut = süre */
+.p3-time{position:absolute;left:4.5%;right:4.5%;bottom:7%;height:54px;z-index:3}
+.p3-axis{position:absolute;left:0;right:0;top:26px;height:1px;background:linear-gradient(90deg,#ffffff10,#ffffff55 12% 88%,#ffffff10)}
+.p3-tick{position:absolute;top:34px;transform:translateX(-50%);font:500 9.5px 'DM Mono',monospace;letter-spacing:.08em;color:var(--dim)}
+.p3-dot{position:absolute;top:26px;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:#3a3440;box-shadow:0 0 0 2px #050407;animation:p3dot .5s cubic-bezier(.3,1.5,.5,1) both}
+.p3-dot.full{background:rgb(var(--ar));box-shadow:0 0 0 2px #050407,0 0 14px rgb(var(--ar) / .8)}
+.p3-dot.soon{background:#050407;box-shadow:0 0 0 1.5px var(--gold) inset}
+.p3-dot.next::after{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 0 1.5px rgb(var(--ar));animation:p3ring 1.8s ease-out infinite}
+.p3-dot b{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:2px 6px;border-radius:3px;background:var(--gold);color:#120e16;font:500 9px 'DM Mono',monospace;letter-spacing:.06em;white-space:nowrap}
+@keyframes p3dot{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes p3ring{from{opacity:1;transform:scale(.7)}to{opacity:0;transform:scale(1.5)}}
+
+/* ============ 4 · ZAMAN PİSTİ ============ */
+/* 3B zemin: opaklık/filtre yalnız 3B zincirin dışında (yoksa sütunlar düzleşir) */
+.p4{position:absolute;inset:0;overflow:hidden;background:#040306;--mx:0;--my:0}
+.p4-wall{position:absolute;left:0;right:0;top:0;height:68%;transform:translate(calc(var(--mx) * -8px),calc(var(--my) * -5px)) scale(1.05);transition:transform .6s cubic-bezier(.2,.8,.2,1);-webkit-mask:linear-gradient(180deg,#000 50%,transparent);mask:linear-gradient(180deg,#000 50%,transparent)}
+.p4-wall img{object-position:center 26%}
+.p4-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#040306f2 0%,#040306b8 30%,transparent 60%),linear-gradient(0deg,#040306 30%,transparent 58%)}
+.p4-world{position:absolute;inset:0;perspective:820px;perspective-origin:40% 20%;pointer-events:none}
+.p4-cam{position:absolute;inset:0;transform-style:preserve-3d;transform:translateX(calc(var(--mx) * 12px)) rotateY(calc(var(--mx) * 2.4deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.p4-sway{position:absolute;inset:0;transform-style:preserve-3d;animation:p4sway 16s ease-in-out infinite alternate}
+@keyframes p4sway{from{transform:rotateY(-1.4deg)}to{transform:rotateY(1.4deg)}}
+.p4-floor{position:absolute;left:-12%;right:-12%;top:57%;height:110%;transform-origin:50% 0;transform:rotateX(76deg);transform-style:preserve-3d;
+  background:radial-gradient(46% 30% at 38% 30%,rgb(var(--ar) / .26),transparent 70%),repeating-linear-gradient(90deg,#ffffff0c 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,#ffffff09 0 2px,transparent 2px 64px),linear-gradient(180deg,#0d0a12,#050407 60%)}
+.p4-run{position:absolute;left:22%;right:45%;top:16%;height:34%;transform-style:preserve-3d}
+.p4-strip{position:absolute;left:-4%;right:-4%;top:50%;height:16px;margin-top:-8px;border-radius:8px;background:linear-gradient(90deg,transparent,rgb(var(--ar) / .45) 8% 92%,transparent);box-shadow:0 0 40px rgb(var(--ar) / .35)}
+.p4-tick{position:absolute;top:calc(50% + 26px);transform:translateX(-50%);font:500 26px/1 'DM Mono',monospace;letter-spacing:.06em;color:#ffffff38;white-space:nowrap}
+.p4-pool{position:absolute;top:50%;width:calc(var(--w) * 5);height:calc(var(--w) * 5);margin:calc(var(--w) * -2.5) 0 0 calc(var(--w) * -2.5);border-radius:50%;background:radial-gradient(closest-side,rgb(var(--ar) / .7),transparent)}
+.p4-bar{position:absolute;top:calc(50% - var(--h));width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);transform-origin:50% 100%;transform:rotateX(-90deg)}
+.p4-bar i{position:absolute;inset:0;border-radius:3px 3px 1px 1px;transform-origin:50% 100%;background:linear-gradient(0deg,#ffffff10,#ffffff26);box-shadow:inset 0 0 0 1px #ffffff2e}
+.p4-bar.full i{background:linear-gradient(0deg,rgb(var(--ar) / .55),rgb(var(--ar)) 70%,#fff 100%);box-shadow:0 0 18px rgb(var(--ar) / .7)}
+.p4-bar.soon i{background:repeating-linear-gradient(0deg,#f0d9a81f 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 1px #f0d9a8a0}
+.p4-bar.next i{box-shadow:inset 0 0 0 1.5px rgb(var(--ar)),0 0 14px rgb(var(--ar) / .5)}
+.p4-bar.next::after{content:"";position:absolute;left:50%;top:-14px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px rgb(var(--ar));animation:p3ring 1.8s ease-out infinite}
+.p4-bar b{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:2px 6px;border-radius:3px;background:var(--gold);color:#120e16;font:500 10px 'DM Mono',monospace;letter-spacing:.06em;white-space:nowrap}
+.p4-em{position:absolute;right:5%;top:22%;width:28%;height:46%;transform:translate(calc(var(--mx) * 20px),calc(var(--my) * 8px));transition:transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.p4-em::before{content:"";position:absolute;left:8%;right:8%;bottom:-16%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--ar) / .5),transparent)}
+.p4-em img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-box-reflect:below 3px linear-gradient(transparent 58%,#ffffff3a);filter:drop-shadow(0 0 1px #fff6)}
+.p4-copy{position:absolute;left:4.5%;top:9%;max-width:42%;display:flex;flex-direction:column;gap:10px;z-index:3}
+
+/* ============ 5 · KAĞIT TİYATRO ============ */
+.p5{position:absolute;inset:0;overflow:hidden;background:#0b0608;--mx:0;--my:0;--lit:.4;
+  --velvet:color-mix(in srgb,rgb(var(--ar)) 34%,#2a0c16);--velvet2:color-mix(in srgb,rgb(var(--ar)) 14%,#0d0508);--cream:#efe4cf}
+.p5-l{position:absolute;inset:0;pointer-events:none;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.p5-l.d1{transform:translate(calc(var(--mx) * -5px),calc(var(--my) * -3px))}
+.p5-l.d2{transform:translate(calc(var(--mx) * 5px),calc(var(--my) * 2px))}
+.p5-l.d3{transform:translate(calc(var(--mx) * 12px),calc(var(--my) * 5px))}
+.p5-l.d4{transform:translate(calc(var(--mx) * 18px),calc(var(--my) * 7px))}
+.p5-flat{position:absolute;left:14%;right:14%;top:11%;bottom:20%;overflow:hidden;background:#000}
+.p5-paper{position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;background-size:180px 180px}
+.p5-footglow{position:absolute;left:0;right:0;bottom:0;height:70%;opacity:var(--lit);background:radial-gradient(75% 100% at 50% 100%,rgb(255 222 165 / .55),transparent 72%);transition:opacity .6s ease}
+.p5-flat::after{content:"";position:absolute;inset:0;background:radial-gradient(100% 90% at 50% 45%,transparent 45%,#000b)}
+.p5-row{position:absolute;left:11%;right:11%;filter:drop-shadow(0 -1.5px 0 rgb(var(--ar) / .55)) drop-shadow(0 -10px 14px #0008)}
+.p5-row i{position:absolute;inset:0}
+.p5-row.back{bottom:19%;height:22%}
+.p5-row.back i{background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--ar)) 30%,#120a14),#0d0810)}
+.p5-row.front{bottom:17%;height:15%}
+.p5-row.front i{background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--ar)) 12%,#0a060c),#060407)}
+.p5-puppet{position:absolute;left:18%;bottom:27%;width:23%;height:46%;perspective:700px}
+.p5-pop{position:absolute;inset:0;transform-origin:50% 100%}
+.p5-swing{position:absolute;inset:0;transform-origin:50% 130%;animation:p5swing 6s ease-in-out infinite alternate}
+@keyframes p5swing{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.p5-stick{position:absolute;left:50%;top:70%;width:4px;height:60%;margin-left:-2px;border-radius:2px;background:linear-gradient(90deg,#9a7a52,#5a4330)}
+.p5-swing img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(2px 0 0 var(--cream)) drop-shadow(-2px 0 0 var(--cream)) drop-shadow(0 2px 0 var(--cream)) drop-shadow(0 -2px 0 var(--cream)) drop-shadow(8px 12px 10px #000b)}
+.p5-curtain{position:absolute;top:0;bottom:14%;width:16%;
+  background:repeating-linear-gradient(90deg,#0005 0 5px,transparent 5px 18px,#ffffff12 18px 22px,transparent 22px 30px),linear-gradient(90deg,var(--velvet2),var(--velvet) 70%,var(--velvet2))}
+.p5-curtain.l{left:0;clip-path:polygon(0 0,100% 0,94% 26%,58% 58%,70% 100%,0 100%)}
+.p5-curtain.r{right:0;transform:scaleX(-1);clip-path:polygon(0 0,100% 0,94% 26%,58% 58%,70% 100%,0 100%)}
+.p5-cord{position:absolute;top:56%;width:22px;height:10px;border-radius:5px;background:linear-gradient(180deg,#f2d38c,#9b7232);box-shadow:0 2px 4px #000a}
+.p5-cord.l{left:calc(16% * .58 - 11px)}.p5-cord.r{right:calc(16% * .58 - 11px)}
+.p5-valance{position:absolute;left:0;right:0;top:0;height:12%;
+  background:linear-gradient(180deg,var(--velvet2) 0,var(--velvet) 62%,#d9b56a 62% 67%,var(--velvet) 67%);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat,radial-gradient(circle 15px at 50% 0,#000 97%,transparent) bottom/34px 15px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat,radial-gradient(circle 15px at 50% 0,#000 97%,transparent) bottom/34px 15px repeat-x}
+.p5-banner{position:absolute;left:50%;top:6.5%;transform:translateX(-50%);transform-origin:50% 0;max-width:58%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 30px 10px;background:var(--cream);color:#26171d;box-shadow:0 12px 24px -8px #000d;text-align:center}
+.p5-banner::before,.p5-banner::after{content:"";position:absolute;top:9px;bottom:-9px;width:24px;background:#cdbb98}
+.p5-banner::before{left:-22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%)}
+.p5-banner::after{right:-22px;clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%)}
+.p5-kicker{font-size:9.5px;letter-spacing:.3em;color:#8a6152}
+.p5-name{font:italic 600 clamp(24px,2.7vw,38px)/1.02 Fraunces,serif;text-wrap:balance}
+.p5-apron{position:absolute;left:0;right:0;bottom:0;height:17%;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:0 3.5% 2.2%;
+  background:repeating-linear-gradient(90deg,#0003 0 1px,transparent 1px 96px),linear-gradient(180deg,#2c1c17,#130b0a);box-shadow:0 -1px 0 #ffffff1c,0 -16px 30px -12px #000}
+.p5-lights{position:absolute;left:17%;right:17%;top:-5px;display:flex;justify-content:space-between;align-items:flex-end}
+.p5-lamp{position:relative;width:15px;height:8px;border-radius:8px 8px 2px 2px;background:#3a2b2a;box-shadow:inset 0 -2px 0 #0006}
+.p5-lamp.full{background:#ffeec6;box-shadow:0 0 8px 2px rgb(var(--ar) / .9),0 -14px 34px 10px rgb(255 224 170 / .4)}
+.p5-lamp.soon{background:transparent;box-shadow:inset 0 0 0 1px #f0d9a8aa}
+.p5-lamp.next{background:#6b5546;animation:p5next 1.6s ease-in-out infinite}
+@keyframes p5next{0%,100%{box-shadow:0 0 0 1px rgb(var(--ar))}50%{box-shadow:0 0 0 1px rgb(var(--ar)),0 0 12px 3px rgb(var(--ar) / .7)}}
+.p5-lamp b{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:2px 6px;border-radius:3px;background:var(--gold);color:#120e16;font:500 9.5px 'DM Mono',monospace;white-space:nowrap}
+.p5-meta{font-size:10.5px;letter-spacing:.14em;color:#e8dccf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.p5-meta em{font-style:normal;color:#ffe2a6}
+.p5-ticket{flex:none;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:0 10px;padding:6px 14px 6px 18px;background:var(--cream);color:#2a1a20;border-radius:3px;transform:rotate(-1.5deg);font-size:11px;
+  -webkit-mask:radial-gradient(circle 3.5px at 0 6px,#0000 96%,#000) 0 0/100% 12px repeat-y;mask:radial-gradient(circle 3.5px at 0 6px,#0000 96%,#000) 0 0/100% 12px repeat-y}
+.p5-ticket .lab{grid-column:1/-1;font:500 9px 'DM Mono',monospace;letter-spacing:.22em;color:#8a6152}
+.p5-ticket b{font:700 20px/1 Manrope,sans-serif}
+.p5-ticket b small{font-size:.55em;margin:0 .2em 0 .05em}
+.p5-ticket em{grid-column:1/-1;font:500 9.5px 'DM Mono',monospace;letter-spacing:.12em;font-style:normal;color:#9b5a2c}
+@media (max-width:820px){
+  .p4-copy{max-width:88%}.p4-em{top:auto;bottom:38%;width:40%;height:24%}
+  .p5-banner{max-width:84%;top:8%}.p5-puppet{left:8%;width:40%;height:30%}.p5-meta{display:none}
+}
+
+.p2-kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p2{grid-template-columns:minmax(0,1fr)}
+.p2-flap{overflow:hidden}
+@media (max-width:820px){
+  .stage{height:560px}
+  .p2-marquee{flex-wrap:wrap;gap:10px 14px;padding:16px 18px}
+  .p2-neon{height:48px;width:60px}
+  .p2-mq-in{order:3;flex-basis:100%}
+  .p2-stats{margin-left:auto}
+  .p2-body{grid-template-columns:minmax(0,1fr)}.p2-window{display:none}
+  .p2-row{grid-template-columns:26px 1fr auto}.p2-row .d{display:none}
+  .p3-screen{right:-6%;top:30%;width:80%;height:40%;opacity:.7}.p3-em{left:auto;right:4%;top:28%;width:46%;height:44%}.p3-copy{max-width:90%}
+  .p1-card{max-width:78%;bottom:7%}.p1-emblem{top:8%;bottom:auto;height:30%;max-width:40%;right:16%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1>Perde taslakları</h1>
+      <p>Film Serileri'nde seçili serinin üstündeki perde alanı için. 4 ve 5, Diyorama'dan yola çıkan yeni taslaklar. Yalnız seri düzeyi veri: koleksiyon arka planı, seri amblemi, yıl aralığı, film sayısı, TMDB ortalaması, TMDB süre ve çıkış tarihleri. Film afişi ya da film adı yok.</p>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="rail" id="rail"></div>
+  <div class="hint mono"><kbd>←</kbd> <kbd>→</kbd> seri değiştir · <kbd>1</kbd>–<kbd>5</kbd> taslak · fareyle perdenin üstünde gezin (3, 4, 5)</div>
+  <div class="notes" id="notes"></div>
+</div>
+<script src="../salon-plani-multipleks-20261119/data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var ROOT = "../../public";
+  var S = window.SALON_SERIES.slice(0, 12);
+  var url = function (p) { return p ? encodeURI(ROOT + p) : ""; };
+  var bdOf = function (s) { return url(s.bd); };
+  var emblemOf = function (s) { return encodeURI(ROOT + "/film-series/emblems/" + s.id + ".webp"); };
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var rgb = function (h) { return parseInt(h.slice(0, 2), 16) + " " + parseInt(h.slice(2, 4), 16) + " " + parseInt(h.slice(4, 6), 16); };
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- İzlenenler (uygulamayla aynı anahtar; boşsa örnek) ---------- */
+  var watched = new Set();
+  try { var raw = localStorage.getItem("sali_watched_v1"); if (raw) watched = new Set(JSON.parse(raw)); } catch (e) {}
+  if (!watched.size) {
+    var seed = { "Harry Potter": 3, "Kara Şövalye": 3, "Yüzüklerin Efendisi": 1, "Yenilmezler": 2 };
+    window.SALON_SERIES.forEach(function (s) { var n = seed[s.n] || 0; s.seats.filter(released).slice(0, n).forEach(function (x) { watched.add("movie-" + x[0]); }); });
+  }
+  var seen = function (x) { return watched.has("movie-" + x[0]); };
+
+  /* ---------- Tarih, süre ---------- */
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function released(x) { return x[3] ? x[3] <= iso(today()) : Boolean(x[1]); }
+  var MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  function dateText(d, short) { var p = d.split("-").map(Number), m = MONTHS[p[1] - 1]; return p[2] + " " + (short ? m.slice(0, 3).toLocaleUpperCase("tr-TR") : m) + " " + p[0]; }
+  function daysTo(d) { var p = d.split("-").map(Number); return Math.round((new Date(p[0], p[1] - 1, p[2]) - today()) / 86400000); }
+  function dur(min, tag) { var h = Math.floor(min / 60), m = min % 60; var s = tag || "small"; return (h ? h + "<" + s + ">sa</" + s + ">" : "") + (m || !h ? (h ? String(m).padStart(2, "0") : m) + "<" + s + ">dk</" + s + ">" : ""); }
+  function durText(min) { var h = Math.floor(min / 60), m = min % 60; return h ? h + " sa" + (m ? " " + String(m).padStart(2, "0") + " dk" : "") : m + " dk"; }
+  var DAYS = ["pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"];
+  function hm(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function finishAt(min, from) {
+    var now = from || new Date(), end = new Date(now.getTime() + min * 60000);
+    var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((new Date(end.getFullYear(), end.getMonth(), end.getDate()) - d0) / 86400000);
+    return (days === 0 ? "bugün" : days === 1 ? "yarın" : days < 7 ? DAYS[end.getDay()] : days + " gün sonra") + " " + hm(end);
+  }
+
+  function info(s) {
+    var p = { total: s.seats.length, watched: 0, next: -1, minutes: 0, left: 0, leftFilms: 0, soon: 0, gala: -1 };
+    s.seats.forEach(function (x, k) {
+      var open = released(x);
+      if (open) p.minutes += x[2] || 0; else { p.soon++; if (x[3] && (p.gala < 0 || x[3] < s.seats[p.gala][3])) p.gala = k; }
+      if (seen(x)) p.watched++;
+      else if (open) { p.left += x[2] || 0; p.leftFilms++; if (p.next < 0) p.next = k; }
+    });
+    p.completed = p.total > 0 && p.watched === p.total;
+    p.caughtUp = p.watched > 0 && !p.completed && p.next < 0;
+    p.galaDate = p.gala >= 0 ? s.seats[p.gala][3] : "";
+    p.galaDays = p.galaDate ? daysTo(p.galaDate) : null;
+    p.years = s.y0 === s.y1 ? String(s.y0) : s.y0 + "–" + s.y1;
+    return p;
+  }
+  function galaCount(d) { return d <= 0 ? "BUGÜN GALA" : d === 1 ? "YARIN" : d + " GÜN"; }
+
+  /* ---------- Görsel değişimi: çözülmeden perdeye çıkmaz, eskisi altta kalır ---------- */
+  var decoded = {};
+  function warm(src) { if (!src || decoded[src]) return; var i = new Image(); i.decoding = "async"; i.src = src; decoded[src] = i.decode().catch(function () {}); }
+  function swapArt(box, src, ms, frames) {
+    if (!box || !src) return;
+    var token = (box._t = (box._t || 0) + 1);
+    var img = new Image();
+    img.decoding = "async"; img.alt = ""; img.src = src;
+    img.decode().catch(function () {}).then(function () {
+      if (token !== box._t) return;
+      box.appendChild(img);
+      var olds = Array.prototype.slice.call(box.children, 0, -1);
+      if (reduce || !box.children.length) { olds.forEach(function (o) { o.remove(); }); return; }
+      img.animate(frames || [{ opacity: 0 }, { opacity: 1 }], { duration: ms || 260, easing: frames ? "cubic-bezier(.3,.7,.3,1)" : "ease-out" }).finished.then(function () { olds.forEach(function (o) { if (o !== box.lastChild) o.remove(); }); }, function () {});
+    });
+  }
+  function anim(el, frames, opts) { if (el && !reduce && el.animate) el.animate(frames, opts); }
+
+  /* ---------- Taslak 1: Projeksiyon Kabini ---------- */
+  var grainUrl = (function () {
+    var c = document.createElement("canvas"); c.width = c.height = 180;
+    var g = c.getContext("2d"), d = g.createImageData(180, 180);
+    for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0); return c.toDataURL();
+  })();
+  var C1 = {
+    html: function () {
+      var dust = "";
+      for (var i = 0; i < 16; i++) dust += '<i class="p1-dust" style="--dx:' + Math.round((Math.random() - .5) * 520) + 'px;animation-duration:' + (5 + Math.random() * 6).toFixed(1) + 's;animation-delay:-' + (Math.random() * 8).toFixed(1) + 's"></i>';
+      return '<div class="p1"><div class="p1-screen"><div class="art p1-art"></div><div class="p1-grain" style="background-image:url(' + grainUrl + ')"></div><div class="p1-shade"></div>' +
+        '<div class="p1-beam">' + dust + '</div><div class="p1-flick"></div><div class="p1-flare"></div><i class="p1-cue"></i><img class="p1-emblem" alt="">' +
+        '<div class="p1-card"><div class="p1-kicker mono"></div><div class="p1-name fr"></div><div class="p1-rule"></div><div class="p1-meta mono"></div><div class="p1-seans"></div><div class="p1-gala"></div></div>' +
+        '<div class="p1-strip"><div class="p1-frames"></div></div></div></div>';
+    },
+    update: function (s, p, dir, rank) {
+      var root = $("stage");
+      swapArt(root.querySelector(".p1-art"), bdOf(s), 180);
+      // Makara değişimi: köşede işaret yanıp söner, ışık patlar, görüntü hafif titrer
+      anim(root.querySelector(".p1-cue"), [{ opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: 0, offset: .3 }, { opacity: .9, offset: .45 }, { opacity: 0, offset: .6 }], { duration: 520 });
+      anim(root.querySelector(".p1-flare"), [{ opacity: 0 }, { opacity: .38, offset: .25 }, { opacity: 0 }], { duration: 420, delay: 120, easing: "ease-out" });
+      anim(root.querySelector(".p1-art"), [{ transform: "translateY(0)" }, { transform: "translateY(-3px)" }, { transform: "translateY(2px)" }, { transform: "translateY(-1px)" }, { transform: "none" }], { duration: 380, delay: 120 });
+      var em = root.querySelector(".p1-emblem");
+      em.onload = function () { anim(em, [{ opacity: 0, transform: "scale(.94)" }, { opacity: .82, transform: "none" }], { duration: 700, delay: 200, fill: "forwards", easing: "ease-out" }); em.style.opacity = .82; };
+      em.style.opacity = 0; em.src = emblemOf(s);
+      root.querySelector(".p1-kicker").textContent = "SALON 01 · POPÜLERLİK #" + rank + " · SUNAR";
+      root.querySelector(".p1-name").innerHTML = Array.from(s.n).map(function (ch, i) { return '<span style="animation-delay:' + (i * 22) + 'ms">' + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>"; }).join("");
+      root.querySelector(".p1-meta").textContent = p.total + " FİLM · " + p.years + (s.avg ? " · TMDB " + s.avg.toFixed(1) : "") + " · " + p.watched + "/" + p.total + " İZLENDİ";
+      var seans = root.querySelector(".p1-seans");
+      if (p.completed) seans.innerHTML = '<span class="lab">SEANS TAMAMLANDI</span><b>' + dur(p.minutes) + "</b><span>salonda geçen süre</span>";
+      else if (p.caughtUp) seans.innerHTML = '<span class="lab">VİZYONDAKİLER BİTTİ</span><b>' + dur(p.minutes) + "</b>";
+      else seans.innerHTML = '<span class="lab">' + (p.watched ? "KALAN" : "TOPLAM") + " SEANS</span><b>" + dur(p.left) + "</b><span>Şimdi başlarsan bitiş · <b style=\"font-size:12px\">" + finishAt(p.left) + "</b></span>";
+      root.querySelector(".p1-gala").innerHTML = p.gala >= 0 ? "SIRADAKİ GALA · <em>" + galaCount(p.galaDays) + "</em> · " + dateText(p.galaDate) : p.soon ? "YENİ FİLM YOLDA · TARİH BEKLENİYOR" : "";
+      var many = s.seats.length > 10;
+      root.querySelector(".p1-frames").innerHTML = s.seats.map(function (x, k) {
+        var cls = seen(x) ? "full" : released(x) ? "" : "soon";
+        if (k === p.next) cls += " next";
+        var label = many ? "" : x[3] ? "'" + x[3].slice(2, 4) : "";
+        return '<i class="p1-f ' + cls + '" style="animation-delay:' + (k * 28) + 'ms">' + label + "</i>";
+      }).join("");
+    }
+  };
+
+  /* ---------- Taslak 2: Işıklı Marki ---------- */
+  var C2 = {
+    html: function () {
+      var bulbs = function (ph) { return '<div class="p2-bulbs ' + ph + '"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>'; };
+      return '<div class="p2"><div class="p2-marquee">' + bulbs("ph1") + bulbs("ph2") +
+        '<img class="p2-neon" alt=""><div class="p2-mq-in"><div class="p2-kicker mono"></div><div class="p2-flap"></div></div><div class="p2-stats"></div></div>' +
+        '<div class="p2-body"><div class="p2-window"><div class="art p2-art"></div><i class="p2-glass"></i><div class="p2-plaque mono"></div></div>' +
+        '<div class="p2-board"><div class="p2-bh mono">MARATON PANOSU <span>şimdi başlarsan</span></div><div class="p2-rows"></div><div class="p2-bf mono"></div></div></div></div>';
+    },
+    update: function (s, p, dir, rank) {
+      var root = $("stage");
+      swapArt(root.querySelector(".p2-art"), bdOf(s), 320);
+      anim(root.querySelector(".p2-glass"), [{ transform: "translateX(-60%)" }, { transform: "translateX(60%)" }], { duration: 900, easing: "cubic-bezier(.3,.6,.2,1)" });
+      var neon = root.querySelector(".p2-neon"); neon.src = emblemOf(s);
+      root.querySelector(".p2-kicker").textContent = "ŞİMDİ GÖSTERİMDE · SALON 01 · #" + rank;
+      // Harf tabelası: her harf ayrı karo, sırayla döner
+      var name = s.n.toLocaleUpperCase("tr-TR");
+      var flap = root.querySelector(".p2-flap");
+      var tw = Math.max(18, Math.min(38, Math.floor((flap.clientWidth || 600) / Math.max(name.length, 1)) - 4));
+      flap.style.setProperty("--tw", tw + "px");
+      flap.innerHTML = Array.from(name).map(function (ch, i) {
+        return '<span class="p2-tile' + (ch === " " ? " sp" : "") + '" style="animation-delay:' + (i * 34) + 'ms">' + (ch === " " ? "" : esc(ch)) + "</span>";
+      }).join("");
+      root.querySelector(".p2-stats").innerHTML = "<b>" + (s.avg ? s.avg.toFixed(1) : "—") + "</b><span>TMDB ORT.</span><span>" + p.total + " FİLM · " + p.years + "</span>";
+      root.querySelector(".p2-plaque").innerHTML = "SALONDA <em>" + p.watched + "/" + p.total + "</em> KOLTUK DOLU" + (p.completed ? " · <em>KAPALI GİŞE</em>" : "");
+      // Maraton panosu: şimdi başlanırsa her filmin seans saati (film adı yok)
+      var start = new Date(); start.setSeconds(0, 0); start.setMinutes(Math.ceil(start.getMinutes() / 5) * 5);
+      var t = new Date(start), rows = [], lastEnd = null;
+      s.seats.forEach(function (x, k) {
+        var r = { k: k, cls: "", time: "", d: x[2] ? durText(x[2]) : "", st: "" };
+        if (seen(x)) { r.cls = "seen"; r.time = "—"; r.st = "İZLENDİ"; }
+        else if (released(x)) { var e = new Date(t.getTime() + (x[2] || 0) * 60000); r.time = hm(t) + " → " + hm(e); lastEnd = e; t = new Date(e.getTime() + 10 * 60000); r.st = k === p.next ? "SIRADAKİ" : "SEANS"; if (k === p.next) r.cls = "next"; }
+        else { r.cls = "gala"; r.time = x[3] ? dateText(x[3], true) : "tarih yok"; r.d = ""; r.st = x[3] ? "GALA · " + galaCount(daysTo(x[3])) : "BEKLENİYOR"; }
+        rows.push(r);
+      });
+      var from = Math.max(0, (p.next >= 0 ? p.next : rows.length) - 1);
+      var shown = rows.slice(from, from + 6);
+      if (shown.length < 6) shown = rows.slice(Math.max(0, rows.length - 6));
+      root.querySelector(".p2-rows").innerHTML = shown.map(function (r, i) {
+        return '<div class="p2-row ' + r.cls + '" style="animation-delay:' + (120 + i * 60) + 'ms"><span class="no">' + String(r.k + 1).padStart(2, "0") + '</span><span class="t">' + r.time + '</span><span class="d">' + r.d + '</span><span class="st">' + r.st + "</span></div>";
+      }).join("");
+      var more = rows.length - shown.length;
+      root.querySelector(".p2-bf").innerHTML = (p.completed ? "<span>SERİ TAMAMLANDI · <b>" + durText(p.minutes) + "</b></span>" : lastEnd ? "<span>SON SEANS BİTİŞİ · <b>" + finishAt(Math.round((lastEnd - start) / 60000), start) + "</b></span>" : "<span>VİZYONDAKİLER BİTTİ</span>") +
+        "<span>" + (more > 0 ? "+" + more + " seans daha" : "aralar 10 dk") + "</span>";
+    }
+  };
+
+  /* Fareyle derinlik: katmanlar --mx/--my ile kendi derinliklerinde kayar (kare başına bir yazım) */
+  function parallax(el) {
+    var pending = null, raf = 0;
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      pending = [((e.clientX - r.left) / r.width - .5) * 2, ((e.clientY - r.top) / r.height - .5) * 2];
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; el.style.setProperty("--mx", pending[0].toFixed(3)); el.style.setProperty("--my", pending[1].toFixed(3)); });
+    });
+    el.addEventListener("pointerleave", function () { el.style.setProperty("--mx", 0); el.style.setProperty("--my", 0); });
+  }
+  function copyHtml(s, p, rank) {
+    return '<div class="p3-kicker mono">SALON 01 · POPÜLERLİK #' + rank + '</div><div class="p3-name fr">' + esc(s.n) + '</div>' +
+      '<div class="p3-chips"><span>' + p.total + " FİLM</span><span>" + p.years + "</span>" + (s.avg ? "<span>TMDB " + s.avg.toFixed(1) + "</span>" : "") +
+      '<span class="hot">' + p.watched + "/" + p.total + ' İZLENDİ</span></div><div class="p3-seans">' +
+      (p.completed ? "Seri tamamlandı · salonda <b>" + durText(p.minutes) + "</b>" :
+        p.left ? (p.watched ? "Kalan" : "Toplam") + " seans <b>" + durText(p.left) + "</b> · bitiş <b>" + finishAt(p.left) + "</b>" : "Vizyondakiler bitti · " + p.soon + " film yolda") +
+      (p.gala >= 0 ? " · gala <b>" + galaCount(p.galaDays).toLocaleLowerCase("tr-TR") + "</b>" : "") + "</div>";
+  }
+  /* Çıkış tarihine göre 0–100 konum; tarihsizler sona eklenir */
+  function timeline(s) {
+    var dates = s.seats.map(function (x) { return x[3] || ""; }).filter(Boolean).sort();
+    var t0 = new Date(dates[0] || s.y0 + "-01-01").getTime(), t1 = new Date(dates[dates.length - 1] || s.y1 + "-12-31").getTime();
+    var span = Math.max(1, t1 - t0), undated = 0;
+    var y0 = new Date(t0).getFullYear(), y1 = new Date(t1).getFullYear();
+    var step = y1 - y0 > 40 ? 10 : y1 - y0 > 16 ? 5 : y1 - y0 > 6 ? 2 : 1, ticks = [];
+    for (var y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
+      var at = (new Date(y + "-01-01").getTime() - t0) / span * 100;
+      if (at >= 0 && at <= 100) ticks.push([y, at]);
+    }
+    var pos = s.seats.map(function (x) { return x[3] ? (new Date(x[3]).getTime() - t0) / span * 100 : Math.min(108, 100 + (++undated) * 4); });
+    return { pos: pos, ticks: ticks };
+  }
+  function rng(seed) { var x = seed % 2147483647; if (x <= 0) x += 2147483646; return function () { x = x * 16807 % 2147483647; return (x - 1) / 2147483646; }; }
+  function hills(r) {
+    var a = r() * 6, b = r() * 6, f1 = .05 + r() * .05, f2 = .14 + r() * .1, pts = ["0% 100%"];
+    for (var x = 0; x <= 100; x += 2) pts.push(x + "% " + (44 + 20 * Math.sin(x * f1 + a) + 9 * Math.sin(x * f2 + b)).toFixed(1) + "%");
+    pts.push("100% 100%");
+    return "polygon(" + pts.join(",") + ")";
+  }
+  function peaks(r) {
+    var pts = ["0% 100%", "0% 72%"], x = 0;
+    while (x < 100) {
+      var w = 3 + r() * 8, h = 22 + r() * 60;
+      pts.push(Math.min(100, x + w / 2).toFixed(1) + "% " + (100 - h).toFixed(1) + "%");
+      x += w;
+      pts.push(Math.min(100, x).toFixed(1) + "% " + (66 + r() * 16).toFixed(1) + "%");
+    }
+    pts.push("100% 100%");
+    return "polygon(" + pts.join(",") + ")";
+  }
+
+  /* ---------- Taslak 3: Diyorama ---------- */
+  var C3 = {
+    html: function () {
+      return '<div class="p3" id="p3"><div class="p3-back"><div class="art p3-back-art"></div></div><div class="p3-fog"><i></i><i></i></div>' +
+        '<div class="p3-world"><div class="p3-screen"><div class="p3-dolly"><div class="art p3-art"></div></div></div>' +
+        '<div class="p3-em"><div class="p3-em-dolly"><img alt=""></div></div></div>' +
+        '<div class="p3-copy"><div class="p3-kicker mono"></div><div class="p3-name"></div><div class="p3-chips"></div><div class="p3-seans"></div></div>' +
+        '<div class="p3-time"><div class="p3-axis"></div></div></div>';
+    },
+    mount: function () { parallax($("p3")); },
+    update: function (s, p, dir, rank) {
+      var root = $("stage");
+      swapArt(root.querySelector(".p3-back-art"), bdOf(s), 500);
+      swapArt(root.querySelector(".p3-art"), bdOf(s), 360);
+      var d = dir || 1;
+      // Kamera kayması: katmanlar derinliklerine göre farklı hızla gelir
+      anim(root.querySelector(".p3-dolly"), [{ transform: "translateX(" + d * 70 + "px)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" });
+      var emd = root.querySelector(".p3-em-dolly"), img = emd.querySelector("img");
+      var next = new Image(); next.src = emblemOf(s);
+      next.decode().catch(function () {}).then(function () {
+        img.src = next.src;
+        anim(emd, [{ transform: "translateX(" + d * 160 + "px) scale(.9)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)" });
+      });
+      root.querySelector(".p3-kicker").textContent = "SALON 01 · POPÜLERLİK #" + rank;
+      var name = root.querySelector(".p3-name"); name.style.setProperty("--dir", d); name.className = "p3-name fr"; name.textContent = s.n;
+      anim(name, [{ opacity: 0, transform: "translateX(" + d * 24 + "px)" }, { opacity: 1, transform: "none" }], { duration: 560, easing: "cubic-bezier(.2,.8,.2,1)" });
+      root.querySelector(".p3-chips").innerHTML = "<span>" + p.total + " FİLM</span><span>" + p.years + "</span>" + (s.avg ? "<span>TMDB " + s.avg.toFixed(1) + "</span>" : "") +
+        '<span class="hot">' + p.watched + "/" + p.total + " İZLENDİ</span>";
+      root.querySelector(".p3-seans").innerHTML = p.completed ? "Seri tamamlandı · salonda <b>" + durText(p.minutes) + "</b>" :
+        p.left ? (p.watched ? "Kalan" : "Toplam") + " seans <b>" + durText(p.left) + "</b> · bitiş <b>" + finishAt(p.left) + "</b>" : "Vizyondakiler bitti · " + p.soon + " film yolda";
+      // Zaman çizgisi
+      var dates = s.seats.map(function (x) { return x[3] || ""; }).filter(Boolean).sort();
+      var t0 = new Date(dates[0] || s.y0 + "-01-01").getTime(), t1 = new Date(dates[dates.length - 1] || s.y1 + "-12-31").getTime();
+      var span = Math.max(1, t1 - t0);
+      var html = '<div class="p3-axis"></div>';
+      var y0 = new Date(t0).getFullYear(), y1 = new Date(t1).getFullYear();
+      var step = y1 - y0 > 40 ? 10 : y1 - y0 > 16 ? 5 : y1 - y0 > 6 ? 2 : 1;
+      for (var y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
+        var at = (new Date(y + "-01-01").getTime() - t0) / span * 100;
+        if (at >= 0 && at <= 100) html += '<span class="p3-tick" style="left:' + at.toFixed(2) + '%">' + y + "</span>";
+      }
+      var undated = 0;
+      s.seats.forEach(function (x, k) {
+        var at = x[3] ? (new Date(x[3]).getTime() - t0) / span * 100 : 100 + (++undated) * 2.5;
+        var size = 9 + Math.min(10, Math.round((x[2] || 120) / 25));
+        var cls = seen(x) ? "full" : released(x) ? "" : "soon";
+        if (k === p.next) cls += " next";
+        var tag = k === p.gala ? "<b>" + galaCount(p.galaDays) + "</b>" : !x[3] ? "<b>TARİH?</b>" : "";
+        html += '<i class="p3-dot ' + cls + '" style="left:' + Math.min(103, at).toFixed(2) + "%;--s:" + size + "px;animation-delay:" + (150 + k * 40) + 'ms">' + tag + "</i>";
+      });
+      root.querySelector(".p3-time").innerHTML = html;
+    }
+  };
+
+  /* ---------- Taslak 4: Zaman Pisti ---------- */
+  var C4 = {
+    html: function () {
+      return '<div class="p4" id="p4"><div class="p4-wall"><div class="art p4-art"></div></div><div class="p4-shade"></div>' +
+        '<div class="p4-world"><div class="p4-cam"><div class="p4-sway"><div class="p4-floor"><div class="p4-run"></div></div></div></div></div>' +
+        '<div class="p4-em"><img alt=""></div><div class="p4-copy"></div></div>';
+    },
+    mount: function () { parallax($("p4")); },
+    update: function (s, p, dir, rank) {
+      var root = $("stage"), d = dir || 1, ease = "cubic-bezier(.2,.8,.2,1)";
+      swapArt(root.querySelector(".p4-art"), bdOf(s), 380);
+      var copy = root.querySelector(".p4-copy");
+      copy.innerHTML = copyHtml(s, p, rank);
+      anim(copy.querySelector(".p3-name"), [{ opacity: 0, transform: "translateX(" + d * 24 + "px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: ease });
+      // Pist: her film bir ışık sütunu (konum = çıkış tarihi, boy = süre)
+      var tl = timeline(s), n = s.seats.length;
+      var w = Math.max(9, Math.min(26, Math.round(250 / n)));
+      var html = '<i class="p4-strip"></i>';
+      // Zemine boyalı yıllar birbirine girmesin: geniş perdede en çok 5, darda 3
+      var ticks = tl.ticks, maxT = root.clientWidth > 820 ? 5 : 3;
+      while (ticks.length > maxT) ticks = ticks.filter(function (_, i) { return i % 2 === 0; });
+      ticks.forEach(function (t) { html += '<span class="p4-tick" style="left:' + t[1].toFixed(2) + '%">' + t[0] + "</span>"; });
+      s.seats.forEach(function (x, k) {
+        var cls = seen(x) ? "full" : released(x) ? "" : "soon";
+        if (k === p.next) cls += " next";
+        var h = Math.max(30, Math.round((x[2] || 110) / 180 * 112));
+        var tag = k === p.gala ? "<b>GALA · " + galaCount(p.galaDays) + "</b>" : !x[3] ? "<b>TARİH?</b>" : "";
+        var at = tl.pos[k].toFixed(2);
+        if (seen(x)) html += '<i class="p4-pool" style="left:' + at + "%;--w:" + w + 'px"></i>';
+        html += '<span class="p4-bar ' + cls + '" style="left:' + at + "%;--w:" + w + "px;--h:" + h + 'px"><i></i>' + tag + "</span>";
+      });
+      var run = root.querySelector(".p4-run");
+      run.innerHTML = html;
+      // Kamera pist boyunca kayar (yalnız transform: opaklık 3B'yi düzleştirir)
+      anim(run, [{ transform: "translateX(" + d * 110 + "px)" }, { transform: "none" }], { duration: 640, easing: ease });
+      var gap = Math.min(45, 520 / n);
+      run.querySelectorAll(".p4-bar i").forEach(function (el, k) {
+        anim(el, [{ transform: "scaleY(0)" }, { transform: "scaleY(1.06)", offset: .7 }, { transform: "scaleY(1)" }], { duration: 460, delay: 140 + k * gap, easing: ease, fill: "backwards" });
+      });
+      var emBox = root.querySelector(".p4-em"), img = emBox.querySelector("img");
+      var next = new Image(); next.src = emblemOf(s);
+      next.decode().catch(function () {}).then(function () {
+        img.src = next.src;
+        anim(emBox, [{ transform: "translateX(" + d * 120 + "px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 620, easing: ease });
+      });
+    }
+  };
+
+  /* ---------- Taslak 5: Kağıt Tiyatro ---------- */
+  var C5 = {
+    html: function () {
+      return '<div class="p5" id="p5">' +
+        '<div class="p5-l d1"><div class="p5-flat"><div class="art p5-art"></div><div class="p5-paper" style="background-image:url(' + grainUrl + ')"></div><div class="p5-footglow"></div></div></div>' +
+        '<div class="p5-l d2"><div class="p5-row back"><i></i></div></div>' +
+        '<div class="p5-l d3"><div class="p5-puppet"><div class="p5-pop"><div class="p5-swing"><span class="p5-stick"></span><img alt=""></div></div></div><div class="p5-row front"><i></i></div></div>' +
+        '<div class="p5-l d4"><div class="p5-curtain l"></div><div class="p5-curtain r"></div><i class="p5-cord l"></i><i class="p5-cord r"></i><div class="p5-valance"></div>' +
+        '<div class="p5-banner"><span class="p5-kicker mono"></span><span class="p5-name"></span></div>' +
+        '<div class="p5-apron"><div class="p5-lights"></div><div class="p5-meta mono"></div><div class="p5-ticket"></div></div></div></div>';
+    },
+    mount: function () { parallax($("p5")); },
+    update: function (s, p, dir, rank) {
+      var root = $("stage"), d = dir || 1, ease = "cubic-bezier(.2,.8,.2,1)", r = rng(s.id);
+      // Yeni fon tavandan iner; eskisi arkasında kalır
+      swapArt(root.querySelector(".p5-art"), bdOf(s), 540, [{ transform: "translateY(-104%)" }, { transform: "translateY(2.5%)", offset: .76 }, { transform: "none" }]);
+      root.querySelector(".p5").style.setProperty("--lit", (.12 + .88 * (p.total ? p.watched / p.total : 0)).toFixed(2));
+      // Seriye özgü kesik kâğıt tepeler, kulisten kayarak gelir
+      var back = root.querySelector(".p5-row.back"), front = root.querySelector(".p5-row.front");
+      back.querySelector("i").style.clipPath = hills(r);
+      front.querySelector("i").style.clipPath = peaks(r);
+      anim(back, [{ transform: "translateX(" + d * 26 + "%)" }, { transform: "none" }], { duration: 560, easing: ease });
+      anim(front, [{ transform: "translateX(" + d * 40 + "%)" }, { transform: "none" }], { duration: 560, delay: 60, easing: ease, fill: "backwards" });
+      // Amblem: çubuklu kâğıt kukla, pop-up kitap gibi kalkar
+      var pop = root.querySelector(".p5-pop"), img = pop.querySelector("img");
+      var next = new Image(); next.src = emblemOf(s);
+      next.decode().catch(function () {}).then(function () {
+        img.src = next.src;
+        anim(pop, [{ transform: "rotateX(86deg)" }, { transform: "rotateX(-9deg)", offset: .7 }, { transform: "none" }], { duration: 580, delay: 120, easing: ease, fill: "backwards" });
+      });
+      // Asılı afiş salınır
+      root.querySelector(".p5-kicker").textContent = "SALON 01 · POPÜLERLİK #" + rank;
+      root.querySelector(".p5-name").textContent = s.n;
+      anim(root.querySelector(".p5-banner"), [{ transform: "translateX(-50%) rotate(" + d * -7 + "deg)" }, { transform: "translateX(-50%) rotate(" + d * 3 + "deg)", offset: .5 }, { transform: "translateX(-50%) rotate(" + d * -1 + "deg)", offset: .8 }, { transform: "translateX(-50%)" }], { duration: 760, easing: "ease-out" });
+      // Sahne önü lambaları: her lamba bir film
+      root.querySelector(".p5-lights").innerHTML = s.seats.map(function (x, k) {
+        var cls = seen(x) ? "full" : released(x) ? "" : "soon";
+        if (k === p.next) cls = "next";
+        var tag = k === p.gala ? "<b>GALA · " + galaCount(p.galaDays) + "</b>" : "";
+        return '<i class="p5-lamp ' + cls + '">' + tag + "</i>";
+      }).join("");
+      root.querySelector(".p5-meta").innerHTML = p.total + " FİLM · " + p.years + (s.avg ? " · TMDB " + s.avg.toFixed(1) : "") + " · <em>" + p.watched + "/" + p.total + " LAMBA YANDI</em>";
+      var t = p.completed ? ["SEANS TAMAMLANDI", dur(p.minutes), "salonda"] : p.left ? [(p.watched ? "KALAN" : "TOPLAM") + " SEANS", dur(p.left), "bitiş " + finishAt(p.left)] : ["VİZYONDAKİLER BİTTİ", p.soon + " film", "yolda"];
+      root.querySelector(".p5-ticket").innerHTML = '<span class="lab">' + t[0] + "</span><b>" + t[1] + "</b><span>" + t[2] + "</span>" +
+        (p.gala >= 0 ? "<em>SIRADAKİ GALA · " + galaCount(p.galaDays) + "</em>" : p.soon ? "<em>YENİ FİLM YOLDA</em>" : "");
+    }
+  };
+
+  /* ---------- Kabuk ---------- */
+  var CONCEPTS = [
+    { key: 1, name: "Projeksiyon Kabini", tag: "IŞIK · GREN · MAKARA", c: C1,
+      note: "Perde gerçekten yansıtılıyor: makineden gelen ışık huzmesinde toz zerreleri, film greni ve hafif ışık titremesi. Seri değişince eski sinemalardaki makara değişimi yaşanır: köşede işaret yanıp söner, ışık patlar, görüntü bir an titrer. Seri adı açılış jeneriği gibi harf harf gelir. Amblem perdeye ışıkla basılmış gibi parlar. Sağdaki film şeridinde her kare bir film: dolu kare izlendi, çizgili kare yolda." },
+    { key: 2, name: "Işıklı Marki", tag: "AMPUL · HARF TABELASI · PANO", c: C2,
+      note: "Perde bir sinema cephesine dönüşür: kenarlarda seri renginde kovalayan ampuller, seri adı tek tek dönen harf karolarıyla yazılır, amblem neon tabela gibi titrer. Altta afiş camı ve havalimanı panosu gibi bir maraton panosu: şimdi başlarsan her filmin seans saati, izlenenlerin üstü çizili, sıradaki vurgulu, yoldaki filmlerde gala geri sayımı." },
+    { key: 3, name: "Diyorama", tag: "DERİNLİK · AMBLEM · ZAMAN ÇİZGİSİ", c: C3,
+      note: "Perde üç katmanlı bir maket sahnesi: arkada bulanık seri dünyası ve renkli sis, ortada açılı duran perde, önde serinin amblemi çerçeveden taşarak süzülür. Fareyle katmanlar farklı derinlikte kayar, seri değişince kamera yana kayar. Altta zaman çizgisi: her nokta bir film, yeri çıkış tarihi, boyu süresi; izlenenler parlar, sıradakinin halkası atar, galası olanın üstünde geri sayım." },
+    { key: 4, name: "Zaman Pisti", tag: "YENİ · 3B ZEMİN · IŞIK SÜTUNLARI", c: C4,
+      note: "Diyorama'nın derinliği zemine iniyor. Seri dünyası arkada bir duvar, önünde parlak bir sahne zemini uzanıyor. Zemindeki pistte her film ışıktan bir sütun: yeri çıkış tarihi, boyu süresi. İzlenen sütunlar seri renginde yanar ve zemine ışık düşürür, sıradakinin tepesinde halka atar, yoldaki filmler kesik çizgili cam. Yıllar pist numarası gibi zemine boyalı. Amblem sağda zeminde durur, parlak zeminde yansıması görünür. Seri değişince kamera pist boyunca kayar, sütunlar sırayla yükselir." },
+    { key: 5, name: "Kağıt Tiyatro", tag: "YENİ · KATMANLI KÂĞIT · SAHNE LAMBALARI", c: C5,
+      note: "Diyorama bir kâğıt tiyatroya dönüşüyor: kadife perde ve saçaklı pervaz, arkada boyalı fon (seri görseli), önünde her seriye özgü kesilmiş kâğıt tepeler. Amblem çubuklu bir kâğıt kukla gibi sahnede hafifçe sallanır. Seri değişince yeni fon tavandan iner, tepeler kulisten kayar, amblem pop-up kitap gibi kalkar, seri adı asılı afiş gibi salınır. Sahne önündeki her lamba bir film: izlediğin filmler yanar, ne kadar çok izlersen sahne o kadar aydınlanır. Bilet koçanında kalan seans ve gala." }
+  ];
+  var state = { i: 0, c: 3 };
+  try { var saved = JSON.parse(localStorage.getItem("sali_perde_taslak2") || "{}"); if (saved.c >= 0 && saved.c < CONCEPTS.length) state.c = saved.c; if (saved.i >= 0 && saved.i < S.length) state.i = saved.i; } catch (e) {}
+
+  function renderTabs() {
+    $("tabs").innerHTML = CONCEPTS.map(function (c, k) { return '<button type="button" class="tab' + (k === state.c ? " on" : "") + '" data-c="' + k + '"><b>' + c.key + " · " + c.name + "</b><span>" + c.tag + "</span></button>"; }).join("");
+    $("notes").innerHTML = CONCEPTS.map(function (c, k) { return '<div class="note' + (k === state.c ? " on" : "") + '"><h3>' + c.key + " · " + c.name + "</h3>" + c.note + "<small>Hareket yalnız transform/opacity · azaltılmış harekette durağan</small></div>"; }).join("");
+  }
+  function renderRail() {
+    $("rail").innerHTML = S.map(function (s, k) { return '<button type="button" class="chip' + (k === state.i ? " on" : "") + '" data-i="' + k + '" style="--c:#' + s.a + '"><i></i>' + esc(s.n) + "</button>"; }).join("");
+  }
+  function mountConcept() {
+    var c = CONCEPTS[state.c].c;
+    $("stage").innerHTML = c.html();
+    if (c.mount) c.mount();
+    show(0);
+  }
+  function show(dir) {
+    var s = S[state.i], p = info(s);
+    $("stage").style.setProperty("--ar", rgb(s.a));
+    document.documentElement.style.setProperty("--a", "#" + s.a);
+    CONCEPTS[state.c].c.update(s, p, dir, state.i + 1);
+    [1, -1, 2].forEach(function (o) { var n = S[(state.i + o + S.length) % S.length]; warm(bdOf(n)); warm(emblemOf(n)); });
+    try { localStorage.setItem("sali_perde_taslak2", JSON.stringify(state)); } catch (e) {}
+  }
+  function go(i, dir) { state.i = (i + S.length) % S.length; renderRail(); show(dir); }
+
+  $("tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b) return; state.c = +b.dataset.c; renderTabs(); mountConcept(); });
+  $("rail").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (!b) return; var i = +b.dataset.i; go(i, i >= state.i ? 1 : -1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { go(state.i + 1, 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { go(state.i - 1, -1); e.preventDefault(); }
+    else if (/^[1-5]$/.test(e.key)) { state.c = +e.key - 1; renderTabs(); mountConcept(); }
+  });
+  renderTabs(); renderRail(); mountConcept();
+})();
+</script>
+</body>
+</html>

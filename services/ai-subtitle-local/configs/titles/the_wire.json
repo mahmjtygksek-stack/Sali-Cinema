@@ -1,0 +1,10 @@
+{
+  "title": "the_wire",
+  "display_name": "The Wire",
+  "default_profile": "crime_slang",
+  "default_language": "tr",
+  "title_glossary": "glossaries/title/the_wire.json",
+  "polish_model": "qwen3:8b",
+  "device": "cuda",
+  "source": "ai-local"
+}

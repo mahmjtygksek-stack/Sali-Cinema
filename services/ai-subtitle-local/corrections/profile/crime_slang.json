@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "exact_source": [
+    {
+      "source": "Stay sharp.",
+      "preferred_tr": "Ayık ol.",
+      "profile": "crime_slang",
+      "note": "Street/police tone."
+    },
+    {
+      "source": "Play dumb.",
+      "preferred_tr": "Aptala yat.",
+      "profile": "crime_slang",
+      "note": "Street idiom."
+    }
+  ],
+  "bad_patterns": [
+    {
+      "bad_pattern": "keskin kal",
+      "preferred_tr": "Ayık ol.",
+      "reason": "literal machine translation"
+    },
+    {
+      "bad_pattern": "aptal oyna",
+      "preferred_tr": "Aptala yat.",
+      "reason": "literal machine translation"
+    }
+  ],
+  "phrases": []
+}

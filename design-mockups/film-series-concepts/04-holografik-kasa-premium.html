@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konsept 3+ — Holografik Kasa PREMIUM | Sali Cinema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --cy:#5ef1d8;
+    --cy-rgb:94,241,216;
+    --em:#34d399;
+    --em-rgb:52,211,153;
+    --violet:#a78bff;
+    --violet-rgb:167,139,255;
+    --mag:#ff8bd6;
+    --mag-rgb:255,139,214;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background: radial-gradient(140% 100% at 50% 0%, #08201b 0%, #030a08 55%, #010302 100%);
+    color:#eafff8;
+    font-family:"Outfit",ui-sans-serif,system-ui,sans-serif;
+    min-height:100vh; overflow:hidden;
+    position:relative;
+  }
+  .mono{ font-family:"JetBrains Mono",monospace; }
+
+  .beams{
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      linear-gradient(100deg, transparent 40%, rgba(var(--cy-rgb),.06) 50%, transparent 60%),
+      radial-gradient(60vw 42vh at 50% -4%, rgba(var(--em-rgb),.2), transparent 65%);
+  }
+
+  /* deep background bokeh */
+  .bokeh{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .bokeh span{
+    position:absolute; border-radius:50%; filter: blur(6px);
+    background: radial-gradient(circle, rgba(var(--cy-rgb),.5), transparent 70%);
+    animation: bokeh-drift ease-in-out infinite;
+  }
+  @keyframes bokeh-drift{ 0%,100%{ transform:translateY(0) scale(1); opacity:.35 } 50%{ transform:translateY(-22px) scale(1.15); opacity:.6 } }
+
+  .motes{ position:fixed; inset:0; pointer-events:none; z-index:6; }
+  .mote{
+    position:absolute; width:3px; height:3px; border-radius:50%;
+    background: rgba(var(--cy-rgb),.9); box-shadow:0 0 8px rgba(var(--cy-rgb),.9);
+    animation: rise linear infinite;
+  }
+  @keyframes rise{ from{ transform:translateY(0); opacity:0; } 10%{opacity:1;} 90%{opacity:1;} to{ transform:translateY(-90vh); opacity:0; } }
+
+  .ember{
+    position:absolute; border-radius:50%;
+    background: radial-gradient(circle, rgba(var(--em-rgb),1), rgba(var(--cy-rgb),.4) 60%, transparent 100%);
+    box-shadow: 0 0 10px rgba(var(--em-rgb),.9);
+    animation: ember-float ease-in-out infinite;
+  }
+  @keyframes ember-float{
+    0%{ transform:translate(0,0) scale(.6); opacity:0; }
+    12%{ opacity:1; }
+    50%{ transform:translate(var(--dx,10px),-70px) scale(1); }
+    88%{ opacity:.8; }
+    100%{ transform:translate(calc(var(--dx,10px)*1.6),-150px) scale(.3); opacity:0; }
+  }
+
+  .stage{ position:relative; z-index:2; height:100vh; padding: 24px clamp(20px,3vw,48px); display:flex; flex-direction:column; }
+
+  .hud-head{ display:flex; align-items:center; justify-content:space-between; gap:20px; }
+  .hud-head h1{
+    font-size: clamp(20px,2vw,27px); font-weight:900; letter-spacing:.03em;
+    background:linear-gradient(90deg,#fff, rgba(var(--cy-rgb),.9), rgba(var(--violet-rgb),.9));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hud-kicker{
+    display:inline-flex; align-items:center; gap:8px; margin-top:4px;
+    font-family:"JetBrains Mono",monospace; font-size:9.5px; font-weight:800; letter-spacing:.22em; color: rgba(var(--em-rgb),.9);
+  }
+  .hud-kicker .sq{ width:6px; height:6px; background:currentColor; }
+  .hud-right{ display:flex; align-items:center; gap:12px; }
+  .hud-counter{ font-family:"JetBrains Mono",monospace; font-size:10px; color:rgba(234,255,248,.5); letter-spacing:.1em; }
+  .hud-btn{
+    height:34px; padding:0 16px; cursor:pointer;
+    border:1px solid rgba(var(--cy-rgb),.35); background:rgba(var(--cy-rgb),.06);
+    color:#eafff8; font-size:10px; font-weight:800; letter-spacing:.14em;
+    clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  }
+  .hud-btn:hover{ background:rgba(var(--cy-rgb),.16); box-shadow:0 0 22px rgba(var(--cy-rgb),.25); }
+
+  /* ---------- 3D vault scene ---------- */
+  .vault{
+    position:relative; flex:1; min-height:0;
+    perspective: 1600px;
+    display:flex; align-items:flex-end; justify-content:center;
+    cursor: default;
+  }
+  .floor{
+    position:absolute; left:50%; bottom:0; width:190%; height:60%;
+    transform: translateX(-50%) rotateX(78deg);
+    transform-origin: bottom center;
+    background-image:
+      linear-gradient(rgba(var(--cy-rgb),.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--cy-rgb),.14) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(60% 90% at 50% 15%, #000 40%, transparent 85%);
+            mask-image: radial-gradient(60% 90% at 50% 15%, #000 40%, transparent 85%);
+    opacity:.5;
+  }
+  .floor-glow{
+    position:absolute; left:50%; bottom:5%; width:380px; height:380px;
+    transform: translateX(-50%) rotateX(78deg);
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(var(--em-rgb),.38), rgba(var(--em-rgb),.06) 55%, transparent 72%);
+    filter: blur(2px);
+    animation: floor-pulse 6s ease-in-out infinite;
+  }
+  @keyframes floor-pulse{ 0%,100%{ opacity:.75; } 50%{ opacity:1; } }
+
+  .scene{
+    position:relative; width:100%; height:100%;
+    transform-style: preserve-3d;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+
+  .tome-row{ position:absolute; bottom:8%; left:50%; width:0; height:0; transform-style:preserve-3d; }
+  .tome{
+    position:absolute; bottom:0;
+    width: 88px; aspect-ratio:2/3;
+    border-radius:8px; overflow:hidden; cursor:pointer;
+    border:1px solid rgba(var(--cy-rgb),.2);
+    box-shadow: 0 20px 40px rgba(0,0,0,.6);
+    filter: saturate(.5) brightness(.45) blur(.5px);
+    transition: filter .3s, transform .3s, border-color .3s;
+  }
+  .tome img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .tome::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(4,20,16,.15), rgba(4,20,16,.8)); }
+  .tome .t-label{
+    position:absolute; left:0; right:0; bottom:0; z-index:2; padding:8px 6px 5px;
+    font-size:7.4px; font-weight:800; color:#eafff8; text-align:center;
+    font-family:"JetBrains Mono",monospace; letter-spacing:.02em;
+  }
+  .tome.active{ opacity:0; pointer-events:none; }
+  .tome:hover{ filter: saturate(.75) brightness(.65) blur(0); }
+
+  /* ================= PREMIUM FLOATING PEDESTAL ================= */
+
+  .platform{
+    position:absolute; left:50%; bottom:9%;
+    width: 360px; height:360px;
+    transform: translateX(-50%) rotateX(78deg);
+    z-index:2;
+  }
+  .platform .ring{ position:absolute; border-radius:50%; }
+  .platform .ring.r1{ inset:0; border:1.5px dashed rgba(var(--cy-rgb),.55); animation: spin 16s linear infinite; }
+  .platform .ring.r2{ inset:34px; border:2px solid rgba(var(--em-rgb),.75); box-shadow:0 0 24px rgba(var(--em-rgb),.5), inset 0 0 18px rgba(var(--em-rgb),.35); animation: spin-rev 11s linear infinite; }
+  .platform .ring.r3{ inset:64px; border:1px solid rgba(var(--violet-rgb),.5); animation: spin 22s linear infinite; }
+  .platform .ring.r4{ inset:96px; background: radial-gradient(circle, rgba(var(--cy-rgb),.28), transparent 70%); filter: blur(3px); }
+  .platform .node{
+    position:absolute; top:50%; left:50%; width:8px; height:8px; border-radius:50%;
+    background: var(--cy); box-shadow:0 0 12px rgba(var(--cy-rgb),1);
+    transform: rotate(var(--na)) translate(178px) rotate(calc(-1 * var(--na)));
+    margin:-4px;
+  }
+
+  .ground-shadow{
+    position:absolute; left:50%; bottom:12%; width:150px; height:32px;
+    transform: translateX(-50%) rotateX(78deg);
+    border-radius:50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,.7), transparent 72%);
+    filter: blur(2px);
+    animation: shadow-pulse 6.4s cubic-bezier(.45,.05,.55,.95) infinite;
+    z-index:1;
+  }
+  @keyframes shadow-pulse{
+    0%,100%{ transform: translateX(-50%) rotateX(78deg) scale(1); opacity:.75; }
+    50%{ transform: translateX(-50%) rotateX(78deg) scale(.66); opacity:.4; }
+  }
+
+  .beam-column{
+    position:absolute; left:50%; bottom:12%; width:52px; height:76%;
+    transform:translateX(-50%);
+    background: linear-gradient(0deg, rgba(var(--cy-rgb),.55), rgba(var(--em-rgb),.14) 38%, transparent 78%);
+    filter: blur(9px);
+    mix-blend-mode:screen;
+    opacity:.6;
+    animation: beam-flicker 2.6s ease-in-out infinite;
+    z-index:2;
+  }
+  @keyframes beam-flicker{ 0%,100%{ opacity:.45; } 50%{ opacity:.75; } }
+
+  .pedestal{
+    position:relative; z-index:5; margin-bottom: 13%;
+    width: clamp(210px, 17vw, 256px);
+    aspect-ratio:2/3;
+    transform-style: preserve-3d;
+    animation: levitate 6.4s cubic-bezier(.45,.05,.55,.95) infinite;
+  }
+  @keyframes levitate{
+    0%,100%{ transform: translateY(0) rotateZ(-1.2deg); }
+    50%{ transform: translateY(-16px) rotateZ(1.2deg); }
+  }
+  .pedestal-tilt{
+    width:100%; height:100%; transform-style:preserve-3d;
+    transition: transform .2s ease-out;
+  }
+
+  .holo-frame{
+    position:relative; width:100%; height:100%; border-radius:12px; overflow:hidden;
+    border: 1px solid rgba(var(--cy-rgb),.6);
+    box-shadow:
+      0 0 0 1px rgba(var(--cy-rgb),.18),
+      0 0 20px rgba(var(--violet-rgb),.25),
+      0 0 60px rgba(var(--cy-rgb),.4),
+      0 40px 70px rgba(0,0,0,.75);
+    background:#020806;
+    isolation:isolate;
+  }
+  .holo-frame img.main{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    filter: saturate(1.15) brightness(.88) contrast(1.05);
+    opacity:.94;
+    transition:opacity .35s;
+  }
+  .holo-frame .chroma{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    mix-blend-mode: screen; opacity:0; pointer-events:none;
+  }
+  .holo-frame .chroma.c-r{ filter: saturate(2) brightness(1) sepia(1) hue-rotate(-50deg); }
+  .holo-frame .chroma.c-b{ filter: saturate(2) brightness(1) hue-rotate(170deg); }
+  .holo-frame.glitching .chroma.c-r{ opacity:.5; transform: translateX(2.5px); }
+  .holo-frame.glitching .chroma.c-b{ opacity:.5; transform: translateX(-2.5px); }
+  .holo-frame::after{
+    content:""; position:absolute; inset:0; z-index:3;
+    background: repeating-linear-gradient(0deg, rgba(var(--cy-rgb),.06) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  .holo-frame .rim{
+    position:absolute; inset:0; z-index:4; border-radius:12px; pointer-events:none;
+    background: linear-gradient(135deg, rgba(var(--mag-rgb),.18), transparent 30%, transparent 70%, rgba(var(--cy-rgb),.22));
+    mix-blend-mode: overlay;
+  }
+  .scan-sweep{
+    position:absolute; left:0; right:0; height:40%; z-index:3;
+    background: linear-gradient(180deg, transparent, rgba(var(--cy-rgb),.4), transparent);
+    animation: scan 3s linear infinite;
+    mix-blend-mode: screen;
+  }
+  @keyframes scan{ 0%{ top:-45%; } 100%{ top:100%; } }
+  .flicker{ position:absolute; inset:0; z-index:3; background:rgba(var(--cy-rgb),.06); animation: flick 5s steps(30) infinite; }
+  @keyframes flick{ 0%,92%,100%{opacity:0} 93%{opacity:1} 94%{opacity:0} 96%{opacity:.6} 97%{opacity:0} }
+
+  .reflection-wrap{
+    position:absolute; top:100%; left:0; width:100%; height:85%;
+    transform: scaleY(-1);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 70%);
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 70%);
+    filter: blur(4px);
+    opacity:.4;
+    pointer-events:none;
+  }
+  .reflection-wrap img{ width:100%; height:100%; object-fit:cover; border-radius:12px; }
+
+  .tendril{
+    position:absolute; z-index:1; width:1.5px; bottom:-14%; height:16%;
+    background: linear-gradient(0deg, rgba(var(--em-rgb),.9), transparent);
+    filter: blur(.4px);
+    opacity:.65;
+    animation: tendril-flicker 2.2s ease-in-out infinite;
+  }
+  .tendril.t-l{ left:14%; animation-delay:.3s; }
+  .tendril.t-r{ right:14%; animation-delay:.9s; }
+  @keyframes tendril-flicker{ 0%,100%{ opacity:.35; } 50%{ opacity:.85; } }
+
+  .pedestal-title{
+    position:absolute; left:50%; bottom:-24%; transform:translateX(-50%);
+    white-space:nowrap; font-family:"JetBrains Mono",monospace; font-weight:800;
+    font-size:10.5px; letter-spacing:.2em; color: rgba(var(--em-rgb),.95);
+    text-shadow:0 0 14px rgba(var(--em-rgb),.7);
+  }
+  .pedestal-sub{
+    position:absolute; left:50%; bottom:-31%; transform:translateX(-50%);
+    white-space:nowrap; font-family:"JetBrains Mono",monospace; font-weight:600;
+    font-size:8px; letter-spacing:.14em; color: rgba(var(--cy-rgb),.6);
+  }
+
+  /* materialize burst on selection change */
+  .materialize-burst{
+    position:absolute; inset:-20%; z-index:6; pointer-events:none; border-radius:50%;
+    background: radial-gradient(circle, rgba(var(--cy-rgb),.55), transparent 60%);
+    opacity:0; transform:scale(.6);
+  }
+  .materialize-burst.go{ animation: burst .6s ease-out; }
+  @keyframes burst{ 0%{ opacity:.9; transform:scale(.5); } 100%{ opacity:0; transform:scale(1.6); } }
+
+  /* ---------- HUD info panel ---------- */
+  .hud-panel{
+    position:absolute; top: 100px; right: clamp(16px,2.6vw,44px);
+    width: clamp(270px, 21vw, 322px);
+    max-height: calc(100vh - 190px);
+    padding: 18px;
+    border: 1px solid rgba(var(--cy-rgb),.35);
+    background: linear-gradient(160deg, rgba(4,20,17,.72), rgba(2,8,7,.86));
+    backdrop-filter: blur(16px);
+    clip-path: polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+    display:flex; flex-direction:column; gap:12px;
+    overflow-y:auto;
+    animation: glitch-in .4s ease both;
+    position:relative;
+  }
+  .hud-panel::before, .hud-panel::after{
+    content:""; position:absolute; width:16px; height:16px; border: 2px solid var(--cy); pointer-events:none;
+  }
+  .hud-panel::before{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+  .hud-panel::after{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+  @keyframes glitch-in{
+    0%{ opacity:0; transform:translateX(18px) skewX(4deg); }
+    60%{ opacity:1; transform:translateX(-3px) skewX(-1deg); }
+    100%{ opacity:1; transform:translateX(0) skewX(0); }
+  }
+
+  .hp-kicker{ display:flex; align-items:center; gap:8px; font-family:"JetBrains Mono",monospace; font-size:9px; font-weight:800; letter-spacing:.18em; color: var(--cy); }
+  .hp-kicker .dot{ width:6px;height:6px; background:var(--cy); box-shadow:0 0 8px var(--cy); animation:blink 1.4s ease infinite; }
+  @keyframes blink{ 0%,100%{opacity:1} 50%{opacity:.2} }
+  .hp-title{ font-size:19px; font-weight:900; letter-spacing:-.01em; line-height:1.2; }
+  .hp-metrics{ display:flex; gap:6px; flex-wrap:wrap; }
+  .hp-metric{
+    font-family:"JetBrains Mono",monospace; font-size:9px; font-weight:800;
+    color: rgba(234,255,248,.85); border:1px solid rgba(var(--cy-rgb),.3); background:rgba(var(--cy-rgb),.06);
+    padding:5px 8px;
+  }
+  .hp-desc{ font-size:11.5px; line-height:1.6; color: rgba(234,255,248,.55); }
+  .hp-films{ display:flex; flex-direction:column; gap:8px; }
+  .hp-film{ display:flex; align-items:center; gap:10px; border:1px solid rgba(var(--cy-rgb),.15); padding:6px; background:rgba(var(--cy-rgb),.03); }
+  .hp-film img{ width:30px; height:44px; object-fit:cover; filter:saturate(1.05); }
+  .hp-film-copy{ flex:1; min-width:0; }
+  .hp-film-copy b{ display:block; font-size:10px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hp-film-copy span{ font-family:"JetBrains Mono",monospace; font-size:8px; color:rgba(234,255,248,.4); }
+  .hp-film-rating{ font-family:"JetBrains Mono",monospace; font-size:9.5px; font-weight:800; color: var(--cy); white-space:nowrap; }
+
+  .hp-cta{
+    margin-top:2px; height:44px; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background: linear-gradient(90deg, var(--em), var(--cy), var(--violet));
+    color:#012019; font-weight:900; font-size:11.5px; letter-spacing:.1em;
+    clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    position:relative; overflow:hidden;
+  }
+  .hp-cta::after{
+    content:""; position:absolute; inset:0; background:linear-gradient(100deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%);
+    transform:translateX(-120%);
+  }
+  .hp-cta:hover::after{ animation: sweep .8s ease; }
+  @keyframes sweep{ to{ transform:translateX(120%); } }
+
+  .kbd-hint{
+    align-self:center; margin-top:12px;
+    display:flex; align-items:center; gap:12px;
+    padding:8px 16px;
+    border:1px solid rgba(var(--cy-rgb),.25);
+    background:rgba(2,10,8,.75); backdrop-filter: blur(8px);
+    font-family:"JetBrains Mono",monospace; font-size:9px; color: rgba(234,255,248,.55);
+    clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  }
+  .kbd-hint b{ color: var(--cy); }
+  .kbd-hint kbd{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); border-radius:3px; padding:2px 6px; color:#fff; font-size:9px; margin:0 3px; }
+
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes spin-rev{ to{ transform:rotate(-360deg); } }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+  <div class="beams"></div>
+  <div class="bokeh" id="bokeh"></div>
+  <div class="motes" id="motes"></div>
+
+  <div class="stage">
+    <header class="hud-head">
+      <div>
+        <h1>FİLM SERİLERİ</h1>
+        <div class="hud-kicker"><span class="sq"></span>HOLOGRAFİK KASA · PREMIUM · KÜRATÖR SEÇİMİ</div>
+      </div>
+      <div class="hud-right">
+        <span class="hud-counter mono" id="counter">01 / 05 KASA</span>
+        <button class="hud-btn">TÜMÜNÜ GÖR</button>
+      </div>
+    </header>
+
+    <div class="vault" id="vault">
+      <div class="floor"></div>
+      <div class="floor-glow"></div>
+
+      <div class="scene">
+        <div class="tome-row" id="tomeRow">
+          <button class="tome" data-i="0" style="transform: translate3d(-360px,-2px,-260px) rotateY(28deg) scale(.82);">
+            <img src="assets/posters/001-yüzüklerin-efendisi.jpg" alt="" />
+            <span class="t-label">Yüzüklerin Efendisi</span>
+          </button>
+          <button class="tome" data-i="1" style="transform: translate3d(-190px,4px,-120px) rotateY(18deg) scale(.92);">
+            <img src="assets/posters/002-hobbit.jpg" alt="" />
+            <span class="t-label">Hobbit</span>
+          </button>
+          <button class="tome" data-i="2" style="transform: translate3d(0px,10px,0px) rotateY(0deg) scale(1);">
+            <img src="assets/posters/003-yıldız-savaşları.jpg" alt="" />
+            <span class="t-label">Yıldız Savaşları</span>
+          </button>
+          <button class="tome" data-i="3" style="transform: translate3d(190px,4px,-120px) rotateY(-18deg) scale(.92);">
+            <img src="assets/posters/004-harry-potter.jpg" alt="" />
+            <span class="t-label">Harry Potter</span>
+          </button>
+          <button class="tome active" data-i="4" style="transform: translate3d(360px,-2px,-260px) rotateY(-28deg) scale(.82);">
+            <img src="assets/posters/005-kara-şövalye.jpg" alt="" />
+            <span class="t-label">Kara Şövalye</span>
+          </button>
+        </div>
+
+        <div class="ground-shadow"></div>
+        <div class="beam-column"></div>
+
+        <div class="platform">
+          <div class="ring r4"></div>
+          <div class="ring r3"></div>
+          <div class="ring r2"></div>
+          <div class="ring r1">
+            <span class="node" style="--na:0deg"></span>
+            <span class="node" style="--na:60deg"></span>
+            <span class="node" style="--na:120deg"></span>
+            <span class="node" style="--na:180deg"></span>
+            <span class="node" style="--na:240deg"></span>
+            <span class="node" style="--na:300deg"></span>
+          </div>
+        </div>
+
+        <div class="pedestal" id="pedestal">
+          <div class="pedestal-tilt" id="pedestalTilt">
+            <div class="holo-frame" id="holoFrame">
+              <img class="main" id="holoImg" src="assets/posters/005-kara-şövalye.jpg" alt="" />
+              <img class="chroma c-r" id="chromaR" src="assets/posters/005-kara-şövalye.jpg" alt="" />
+              <img class="chroma c-b" id="chromaB" src="assets/posters/005-kara-şövalye.jpg" alt="" />
+              <div class="rim"></div>
+              <div class="scan-sweep"></div>
+              <div class="flicker"></div>
+              <div class="materialize-burst" id="burst"></div>
+              <div class="reflection-wrap"><img id="holoReflection" src="assets/posters/005-kara-şövalye.jpg" alt="" /></div>
+            </div>
+            <span class="tendril t-l"></span>
+            <span class="tendril t-r"></span>
+          </div>
+          <div class="pedestal-title" id="pedestalTitle">KARA ŞÖVALYE [SERİ]</div>
+          <div class="pedestal-sub">HOLOGRAM YOĞUNLUĞU %98 · KİLİT AÇIK</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="hud-panel" id="hudPanel"></aside>
+
+    <div class="kbd-hint">
+      <span><b>KASA TARAMA MODU</b></span>
+      <span><kbd>&larr;&rarr;</kbd> Gezinme</span>
+      <span><kbd>Enter</kbd> Detaylar</span>
+      <span><kbd>ESC</kbd> Geri Dön</span>
+    </div>
+  </div>
+
+<script>
+  const POSTER = "assets/posters/";
+  const PART = "assets/parts/";
+
+  const COLLECTIONS = [
+    {
+      title: "Yüzüklerin Efendisi [Seri]", poster: "001-yüzüklerin-efendisi.jpg",
+      years: "2001–2003", filmCount: 3, rating: 8.4,
+      description: "John Ronald Reuel Tolkien'in yazdığı Yüzüklerin Efendisi adlı fantastik edebiyat serisinden uyarlanarak çekilmiş Peter Jackson imzalı bir film üçlemesidir.",
+      films: [
+        { title:"The Fellowship of the Ring", year:2001, rating:8.4, poster:"001-yüzüklerin-efendisi-01-lord-of-the-rings-the-fellowship-of-the-ring.jpg" },
+        { title:"The Two Towers", year:2002, rating:8.4, poster:"001-yüzüklerin-efendisi-02-lord-of-the-rings-the-two-towers.jpg" },
+        { title:"The Return of the King", year:2003, rating:8.5, poster:"001-yüzüklerin-efendisi-03-lord-of-the-rings-the-return-of-the-king.jpg" }
+      ]
+    },
+    {
+      title: "Hobbit [Seri]", poster: "002-hobbit.jpg",
+      years: "2012–2014", filmCount: 3, rating: 7.6,
+      description: "J.R.R. Tolkien'in Hobbit romanından uyarlanan, Orta Dünya'ya dönüşü konu alan üçleme.",
+      films: [
+        { title:"Beklenmedik Yolculuk", year:2012, rating:7.8, poster:"002-hobbit-01-hobbit-an-unexpected-journey.jpg" },
+        { title:"Smaug'un Çorak Toprakları", year:2013, rating:7.6, poster:"002-hobbit-02-hobbit-the-desolation-of-smaug.jpg" },
+        { title:"Beş Ordunun Savaşı", year:2014, rating:7.4, poster:"002-hobbit-03-hobbit-the-battle-of-the-five-armies.jpg" }
+      ]
+    },
+    {
+      title: "Yıldız Savaşları [Seri]", poster: "003-yıldız-savaşları.jpg",
+      years: "1977–2019", filmCount: 9, rating: 7.5,
+      description: "George Lucas'ın yarattığı, galaksiler arası destansı mücadeleyi konu alan efsanevi bilim kurgu serisi.",
+      films: [
+        { title:"A New Hope", year:1977, rating:8.6, poster:"003-yıldız-savaşları-01-star-wars.jpg" },
+        { title:"The Empire Strikes Back", year:1980, rating:8.7, poster:"003-yıldız-savaşları-02-empire-strikes-back.jpg" },
+        { title:"Return of the Jedi", year:1983, rating:8.3, poster:"003-yıldız-savaşları-03-return-of-the-jedi.jpg" }
+      ]
+    },
+    {
+      title: "Harry Potter Koleksiyonu", poster: "004-harry-potter.jpg",
+      years: "2001–2011", filmCount: 8, rating: 7.8,
+      description: "J.K. Rowling'in efsanevi romanlarından uyarlanan, genç büyücü Harry Potter'ın Hogwarts'taki yolculuğunu anlatan seri.",
+      films: [
+        { title:"Philosopher's Stone", year:2001, rating:7.9, poster:"004-harry-potter-01-harry-potter-and-the-philosopher-s-stone.jpg" },
+        { title:"Chamber of Secrets", year:2002, rating:7.5, poster:"004-harry-potter-02-harry-potter-and-the-chamber-of-secrets.jpg" },
+        { title:"Prisoner of Azkaban", year:2004, rating:7.9, poster:"004-harry-potter-03-harry-potter-and-the-prisoner-of-azkaban.jpg" }
+      ]
+    },
+    {
+      title: "Kara Şövalye [Seri]", poster: "005-kara-şövalye.jpg",
+      years: "2005–2012", filmCount: 3, rating: 8.0,
+      description: "Christopher Nolan'ın yönettiği, Gotham şehrini koruyan Batman'in karanlık ve gerçekçi yorumunu konu alan üçleme.",
+      films: [
+        { title:"Batman Begins", year:2005, rating:8.2, poster:"005-kara-şövalye-01-batman-begins.jpg" },
+        { title:"The Dark Knight", year:2008, rating:9.0, poster:"005-kara-şövalye-02-dark-knight.jpg" },
+        { title:"The Dark Knight Rises", year:2012, rating:8.4, poster:"005-kara-şövalye-03-dark-knight-rises.jpg" }
+      ]
+    }
+  ];
+
+  const holoImg = document.getElementById("holoImg");
+  const chromaR = document.getElementById("chromaR");
+  const chromaB = document.getElementById("chromaB");
+  const holoReflection = document.getElementById("holoReflection");
+  const holoFrame = document.getElementById("holoFrame");
+  const burst = document.getElementById("burst");
+  const pedestalTitle = document.getElementById("pedestalTitle");
+  const hudPanel = document.getElementById("hudPanel");
+  const counter = document.getElementById("counter");
+  const tomes = Array.from(document.querySelectorAll(".tome"));
+  const motesEl = document.getElementById("motes");
+  const bokehEl = document.getElementById("bokeh");
+  const vaultEl = document.getElementById("vault");
+  const pedestalTiltEl = document.getElementById("pedestalTilt");
+
+  // ambient dust motes
+  for(let i=0;i<20;i++){
+    const m = document.createElement("div");
+    m.className = "mote";
+    m.style.left = Math.random()*100 + "vw";
+    m.style.bottom = "-10px";
+    m.style.animationDuration = (8 + Math.random()*10).toFixed(1) + "s";
+    m.style.animationDelay = (Math.random()*10).toFixed(1) + "s";
+    motesEl.appendChild(m);
+  }
+
+  // embers rising near the pedestal
+  for(let i=0;i<16;i++){
+    const e = document.createElement("div");
+    e.className = "ember";
+    const size = 2 + Math.random()*3;
+    e.style.width = size + "px";
+    e.style.height = size + "px";
+    e.style.left = (48 + (Math.random()*10 - 5)) + "vw";
+    e.style.bottom = "18vh";
+    e.style.setProperty("--dx", (Math.random()*40 - 20) + "px");
+    e.style.animationDuration = (3 + Math.random()*3).toFixed(1) + "s";
+    e.style.animationDelay = (Math.random()*4).toFixed(1) + "s";
+    document.querySelector(".vault").appendChild(e);
+  }
+
+  // deep background bokeh circles
+  for(let i=0;i<10;i++){
+    const b = document.createElement("span");
+    const size = 30 + Math.random()*70;
+    b.style.width = size + "px";
+    b.style.height = size + "px";
+    b.style.left = Math.random()*100 + "vw";
+    b.style.top = (10 + Math.random()*55) + "vh";
+    b.style.opacity = (0.12 + Math.random()*0.2).toFixed(2);
+    b.style.animationDuration = (5 + Math.random()*6).toFixed(1) + "s";
+    b.style.animationDelay = (Math.random()*4).toFixed(1) + "s";
+    bokehEl.appendChild(b);
+  }
+
+  // mouse parallax tilt on the floating pedestal
+  vaultEl.addEventListener("mousemove", (e) => {
+    const rect = vaultEl.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    pedestalTiltEl.style.transform = `rotateY(${(px * 22).toFixed(2)}deg) rotateX(${(-py * 14).toFixed(2)}deg)`;
+  });
+  vaultEl.addEventListener("mouseleave", () => {
+    pedestalTiltEl.style.transform = "rotateY(0deg) rotateX(0deg)";
+  });
+
+  function renderPanel(i){
+    const c = COLLECTIONS[i];
+    hudPanel.innerHTML = `
+      <div class="hp-kicker"><span class="dot"></span>KOLEKSİYON KASASI</div>
+      <div class="hp-title">${c.title}</div>
+      <div class="hp-metrics">
+        <span class="hp-metric">${c.filmCount} FİLM</span>
+        <span class="hp-metric">${c.years}</span>
+        <span class="hp-metric">★ ${c.rating.toFixed(1)}</span>
+      </div>
+      <div class="hp-desc">${c.description}</div>
+      <div class="hp-films">
+        ${c.films.map((f,idx)=>`
+          <div class="hp-film">
+            <img src="${PART}${f.poster}" alt="" />
+            <div class="hp-film-copy">
+              <b>${f.title}</b>
+              <span>${f.year} · 0${idx+1}. FİLM</span>
+            </div>
+            <div class="hp-film-rating">★ ${f.rating.toFixed(1)}</div>
+          </div>
+        `).join("")}
+      </div>
+      <button class="hp-cta">▶ KASAYI AÇ</button>
+    `;
+  }
+
+  function triggerGlitch(){
+    holoFrame.classList.add("glitching");
+    setTimeout(() => holoFrame.classList.remove("glitching"), 160);
+  }
+
+  function select(i){
+    const src = POSTER + COLLECTIONS[i].poster;
+
+    // materialize burst
+    burst.classList.remove("go");
+    void burst.offsetWidth;
+    burst.classList.add("go");
+    triggerGlitch();
+
+    holoImg.style.opacity = 0;
+    setTimeout(()=>{
+      holoImg.src = src;
+      chromaR.src = src;
+      chromaB.src = src;
+      holoReflection.src = src;
+      holoImg.style.opacity = 1;
+      triggerGlitch();
+    }, 140);
+
+    pedestalTitle.textContent = COLLECTIONS[i].title.toUpperCase();
+    tomes.forEach(t => t.classList.toggle("active", Number(t.dataset.i) === i));
+    counter.textContent = `${String(i+1).padStart(2,"0")} / 05 KASA`;
+    renderPanel(i);
+  }
+
+  // occasional random chromatic glitch, even without interaction
+  setInterval(() => { if (Math.random() < 0.4) triggerGlitch(); }, 4200);
+
+  tomes.forEach(t => t.addEventListener("click", () => select(Number(t.dataset.i))));
+  select(4);
+</script>
+</body>
+</html>

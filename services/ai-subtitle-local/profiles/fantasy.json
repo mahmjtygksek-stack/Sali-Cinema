@@ -1,0 +1,17 @@
+{
+  "name": "fantasy",
+  "description": "Kingdom, magic, bloodline, prophecy and quest language",
+  "style_rules": [
+    "Use weighty but readable Turkish.",
+    "Preserve kingdom, magic, bloodline, prophecy and quest tone.",
+    "Do not use modern slang.",
+    "Keep dialogue cinematic and clear.",
+    "Avoid overly archaic Turkish."
+  ],
+  "tone": "epic readable fantasy",
+  "avoid": [
+    "modern slang",
+    "overly archaic Turkish",
+    "literal translation"
+  ]
+}

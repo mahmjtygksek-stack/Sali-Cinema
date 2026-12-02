@@ -1,0 +1,82 @@
+.fso { position: relative; isolation: isolate; padding-block: 4px clamp(10px, 1vw, 22px); }
+.fso-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 16px; margin-bottom: clamp(8px, .8cqw, 15px); }
+.fso-paging { display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: clamp(11px, .95cqw, 16px); font-weight: 600; color: #c9c5ba; font-variant-numeric: tabular-nums; }
+.fso-paging button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 4px; border: 0; border-radius: 5px; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.fso-paging .fso-all { margin-right: .45em; padding-inline: .5em; color: var(--fse-ink); }
+.fso-paging button:hover { color: var(--fse-mint); }
+.fso-paging svg { width: 17px; height: 17px; }
+.fso-grid {
+  --fso-columns: 3;
+  --fse-art-height: clamp(78px, min(19cqw, calc((var(--fso-height, 100svh) - clamp(180px, 20cqw, 340px)) / 2)), 420px);
+  display: grid; grid-template-columns: repeat(var(--fso-columns), minmax(0, 1fr));
+  gap: clamp(6px, .9cqw, 18px) clamp(6px, 1.15cqw, 22px);
+  touch-action: pan-y;
+}
+@container (max-width: 580px) {
+  .fso-grid { --fso-columns: 2; --fse-art-height: clamp(88px, min(29cqw, calc((var(--fso-height, 100svh) - 215px) / 2)), 174px); }
+}
+@container (max-width: 310px) { .fso-grid { --fso-columns: 1; --fse-art-height: clamp(88px, 44cqw, 140px); } }
+@media (max-width: 900px) {
+  .sali-home-row .fso .fse-heading { font-size: clamp(27px, 5.5cqw, 43px) !important; line-height: 1.05 !important; }
+}
+
+/* The hero artwork is fixed to the viewport. Hide its paint while this row
+   owns the desktop screen, retaining its place in the home scroll track. */
+@media (min-width: 901px) {
+  .sali-home-view:has(> .sali-home-rows-deck > .sali-home-row.opacity-100 .fso) {
+    background-color: #050505;
+  }
+  .sali-home-view:has(> .sali-home-rows-deck > .sali-home-row.opacity-100 .fso) > .sali-cinema-hero {
+    visibility: hidden;
+  }
+  .sali-home-rows-deck > .sali-home-row:has(.fso) {
+    padding-inline-start: max(5.2vw, 5rem);
+  }
+  .sali-home-row .fso {
+    /* App aligns this row below the larger of 28px and 5.5% of the launcher. */
+    --fso-viewport: var(--fso-height, 100dvh);
+    box-sizing: border-box;
+    block-size: calc(var(--fso-viewport) - max(28px, var(--fso-viewport) * .055));
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    padding-block-end: clamp(12px, 2vh, 32px);
+  }
+  .fso .fso-grid {
+    min-block-size: 0;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .fso .fse-art {
+    flex: 1 1 0;
+    block-size: 0;
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .fso .fse-title, .fso .fse-progress { flex: none; }
+}
+.sali-home-row .fso {
+  padding-inline-end: max(clamp(12px, 1.25%, 28px), env(safe-area-inset-right));
+}
+.fso .fse-header {
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+.fso .fse-count {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+/* Mid-size windows already use the desktop sidebar and fixed hero, but Home
+   can also be scrolled by touch here. Keep the artwork inside its own row. */
+@media (min-width: 768px) and (max-width: 900px) {
+  .sali-home-rows-deck > .sali-home-row:has(.fso) {
+    padding-inline-start: max(5.2vw, 4.75rem);
+  }
+  .sali-home-view:has(> .sali-home-rows-deck > .sali-home-row.opacity-100 .fso) > .sali-cinema-hero :is(.sali-hero-art, .sali-hero-shade) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+

@@ -1,0 +1,17 @@
+{
+  "name": "sci_fi",
+  "description": "Science fiction, technology, space and AI language",
+  "style_rules": [
+    "Use understandable Turkish for technology, space, AI and science concepts.",
+    "Do not over-technicalize.",
+    "Preserve cinematic science-fiction tone.",
+    "Keep invented terms consistent.",
+    "Keep subtitles short and readable."
+  ],
+  "tone": "clear cinematic sci-fi",
+  "avoid": [
+    "unreadable technical jargon",
+    "literal translation",
+    "overly casual slang"
+  ]
+}

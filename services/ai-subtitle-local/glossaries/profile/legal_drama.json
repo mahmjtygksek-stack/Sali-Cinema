@@ -1,0 +1,12 @@
+{
+  "case": "dava / dosya",
+  "court": "mahkeme",
+  "judge": "hakim",
+  "jury": "jüri",
+  "prosecutor": "savcı",
+  "defense": "savunma",
+  "evidence": "delil / kanıt",
+  "objection": "itiraz",
+  "witness": "tanık",
+  "plea": "savunma / anlaşma"
+}

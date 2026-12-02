@@ -1,0 +1,41 @@
+{
+  "name": "key_and_peele",
+  "genre": "comedy",
+  "tone": "fast sketch comedy with deadpan, awkwardness, exaggeration and social satire",
+  "slang_level": "natural spoken Turkish",
+  "profanity_intensity": "light unless source is explicit",
+  "character_styles": {
+    "Jordan Peele": "controlled, dry, slightly awkward when needed",
+    "Keegan-Michael Key": "energetic, expressive, rhythm-driven"
+  },
+  "rules": [
+    "Keep sketch rhythm alive.",
+    "Do not translate racial/social satire literally when it sounds broken in Turkish.",
+    "Short setup lines can stay short and incomplete.",
+    "Avoid robotic phrases like 'yarışı ziyaret ediyoruz'.",
+    "For school/classroom sketches, use everyday Turkish school language."
+  ],
+  "preferred_turkish_equivalents": {
+    "Some of us need to leave a few minutes early today.": "Bazılarımızın bugün birkaç dakika erken çıkması gerekiyor.",
+    "Some of us need to leave": "Bazılarımızın çıkması gerekiyor.",
+    "a few minutes early today": "bugün birkaç dakika erken",
+    "And we, you know": "Biz de, hani...",
+    "What is it, A-Aron?": "Ne var, A-Aron?",
+    "A-Aron": "A-Aron",
+    "Jay-Quellin": "Jay-Quellin",
+    "Dee-Nice": "Dee-Nice",
+    "Balakay": "Balakay"
+  },
+  "do_not_translate": [
+    "A-Aron",
+    "Jay-Quellin",
+    "Dee-Nice",
+    "Balakay"
+  ],
+  "recurring_jokes": [
+    {
+      "name": "mispronounced student names",
+      "rule": "Keep intentionally mispronounced names as the sketch spelling; do not normalize them."
+    }
+  ]
+}

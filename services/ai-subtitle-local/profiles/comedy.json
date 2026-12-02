@@ -1,0 +1,17 @@
+{
+  "name": "comedy",
+  "description": "Comedy timing, jokes and natural punchlines",
+  "style_rules": [
+    "Preserve joke rhythm.",
+    "Use natural funny Turkish when possible.",
+    "Do not translate wordplay word by word.",
+    "Keep punchlines short.",
+    "Keep character voice lively."
+  ],
+  "tone": "natural Turkish comedy",
+  "avoid": [
+    "explaining jokes",
+    "literal wordplay translation",
+    "overly formal Turkish"
+  ]
+}
